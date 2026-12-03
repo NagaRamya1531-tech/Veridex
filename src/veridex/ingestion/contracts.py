@@ -34,6 +34,7 @@ class Receipt(BaseModel):
     document_id: UUID
     version_id: UUID
     asset_id: UUID
+    job_id: UUID | None = None
     status: Literal["quarantined"] = "quarantined"
 
 

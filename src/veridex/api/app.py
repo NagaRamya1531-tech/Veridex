@@ -113,6 +113,7 @@ def persist(
     metadata: Metadata,
     file: UploadFile,
     key: str,
+    trace_id: UUID,
 ) -> Receipt:
     with NamedTemporaryFile() as staged:
         size = 0
@@ -164,6 +165,7 @@ def persist(
             settings.mode,
             services.destination,
             services.store,
+            trace_id,
         )
 
 
@@ -362,7 +364,15 @@ def create_app(
                 except (ValidationError, TypeError) as exc:
                     raise Problem(422, "invalid_metadata") from exc
                 return await run_in_threadpool(
-                    persist, deps, config, actor, target, metadata, file, key
+                    persist,
+                    deps,
+                    config,
+                    actor,
+                    target,
+                    metadata,
+                    file,
+                    key,
+                    UUID(request.state.trace_id),
                 )
             finally:
                 await form.close()
@@ -386,5 +396,13 @@ def create_app(
         deps: Annotated[Services, Depends(current_services)],
     ) -> dict[str, Any]:
         return deps.registry.view(actor, document_id)
+
+    @app.get("/v1/jobs/{job_id}")
+    def view_job(
+        job_id: UUID,
+        actor: Annotated[UUID, Depends(identity)],
+        deps: Annotated[Services, Depends(current_services)],
+    ) -> dict[str, Any]:
+        return deps.registry.job_status(actor, job_id)
 
     return app

@@ -55,6 +55,7 @@ class Registry:
         mode: Mode,
         destination: str,
         storage: ObjectStore,
+        trace_id: UUID | None = None,
     ) -> Receipt:
         scope = (
             f"revision:{target.document_id}"
@@ -110,6 +111,21 @@ class Registry:
                 receipt = self.register(
                     db, actor, target, metadata, upload, object_key, rights
                 )
+                job = db.execute(
+                    """INSERT INTO veridex.processing_jobs
+                       (corpus_id, document_id, version_id, asset_id, sha256, trace_id)
+                       VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
+                    (
+                        target.corpus_id,
+                        receipt.document_id,
+                        receipt.version_id,
+                        receipt.asset_id,
+                        upload.sha256,
+                        trace_id or uuid4(),
+                    ),
+                ).fetchone()
+                assert job is not None
+                receipt.job_id = job[0]
                 db.execute(
                     """UPDATE veridex.ingestion_requests SET state='committed', result=%s,
                        updated_at=now() WHERE actor_id=%s AND scope=%s AND key=%s""",
@@ -237,6 +253,38 @@ class Registry:
             return dict(
                 zip(
                     ("title", "corpus_id", "version_id", "asset_id", "status"),
+                    row,
+                    strict=True,
+                )
+            )
+
+    def job_status(self, actor: UUID, job_id: UUID) -> dict[str, Any]:
+        with self.pool.connection() as db, self.transaction(db, actor):
+            row = db.execute(
+                """SELECT id, document_id, version_id, asset_id, stage, status,
+                          attempt_count, max_attempts, available_at, last_error_code,
+                          created_at, completed_at
+                   FROM veridex.processing_jobs WHERE id=%s""",
+                (job_id,),
+            ).fetchone()
+            if not row:
+                raise Problem(404, "target_unavailable")
+            return dict(
+                zip(
+                    (
+                        "id",
+                        "document_id",
+                        "version_id",
+                        "asset_id",
+                        "stage",
+                        "status",
+                        "attempt_count",
+                        "max_attempts",
+                        "available_at",
+                        "last_error_code",
+                        "created_at",
+                        "completed_at",
+                    ),
                     row,
                     strict=True,
                 )

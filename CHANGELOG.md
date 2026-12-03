@@ -25,3 +25,14 @@
   fault-injection tests exercise failure and concurrency behavior.
 - Verified managed Auth, PostgreSQL and private Storage with one approved
   Horizon PDF, including denied access, readback integrity and request replay.
+
+## M3 · Durable processing
+
+- Register blocked verification jobs atomically with uploads and expose
+  authorized job status.
+- Add a least-privilege PostgreSQL worker with fenced leases, bounded
+  retries, crash recovery, and structured worker events.
+- Verify local metadata only under exact development clearance. Originals
+  remain quarantined.
+- Verified managed PostgreSQL registration, job status, and restricted worker
+  execution with one fixture kept in local storage.

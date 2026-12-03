@@ -1,0 +1,60 @@
+"""Run the M3 worker with a dedicated, least-privilege PostgreSQL login."""
+
+import argparse
+import logging
+import os
+import signal
+from threading import Event
+
+from psycopg_pool import ConnectionPool
+
+from .worker import Queue, run
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lease-seconds", type=int, default=30)
+    parser.add_argument("--deadline-seconds", type=float, default=5)
+    parser.add_argument("--poll-seconds", type=float, default=0.25)
+    args = parser.parse_args()
+    dsn = os.environ.get("VERIDEX_WORKER_DATABASE_URL")
+    if not dsn:
+        parser.error("VERIDEX_WORKER_DATABASE_URL is required")
+    if (
+        not 0 < args.deadline_seconds < args.lease_seconds <= 300
+        or not 0 < args.poll_seconds <= 5
+    ):
+        parser.error("require 0 < deadline < lease <= 300 and 0 < poll <= 5 seconds")
+    stop = Event()
+
+    def stop_worker(*_: object) -> None:
+        stop.set()
+
+    signal.signal(signal.SIGINT, stop_worker)
+    signal.signal(signal.SIGTERM, stop_worker)
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    # The worker emits its own safe error codes. Driver diagnostics may include DSN details.
+    logging.getLogger("psycopg.pool").disabled = True
+    with ConnectionPool(
+        dsn,
+        min_size=0,
+        max_size=1,
+        timeout=args.deadline_seconds,
+        kwargs={
+            "autocommit": True,
+            "connect_timeout": max(1, int(args.deadline_seconds)),
+            "options": f"-c statement_timeout={int(args.deadline_seconds * 1000)}",
+        },
+    ) as pool:
+        run(
+            Queue(pool),
+            stop,
+            lease_seconds=args.lease_seconds,
+            deadline_seconds=args.deadline_seconds,
+            poll_seconds=args.poll_seconds,
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
