@@ -1,0 +1,390 @@
+import asyncio
+import json
+import logging
+import re
+import subprocess
+import sys
+from collections.abc import AsyncGenerator, AsyncIterator, Callable
+from contextlib import ExitStack, asynccontextmanager
+from dataclasses import dataclass
+from functools import partial
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from typing import Annotated, Any
+from uuid import UUID, uuid4
+
+import httpx
+from fastapi import Depends, FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from psycopg import Error as DatabaseError
+from psycopg_pool import ConnectionPool, PoolTimeout
+from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import FormData, UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
+from starlette.requests import ClientDisconnect
+
+from veridex.ingestion.contracts import (
+    Metadata,
+    ObjectStore,
+    Problem,
+    Receipt,
+    Target,
+    Upload,
+)
+from veridex.ingestion.files import CHUNK
+from veridex.ingestion.registry import Registry
+from veridex.ingestion.storage import LocalStore, SupabaseStore
+
+from .settings import Settings
+
+logger = logging.getLogger("veridex.api")
+
+
+@dataclass
+class Services:
+    registry: Registry
+    store: ObjectStore
+    identity: Callable[[str], UUID]
+    ready: Callable[[], None]
+    destination: str
+
+
+def verify_identity(client: httpx.Client, token: str) -> UUID:
+    result = client.get("user", headers={"Authorization": f"Bearer {token}"})
+    if result.status_code in {400, 401, 403, 422}:
+        raise Problem(401, "invalid_identity")
+    result.raise_for_status()
+    try:
+        body = result.json()
+        if body.get("is_anonymous"):
+            raise Problem(401, "invalid_identity")
+        return UUID(body["id"])
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise Problem(503, "identity_unavailable") from exc
+
+
+def disabled_identity(token: str) -> UUID:
+    raise Problem(401, "invalid_identity")
+
+
+async def receive_form(request: Request, limit: int, timeout: float) -> FormData:
+    async def bounded_body() -> AsyncGenerator[bytes, None]:
+        received = 0
+        stream = request.stream()
+        deadline = asyncio.get_running_loop().time() + timeout
+        try:
+            while True:
+                async with asyncio.timeout_at(deadline):
+                    chunk = await anext(stream)
+                received += len(chunk)
+                if received > limit:
+                    raise MultiPartException("request_too_large")
+                yield chunk
+        except StopAsyncIteration:
+            return
+        except TimeoutError as exc:
+            raise MultiPartException("upload_timeout") from exc
+        except ClientDisconnect as exc:
+            raise MultiPartException("client_disconnected") from exc
+
+    try:
+        return await MultiPartParser(
+            request.headers,
+            bounded_body(),
+            max_files=1,
+            max_fields=2,
+            max_part_size=8192,
+        ).parse()
+    except MultiPartException as exc:
+        if exc.message == "request_too_large":
+            raise Problem(413, "request_too_large") from exc
+        if exc.message == "upload_timeout":
+            raise Problem(408, "upload_timeout") from exc
+        raise Problem(422, "invalid_multipart") from exc
+
+
+def persist(
+    services: Services,
+    settings: Settings,
+    actor: UUID,
+    target: Target,
+    metadata: Metadata,
+    file: UploadFile,
+    key: str,
+) -> Receipt:
+    with NamedTemporaryFile() as staged:
+        size = 0
+        while chunk := file.file.read(CHUNK):
+            size += len(chunk)
+            if size > settings.upload_limit:
+                raise Problem(413, "file_too_large")
+            staged.write(chunk)
+        staged.flush()
+        try:
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-m",
+                    "veridex.ingestion.inspect_file",
+                    staged.name,
+                    file.filename or "",
+                    file.content_type or "",
+                    str(settings.upload_limit),
+                ],
+                timeout=settings.processing_timeout,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                env={},
+                check=True,
+            )
+            evidence = json.loads(result.stdout)
+        except subprocess.TimeoutExpired as exc:
+            raise Problem(422, "inspection_timeout") from exc
+        except (subprocess.CalledProcessError, ValueError) as exc:
+            raise Problem(422, "malformed_file") from exc
+        if "code" in evidence:
+            raise Problem(evidence["status"], evidence["code"])
+        staged.seek(0)
+        upload = Upload(
+            staged.file,
+            evidence["sha256"],
+            evidence["size"],
+            file.filename or "",
+            evidence["media_type"],
+        )
+        return services.registry.receipt(
+            actor,
+            target,
+            metadata,
+            upload,
+            key,
+            settings.mode,
+            services.destination,
+            services.store,
+        )
+
+
+def create_app(
+    settings: Settings | None = None, services: Services | None = None
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        config = settings or Settings.from_env()
+        app.state.settings = config
+        app.state.upload_slots = asyncio.Semaphore(config.concurrent_uploads)
+        if services:
+            app.state.services = services
+            yield
+            return
+        with ExitStack() as stack:
+            pool = stack.enter_context(
+                ConnectionPool(
+                    config.database_url.get_secret_value(),
+                    min_size=0,
+                    max_size=config.concurrent_uploads + 2,
+                    timeout=config.network_timeout,
+                    kwargs={
+                        "autocommit": True,
+                        "connect_timeout": max(1, int(config.network_timeout)),
+                        "options": f"-c statement_timeout={int(config.network_timeout * 1000)}",
+                    },
+                )
+            )
+
+            def ready() -> None:
+                with pool.connection() as db:
+                    with db.transaction():
+                        db.execute("SET LOCAL ROLE veridex_app")
+                        db.execute("SELECT id FROM veridex.corpora LIMIT 1")
+
+            identity = disabled_identity
+            project_url = (config.supabase_url or "").rstrip("/")
+            if config.auth_mode == "supabase" and config.publishable_key:
+                auth = stack.enter_context(
+                    httpx.Client(
+                        base_url=f"{project_url}/auth/v1/",
+                        headers={"apikey": config.publishable_key.get_secret_value()},
+                        timeout=config.network_timeout,
+                    )
+                )
+                identity = partial(verify_identity, auth)
+            store: ObjectStore
+            local_root: Path | None = None
+            if config.mode == "managed" and config.storage_secret:
+                storage_key = config.storage_secret.get_secret_value()
+                storage = stack.enter_context(
+                    httpx.Client(
+                        base_url=f"{project_url}/storage/v1/",
+                        headers={
+                            "apikey": storage_key,
+                            **(
+                                {"Authorization": f"Bearer {storage_key}"}
+                                if storage_key.startswith("eyJ")
+                                else {}
+                            ),
+                        },
+                        timeout=config.network_timeout,
+                    )
+                )
+                managed_store = SupabaseStore(storage, config.bucket)
+                store = managed_store
+                destination = f"{project_url}/{config.bucket}"
+            else:
+                local_root = config.local_root
+                local_root.mkdir(parents=True, exist_ok=True, mode=0o700)
+                store = LocalStore(local_root)
+                destination = "local"
+
+            def check_ready() -> None:
+                ready()
+                if local_root is not None and not local_root.is_dir():
+                    raise Problem(503, "storage_unavailable")
+                if config.mode == "managed":
+                    managed_store.check_private()
+
+            app.state.services = Services(
+                Registry(pool), store, identity, check_ready, destination
+            )
+            yield
+
+    app = FastAPI(lifespan=lifespan)
+
+    @app.middleware("http")
+    async def trace(request: Request, call_next: Any) -> Response:
+        request.state.trace_id = str(uuid4())
+        response: Response = await call_next(request)
+        response.headers["X-Trace-ID"] = request.state.trace_id
+        logger.info(
+            json.dumps(
+                {
+                    "event": "request_finished",
+                    "trace_id": request.state.trace_id,
+                    "method": request.method,
+                    "status": response.status_code,
+                }
+            )
+        )
+        return response
+
+    @app.exception_handler(Problem)
+    async def problem(request: Request, error: Problem) -> JSONResponse:
+        return JSONResponse(
+            {
+                "code": error.code,
+                "message": error.code.replace("_", " "),
+                "trace_id": request.state.trace_id,
+            },
+            status_code=error.status,
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation(
+        request: Request, error: RequestValidationError
+    ) -> JSONResponse:
+        return await problem(request, Problem(422, "invalid_request"))
+
+    async def dependency_failure(request: Request, error: Exception) -> JSONResponse:
+        return await problem(request, Problem(503, "dependency_unavailable"))
+
+    for error_type in (httpx.HTTPError, DatabaseError, PoolTimeout, OSError):
+        app.add_exception_handler(error_type, dependency_failure)
+
+    def current_services(request: Request) -> Services:
+        result: Services = request.app.state.services
+        return result
+
+    @app.get("/healthz")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/readyz")
+    def ready(deps: Annotated[Services, Depends(current_services)]) -> dict[str, str]:
+        deps.ready()
+        return {"status": "ready"}
+
+    def identity(
+        request: Request, deps: Annotated[Services, Depends(current_services)]
+    ) -> UUID:
+        match = re.fullmatch(
+            r"Bearer ([^\s]{1,8192})", request.headers.get("Authorization", ""), re.I
+        )
+        if not match:
+            raise Problem(401, "invalid_identity")
+        return deps.identity(match[1])
+
+    async def ingest(
+        request: Request, actor: UUID, document_id: UUID | None
+    ) -> Receipt:
+        config: Settings = request.app.state.settings
+        deps = current_services(request)
+        key = request.headers.get("Idempotency-Key", "")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", key):
+            raise Problem(422, "invalid_idempotency_key")
+        if (
+            not request.headers.get("Content-Type", "")
+            .lower()
+            .startswith("multipart/form-data;")
+        ):
+            raise Problem(415, "multipart_required")
+        limit = config.upload_limit + config.multipart_overhead
+        length = request.headers.get("Content-Length")
+        if length is not None:
+            if not length.isascii() or not length.isdecimal() or len(length) > 12:
+                raise Problem(422, "invalid_content_length")
+            if int(length) > limit:
+                raise Problem(413, "request_too_large")
+        slots: asyncio.Semaphore = request.app.state.upload_slots
+        if slots.locked():
+            raise Problem(503, "upload_capacity_reached")
+        async with slots:
+            form = await receive_form(request, limit, config.receive_timeout)
+            try:
+                if sorted(key for key, _ in form.multi_items()) != [
+                    "corpus_id",
+                    "file",
+                    "metadata",
+                ]:
+                    raise Problem(422, "invalid_multipart_fields")
+                file = form["file"]
+                if not isinstance(file, UploadFile):
+                    raise Problem(422, "file_required")
+                try:
+                    target = Target.model_validate(
+                        {"corpus_id": form["corpus_id"], "document_id": document_id}
+                    )
+                    raw_metadata = form["metadata"]
+                    if not isinstance(raw_metadata, str):
+                        raise Problem(422, "invalid_metadata")
+                    metadata = Metadata.model_validate_json(raw_metadata)
+                except (ValidationError, TypeError) as exc:
+                    raise Problem(422, "invalid_metadata") from exc
+                return await run_in_threadpool(
+                    persist, deps, config, actor, target, metadata, file, key
+                )
+            finally:
+                await form.close()
+
+    @app.post("/v1/documents", status_code=202)
+    async def create_document(
+        request: Request, actor: Annotated[UUID, Depends(identity)]
+    ) -> Receipt:
+        return await ingest(request, actor, None)
+
+    @app.post("/v1/documents/{document_id}/versions", status_code=202)
+    async def add_version(
+        document_id: UUID, request: Request, actor: Annotated[UUID, Depends(identity)]
+    ) -> Receipt:
+        return await ingest(request, actor, document_id)
+
+    @app.get("/v1/documents/{document_id}")
+    def view_document(
+        document_id: UUID,
+        actor: Annotated[UUID, Depends(identity)],
+        deps: Annotated[Services, Depends(current_services)],
+    ) -> dict[str, Any]:
+        return deps.registry.view(actor, document_id)
+
+    return app

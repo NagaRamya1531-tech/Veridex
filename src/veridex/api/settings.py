@@ -1,0 +1,64 @@
+import os
+from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, Field, SecretStr, model_validator
+
+from veridex.ingestion.contracts import Mode
+
+
+class Settings(BaseModel):
+    mode: Mode = "local"
+    database_url: SecretStr
+    local_root: Path = Path(".veridex/originals")
+    supabase_url: str | None = None
+    publishable_key: SecretStr | None = None
+    storage_secret: SecretStr | None = None
+    bucket: str = Field(default="veridex-quarantine", pattern=r"^[a-z0-9][a-z0-9-]+$")
+    file_bytes: int | None = Field(default=None, gt=0, le=100 * 1024**2)
+    multipart_overhead: int = Field(default=128 * 1024, ge=1024, le=1024**2)
+    concurrent_uploads: int = Field(default=2, ge=1, le=8)
+    network_timeout: float = Field(default=10, gt=0, le=60)
+    processing_timeout: float = Field(default=10, gt=0, le=60)
+    receive_timeout: float = Field(default=30, gt=0, le=120)
+    auth_mode: Literal["supabase", "disabled"] = "supabase"
+
+    @model_validator(mode="after")
+    def validate_mode(self) -> "Settings":
+        if self.auth_mode == "supabase" or self.mode == "managed":
+            address = urlsplit(self.supabase_url or "")
+            if (
+                address.scheme != "https"
+                or not address.hostname
+                or (
+                    address.username
+                    or address.password
+                    or address.path not in {"", "/"}
+                    or address.query
+                    or address.fragment
+                )
+            ):
+                raise ValueError("Supabase requires an HTTPS project origin.")
+            if not self.publishable_key:
+                raise ValueError("Supabase requires a publishable key.")
+        if self.mode == "managed" and (
+            not self.storage_secret or self.auth_mode != "supabase"
+        ):
+            raise ValueError(
+                "Managed storage requires server credentials and verified identities."
+            )
+        return self
+
+    @property
+    def upload_limit(self) -> int:
+        return self.file_bytes or (5 if self.mode == "managed" else 25) * 1024**2
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        values = {
+            name: os.environ[f"VERIDEX_{name.upper()}"]
+            for name in cls.model_fields
+            if f"VERIDEX_{name.upper()}" in os.environ
+        }
+        return cls.model_validate(values)

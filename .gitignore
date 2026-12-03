@@ -15,3 +15,5 @@ dist/
 datasets/raw/
 
 local_inputs/
+
+.veridex/

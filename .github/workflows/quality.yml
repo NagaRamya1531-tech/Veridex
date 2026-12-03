@@ -11,6 +11,18 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,4 +36,23 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked mypy src
-      - run: uv run --locked --group dataset pytest
+      - name: Migrate disposable PostgreSQL
+        env:
+          VERIDEX_TEST_ADMIN_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=postgres dbname=postgres
+        run: |
+          uv run --locked python - <<'PYTHON'
+          import os
+          from pathlib import Path
+
+          import psycopg
+
+          with psycopg.connect(os.environ["VERIDEX_TEST_ADMIN_DSN"], autocommit=True) as db:
+              db.execute(Path("migrations/001_ingestion.sql").read_text())
+              db.execute("CREATE ROLE m2_api LOGIN NOINHERIT")
+              db.execute("GRANT veridex_app TO m2_api")
+          PYTHON
+      - name: Test API, dataset and PostgreSQL
+        env:
+          VERIDEX_TEST_ADMIN_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=postgres dbname=postgres
+          VERIDEX_TEST_APP_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=m2_api dbname=postgres
+        run: uv run --locked --group dataset pytest
