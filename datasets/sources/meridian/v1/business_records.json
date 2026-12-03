@@ -1,0 +1,51 @@
+{
+  "organization": "Meridian Resorts & Entertainment",
+  "project_id": "PRJ-001",
+  "project_name": "Project Horizon",
+  "period": "2026-Q3",
+  "as_of": "2026-09-30",
+  "currency": "USD",
+  "prior_expenditure": "2100000.00",
+  "monthly_expenditure": {
+    "July": "350000.00",
+    "August": "400000.00",
+    "September": "350000.00"
+  },
+  "cost_categories": [
+    ["Construction", "2500000.00", "1700000.00"],
+    ["Ride systems", "1200000.00", "800000.00"],
+    ["Design & engineering", "600000.00", "420000.00"],
+    ["Technology", "400000.00", "180000.00"],
+    ["Contingency", "300000.00", "100000.00"]
+  ],
+  "change": {
+    "id": "CR-017",
+    "amount": "500000.00",
+    "scope": "Ride safety integration and accessibility improvements",
+    "approved_on": "2026-10-28"
+  },
+  "contract": {
+    "id": "CTR-044",
+    "vendor": "Harborline Ride Systems",
+    "amount": "900000.00",
+    "notice_days": 30,
+    "warranty_months": 18,
+    "draft_warranty_months": 24
+  },
+  "milestone": {
+    "id": "MS-014",
+    "name": "Integrated ride safety review",
+    "due_on": "2026-11-20",
+    "owner": "Systems Integration"
+  },
+  "risk": {
+    "id": "RSK-008",
+    "description": "Accessibility vendor handoff delay",
+    "severity": "High"
+  },
+  "policy": {
+    "id": "POL-006",
+    "threshold": "250000.00",
+    "approver": "Finance Director"
+  }
+}

@@ -5,8 +5,8 @@ Each milestone requires explicit authorization before implementation.
 
 | Milestone | Scope | Exit evidence |
 |---|---|---|
-| M0 | Engineering foundation | Locked install, lint, typing, and smoke tests |
-| M1 | Dataset engineering | Validated manifest, fixture provenance, and benchmark design |
+| M0 | Engineering foundation (delivered) | Locked install, lint, typing, and smoke tests |
+| M1 | Dataset engineering (release v0.1.0) | Validated manifest, fixture provenance, and benchmark design |
 | M2 | Ingestion | Secure storage and registry with idempotency tests |
 | M3 | Async processing | Durable jobs, retry tests, and lease recovery |
 | M4 | Extraction | Format fixtures, source locators, and extraction quality checks |

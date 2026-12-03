@@ -1,0 +1,906 @@
+{
+  "schema_version": 1,
+  "dataset_version": "v0.1.0",
+  "assets": [
+    {
+      "asset_id": "disney",
+      "corpus_id": "public",
+      "document_id": "disney",
+      "version_id": "disney-v1",
+      "path": "public/disney-2025.pdf",
+      "format": "pdf",
+      "category": "financial",
+      "sha256": "9fb04f6c025b819e829c8a8312a645454f3be24f93e701e93c93e76ad10d6682",
+      "size": 13450308,
+      "organization": "The Walt Disney Company",
+      "department": "finance",
+      "project": null,
+      "period": "FY2025",
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "The Walt Disney Company",
+        "source": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000012/ars_2025.pdf",
+        "upstream_id": "0001744489-26-000012",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null
+      },
+      "rights": {
+        "terms": "Public EDGAR ARS filing; approved for this local review. No issuer redistribution or external-processing grant verified. See https://www.sec.gov/about/webmaster-frequently-asked-questions",
+        "attribution": "The Walt Disney Company",
+        "privacy_review": "Local copy only. The selected cover-page labels contain fiscal dates only; issuer reports may include officer names and signatures.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 3,
+          "section": "Form 10-K cover"
+        }
+      ]
+    },
+    {
+      "asset_id": "marriott",
+      "corpus_id": "public",
+      "document_id": "marriott",
+      "version_id": "marriott-v1",
+      "path": "public/marriott-2025.pdf",
+      "format": "pdf",
+      "category": "financial",
+      "sha256": "fa0903a1df6705857554ea981c759e4884653ed0231376ee370bbbb553a3c852",
+      "size": 930743,
+      "organization": "Marriott International",
+      "department": "finance",
+      "project": null,
+      "period": "FY2025",
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "Marriott International",
+        "source": "https://www.sec.gov/Archives/edgar/data/1048286/000114036126011592/ny20062722x773_ars.pdf",
+        "upstream_id": "0001140361-26-011592",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null
+      },
+      "rights": {
+        "terms": "Public EDGAR ARS filing; approved for this local review. No issuer redistribution or external-processing grant verified. See https://www.sec.gov/about/webmaster-frequently-asked-questions",
+        "attribution": "Marriott International",
+        "privacy_review": "Local copy only. The selected cover-page labels contain fiscal dates only; issuer reports may include officer names and signatures.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 7,
+          "section": "Form 10-K cover"
+        }
+      ]
+    },
+    {
+      "asset_id": "hgv",
+      "corpus_id": "public",
+      "document_id": "hgv",
+      "version_id": "hgv-v1",
+      "path": "public/hgv-2025.pdf",
+      "format": "pdf",
+      "category": "financial",
+      "sha256": "8cf3ea866973a0c5cc41ec242822cf8d50a46819dd41d1416ba491cb388d0c91",
+      "size": 3679083,
+      "organization": "Hilton Grand Vacations",
+      "department": "finance",
+      "project": null,
+      "period": "FY2025",
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "Hilton Grand Vacations",
+        "source": "https://www.sec.gov/Archives/edgar/data/1674168/000114036126009853/ny20063224x3_ars.pdf",
+        "upstream_id": "0001140361-26-009853",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null
+      },
+      "rights": {
+        "terms": "Public EDGAR ARS filing; approved for this local review. No issuer redistribution or external-processing grant verified. See https://www.sec.gov/about/webmaster-frequently-asked-questions",
+        "attribution": "Hilton Grand Vacations",
+        "privacy_review": "Local copy only. The selected cover-page labels contain fiscal dates only; issuer reports may include officer names and signatures.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 5,
+          "section": "Form 10-K cover"
+        }
+      ]
+    },
+    {
+      "asset_id": "chase-affiliate",
+      "corpus_id": "public",
+      "document_id": "chase-affiliate",
+      "version_id": "chase-affiliate-v1",
+      "path": "public/creditcardscominc.pdf",
+      "format": "pdf",
+      "category": "contract",
+      "sha256": "70e365473b45a7f2098ad2fd03cf87aeefd11137f22ce59d851cd4078b4d658a",
+      "size": 133922,
+      "organization": "CreditCards.com",
+      "department": "legal",
+      "project": null,
+      "period": null,
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "CreditCards.com",
+        "source": "https://huggingface.co/datasets/theatticusproject/cuad/resolve/a3c393f5d103fd0c516374e4fdff676c8176dcb1/CUAD_v1/full_contract_pdf/Part_I/Affiliate_Agreements/CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate%20Agreement.pdf",
+        "upstream_id": "CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null,
+        "original_filing": "https://www.sec.gov/Archives/edgar/data/1408690/000104746907006278/a2179190zex-10_33.htm"
+      },
+      "rights": {
+        "terms": "CUAD v1 dataset CC BY 4.0; underlying EDGAR contract rights unverified. Local review only. https://www.atticusprojectai.org/legal/",
+        "attribution": "CreditCards.com; CUAD v1, The Atticus Project",
+        "privacy_review": "Enrollment clause; exclude contacts, links, and customer information from labels.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 6,
+          "section": "15. Licenses and Use of the Chase Logos and Trademarks"
+        }
+      ]
+    },
+    {
+      "asset_id": "cybergy-affiliate",
+      "corpus_id": "public",
+      "document_id": "cybergy-affiliate",
+      "version_id": "cybergy-affiliate-v1",
+      "path": "public/cybergyholdingsinc.pdf",
+      "format": "pdf",
+      "category": "contract",
+      "sha256": "5ff941d3f3f1b098af57818d5b78fb6226a9f2abe6e910f6e22cdaab95a4f3bd",
+      "size": 134300,
+      "organization": "Cybergy Holdings",
+      "department": "legal",
+      "project": null,
+      "period": null,
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "Cybergy Holdings",
+        "source": "https://huggingface.co/datasets/theatticusproject/cuad/resolve/a3c393f5d103fd0c516374e4fdff676c8176dcb1/CUAD_v1/full_contract_pdf/Part_I/Affiliate_Agreements/CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate%20Agreement.pdf",
+        "upstream_id": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null,
+        "original_filing": "https://www.sec.gov/Archives/edgar/data/1397951/000151116414000319/0001511164-14-000319-index.htm"
+      },
+      "rights": {
+        "terms": "CUAD v1 dataset CC BY 4.0; underlying EDGAR contract rights unverified. Local review only. https://www.atticusprojectai.org/legal/",
+        "attribution": "Cybergy Holdings; CUAD v1, The Atticus Project",
+        "privacy_review": "Cover date only; signatures and contact details stay local.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 1,
+          "section": "Agreement cover"
+        }
+      ]
+    },
+    {
+      "asset_id": "digital-cinema",
+      "corpus_id": "public",
+      "document_id": "digital-cinema",
+      "version_id": "digital-cinema-v1",
+      "path": "public/digitalcinemadestinationscorp.pdf",
+      "format": "pdf",
+      "category": "contract",
+      "sha256": "bdb7d1532a642920cd915516243718bfbcf6c436248902c58b97c4cc005b317d",
+      "size": 217908,
+      "organization": "Digital Cinema Destinations",
+      "department": "legal",
+      "project": null,
+      "period": null,
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "Digital Cinema Destinations",
+        "source": "https://huggingface.co/datasets/theatticusproject/cuad/resolve/a3c393f5d103fd0c516374e4fdff676c8176dcb1/CUAD_v1/full_contract_pdf/Part_I/Affiliate_Agreements/DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10_Affiliate%20Agreement.pdf",
+        "upstream_id": "DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null,
+        "original_filing": "https://www.sec.gov/Archives/edgar/data/1510326/000119380511002394/e609160_ex10-10.htm"
+      },
+      "rights": {
+        "terms": "CUAD v1 dataset CC BY 4.0; underlying EDGAR contract rights unverified. Local review only. https://www.atticusprojectai.org/legal/",
+        "attribution": "Digital Cinema Destinations; CUAD v1, The Atticus Project",
+        "privacy_review": "Opening agreement date only; signatures and contact details stay local.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 1,
+          "section": "Opening paragraph"
+        }
+      ]
+    },
+    {
+      "asset_id": "steelvault-affiliate",
+      "corpus_id": "public",
+      "document_id": "steelvault-affiliate",
+      "version_id": "steelvault-affiliate-v1",
+      "path": "public/steelvaultcorp.pdf",
+      "format": "pdf",
+      "category": "contract",
+      "sha256": "188efe38ab1c503183e853ee80857ec2b14cb8e3b3c4b7b770ed64d7ebee8e50",
+      "size": 81269,
+      "organization": "SteelVault",
+      "department": "legal",
+      "project": null,
+      "period": null,
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "SteelVault",
+        "source": "https://huggingface.co/datasets/theatticusproject/cuad/resolve/a3c393f5d103fd0c516374e4fdff676c8176dcb1/CUAD_v1/full_contract_pdf/Part_I/Affiliate_Agreements/SteelVaultCorp_20081224_10-K_EX-10.16_3074935_EX-10.16_Affiliate%20Agreement.pdf",
+        "upstream_id": "SteelVaultCorp_20081224_10-K_EX-10.16_3074935_EX-10.16",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null,
+        "original_filing": "https://www.sec.gov/Archives/edgar/data/1037417/000136231008008573/c78627exv10w16.htm"
+      },
+      "rights": {
+        "terms": "CUAD v1 dataset CC BY 4.0; underlying EDGAR contract rights unverified. Local review only. https://www.atticusprojectai.org/legal/",
+        "attribution": "SteelVault; CUAD v1, The Atticus Project",
+        "privacy_review": "Opening effective date only; business addresses and signatures stay local.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 1,
+          "section": "Opening paragraph"
+        }
+      ]
+    },
+    {
+      "asset_id": "union-dental",
+      "corpus_id": "public",
+      "document_id": "union-dental",
+      "version_id": "union-dental-v1",
+      "path": "public/uniondentalholdingsinc.pdf",
+      "format": "pdf",
+      "category": "contract",
+      "sha256": "aa8c8ef413e2d702b75f395defe090d8320b087393904e8ab53c721d7d4751c3",
+      "size": 80849,
+      "organization": "Union Dental Holdings",
+      "department": "legal",
+      "project": null,
+      "period": null,
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "Union Dental Holdings",
+        "source": "https://huggingface.co/datasets/theatticusproject/cuad/resolve/a3c393f5d103fd0c516374e4fdff676c8176dcb1/CUAD_v1/full_contract_pdf/Part_I/Affiliate_Agreements/UnionDentalHoldingsInc_20050204_8-KA_EX-10_3345577_EX-10_Affiliate%20Agreement.pdf",
+        "upstream_id": "UnionDentalHoldingsInc_20050204_8-KA_EX-10_3345577_EX-10",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null,
+        "original_filing": "https://www.sec.gov/Archives/edgar/data/1138586/000116415005000036/udc-8ka_ex10baa1.txt"
+      },
+      "rights": {
+        "terms": "CUAD v1 dataset CC BY 4.0; underlying EDGAR contract rights unverified. Local review only. https://www.atticusprojectai.org/legal/",
+        "attribution": "Union Dental Holdings; CUAD v1, The Atticus Project",
+        "privacy_review": "Includes an individual contracting party. Label uses the effective date only; names, signatures and contact details stay local.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 1,
+          "section": "Opening paragraph"
+        }
+      ]
+    },
+    {
+      "asset_id": "pesa-1",
+      "corpus_id": "public",
+      "document_id": "pesa-1",
+      "version_id": "pesa-1-v1",
+      "path": "public/pesa-ch1.xlsx",
+      "format": "xlsx",
+      "category": "budget",
+      "sha256": "0e88d4904e747460fbf254c358b0922f74898b8dd3d4364e0ca1ebe35e12e454",
+      "size": 119498,
+      "organization": "HM Treasury",
+      "department": "finance",
+      "project": null,
+      "period": null,
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "HM Treasury",
+        "source": "https://assets.publishing.service.gov.uk/media/6a57728b822fbe6b8245c9a1/PESA_2026_CP_Chapter_1_tables.xlsx",
+        "upstream_id": "PESA 2026 Chapter 1 tables, 16 July 2026",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null
+      },
+      "rights": {
+        "terms": "GOV.UK OGL v3 default where applicable; retain Crown copyright attribution and exclusions. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "attribution": "HM Treasury",
+        "privacy_review": "Aggregate government spending tables; selected anchors contain no personal data.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "xlsx",
+          "sheet": "Table_1_2",
+          "cells": "A2:I8"
+        }
+      ]
+    },
+    {
+      "asset_id": "pesa-2",
+      "corpus_id": "public",
+      "document_id": "pesa-2",
+      "version_id": "pesa-2-v1",
+      "path": "public/pesa-ch2.xlsx",
+      "format": "xlsx",
+      "category": "budget",
+      "sha256": "643c6257bc9c9599d166337985a30de65abbcf8234df7c3ede5334ab0691ba76",
+      "size": 37674,
+      "organization": "HM Treasury",
+      "department": "finance",
+      "project": null,
+      "period": null,
+      "effective_date": null,
+      "approval": "unknown",
+      "access_group": "public",
+      "provenance": {
+        "kind": "public",
+        "publisher": "HM Treasury",
+        "source": "https://assets.publishing.service.gov.uk/media/6a5772a5822fbe6b8245c9a3/PESA_2026_CP_Chapter_2_tables.xlsx",
+        "upstream_id": "PESA 2026 Chapter 2 tables, 16 July 2026",
+        "retrieved_on": "2026-12-03",
+        "generator_revision": null
+      },
+      "rights": {
+        "terms": "GOV.UK OGL v3 default where applicable; retain Crown copyright attribution and exclusions. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "attribution": "HM Treasury",
+        "privacy_review": "Aggregate government spending tables; selected anchors contain no personal data.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "xlsx",
+          "sheet": "Table_2_1_(b)",
+          "cells": "A2:I7"
+        }
+      ]
+    },
+    {
+      "asset_id": "horizon-report",
+      "corpus_id": "meridian",
+      "document_id": "horizon-report",
+      "version_id": "horizon-report-v1",
+      "path": "meridian/Meridian_Project_Horizon_Q3_2026_Financial_Report.pdf",
+      "format": "pdf",
+      "category": "financial",
+      "sha256": "d418968553d472fa40ec3e3a81a32bdc21da43c7a5d7a08ee3f7bf0ad9776ce0",
+      "size": 30368,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "finance",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": "2026-10-15",
+      "approval": "approved",
+      "access_group": "finance",
+      "provenance": {
+        "kind": "supplied",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "local_inputs/Meridian_Project_Horizon_Q3_2026_Financial_Report.pdf",
+        "upstream_id": "FIN-PRJ001-2026Q3 v1.0",
+        "retrieved_on": null,
+        "generator_revision": null
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "unverified",
+        "external_processing": "unverified"
+      },
+      "relationships": [
+        {
+          "kind": "references",
+          "asset_id": "budget-q3"
+        }
+      ],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 1,
+          "section": "2. Financial position"
+        }
+      ]
+    },
+    {
+      "asset_id": "agreement",
+      "corpus_id": "meridian",
+      "document_id": "ctr-044",
+      "version_id": "ctr-044-v1",
+      "path": "meridian/supplier-agreement.pdf",
+      "format": "pdf",
+      "category": "contract",
+      "sha256": "7c39f95359454f39e7cfa8a7ebac8647710cebd75fb68a7634009b69d89d8ea5",
+      "size": 2372,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "legal",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": null,
+      "approval": "approved",
+      "access_group": "legal",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "ctr-044-v1",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 1,
+          "section": "3. Notice"
+        },
+        {
+          "kind": "pdf",
+          "page": 2,
+          "section": "4. Warranty"
+        }
+      ]
+    },
+    {
+      "asset_id": "budget-q3",
+      "corpus_id": "meridian",
+      "document_id": "horizon-budget",
+      "version_id": "horizon-budget-v1",
+      "path": "meridian/horizon-budget-q3.xlsx",
+      "format": "xlsx",
+      "category": "budget",
+      "sha256": "974f3dc6ee97346519e50a6c68bdeb58b213ae7e25966ae88f064ec4be990bcf",
+      "size": 7135,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "finance",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": "2026-10-15",
+      "approval": "superseded",
+      "access_group": "finance",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "horizon-budget-v1",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "xlsx",
+          "sheet": "Budget",
+          "cells": "A1:E3"
+        },
+        {
+          "kind": "xlsx",
+          "sheet": "Change Log",
+          "cells": "A1:D2"
+        }
+      ]
+    },
+    {
+      "asset_id": "budget-revised",
+      "corpus_id": "meridian",
+      "document_id": "horizon-budget",
+      "version_id": "horizon-budget-v2",
+      "path": "meridian/horizon-budget-revised.xlsx",
+      "format": "xlsx",
+      "category": "revision",
+      "sha256": "7ea726123ddd9b88eacefddd29150ff9b4078fc3d48448d9e334eaad380d5fb0",
+      "size": 7144,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "finance",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": "2026-10-28",
+      "approval": "approved",
+      "access_group": "finance",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "horizon-budget-v2",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [
+        {
+          "kind": "supersedes",
+          "asset_id": "budget-q3"
+        }
+      ],
+      "expected_locators": [
+        {
+          "kind": "xlsx",
+          "sheet": "Budget",
+          "cells": "A1:E3"
+        },
+        {
+          "kind": "xlsx",
+          "sheet": "Change Log",
+          "cells": "A1:D2"
+        },
+        {
+          "kind": "xlsx",
+          "sheet": "Posted Spend",
+          "cells": "A3:B5"
+        }
+      ]
+    },
+    {
+      "asset_id": "draft-amendment",
+      "corpus_id": "meridian",
+      "document_id": "ctr-044",
+      "version_id": "ctr-044-v2",
+      "path": "meridian/supplier-amendment-draft.pdf",
+      "format": "pdf",
+      "category": "revision",
+      "sha256": "c65900174a2aa5220726ec73a28552c7f70e14c677b0e186257be56494f42681",
+      "size": 1743,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "legal",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": null,
+      "approval": "draft",
+      "access_group": "legal",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "ctr-044-v2",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [
+        {
+          "kind": "amends",
+          "asset_id": "agreement"
+        }
+      ],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 1,
+          "section": "Proposed warranty"
+        }
+      ]
+    },
+    {
+      "asset_id": "q3-review",
+      "corpus_id": "meridian",
+      "document_id": "q3-review",
+      "version_id": "q3-review-v1",
+      "path": "meridian/horizon-q3-review.pptx",
+      "format": "pptx",
+      "category": "presentation",
+      "sha256": "936e2171b9cf4363b4b77e64a048cd454c6a4c2f24f297eaa8febe1bbb011b1e",
+      "size": 29657,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "project_management",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": null,
+      "approval": "approved",
+      "access_group": "project",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "q3-review-v1",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [
+        {
+          "kind": "references",
+          "asset_id": "horizon-report"
+        }
+      ],
+      "expected_locators": [
+        {
+          "kind": "pptx",
+          "slide": 2,
+          "shape": 2
+        }
+      ]
+    },
+    {
+      "asset_id": "change-review",
+      "corpus_id": "meridian",
+      "document_id": "change-review",
+      "version_id": "change-review-v1",
+      "path": "meridian/horizon-change-review.pptx",
+      "format": "pptx",
+      "category": "presentation",
+      "sha256": "9e65516ea8a970dd1eb10319b60fd3540ba0ae1ae1e5dca85e7981263ee2e784",
+      "size": 29659,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "project_management",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": "2026-10-28",
+      "approval": "approved",
+      "access_group": "project",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "change-review-v1",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [
+        {
+          "kind": "references",
+          "asset_id": "budget-revised"
+        }
+      ],
+      "expected_locators": [
+        {
+          "kind": "pptx",
+          "slide": 1,
+          "shape": 2
+        }
+      ]
+    },
+    {
+      "asset_id": "policy",
+      "corpus_id": "meridian",
+      "document_id": "policy",
+      "version_id": "policy-v1",
+      "path": "meridian/capital-change-policy.docx",
+      "format": "docx",
+      "category": "policy",
+      "sha256": "3ae05c39b638f8b3ab9742956efb16278d00e2711bacfad05c071955b05348cc",
+      "size": 36804,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "legal",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": null,
+      "approval": "approved",
+      "access_group": "project",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "policy-v1",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [],
+      "expected_locators": [
+        {
+          "kind": "docx",
+          "heading": "Approval threshold",
+          "paragraph": 4
+        }
+      ]
+    },
+    {
+      "asset_id": "horizon-scan",
+      "corpus_id": "meridian",
+      "document_id": "horizon-report",
+      "version_id": "horizon-report-v1",
+      "path": "meridian/horizon-q3-scan.pdf",
+      "format": "scan",
+      "category": "scan",
+      "sha256": "1c6658e5b4101da859045f90f1d2f623b8910f76e228284f306bfee8de3f2bb1",
+      "size": 289582,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "finance",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": "2026-10-15",
+      "approval": "approved",
+      "access_group": "finance",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "horizon-report-v1",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [
+        {
+          "kind": "scan_of",
+          "asset_id": "horizon-report"
+        }
+      ],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 2,
+          "section": "4. Quarterly expenditure"
+        }
+      ]
+    },
+    {
+      "asset_id": "agreement-scan",
+      "corpus_id": "meridian",
+      "document_id": "ctr-044",
+      "version_id": "ctr-044-v1",
+      "path": "meridian/supplier-agreement-scan.pdf",
+      "format": "scan",
+      "category": "scan",
+      "sha256": "d7b55d8a81cc60db622af4f62d3351cea93ad0514f04f6b8d3138173bb73acf0",
+      "size": 82790,
+      "organization": "Meridian Resorts & Entertainment",
+      "department": "legal",
+      "project": "PRJ-001",
+      "period": "2026-Q3",
+      "effective_date": null,
+      "approval": "approved",
+      "access_group": "legal",
+      "provenance": {
+        "kind": "generated",
+        "publisher": "Meridian Resorts & Entertainment",
+        "source": "datasets/sources/meridian/v1/business_records.json",
+        "upstream_id": "ctr-044-v1",
+        "retrieved_on": null,
+        "generator_revision": "meridian-v1"
+      },
+      "rights": {
+        "terms": "Original fictional material for Veridex development.",
+        "attribution": "Meridian Resorts & Entertainment",
+        "privacy_review": "Fictional entities and records; no real personal information used.",
+        "local_use": "approved",
+        "redistribution": "approved",
+        "external_processing": "unverified"
+      },
+      "relationships": [
+        {
+          "kind": "scan_of",
+          "asset_id": "agreement"
+        }
+      ],
+      "expected_locators": [
+        {
+          "kind": "pdf",
+          "page": 2,
+          "section": "4. Warranty"
+        }
+      ]
+    }
+  ]
+}
