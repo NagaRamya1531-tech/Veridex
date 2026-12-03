@@ -1,0 +1,27 @@
+# Veridex roadmap
+
+Milestones follow [the project specification](../VERIDEX_SPEC.md).
+Each milestone requires explicit authorization before implementation.
+
+| Milestone | Scope | Exit evidence |
+|---|---|---|
+| M0 | Engineering foundation | Locked install, lint, typing, and smoke tests |
+| M1 | Dataset engineering | Validated manifest, fixture provenance, and benchmark design |
+| M2 | Ingestion | Secure storage and registry with idempotency tests |
+| M3 | Async processing | Durable jobs, retry tests, and lease recovery |
+| M4 | Extraction | Format fixtures, source locators, and extraction quality checks |
+| M5 | Normalization and versioning | Schema validation and version publication tests |
+| M6 | Chunking | Token bounds, table handling, source maps, and a comparison baseline |
+| M7 | Embeddings | Provider boundary, retry and batching tests, and vector compatibility |
+| M8 | Indexing | Qdrant integration, filters, and consistency tests |
+| M9 | Hybrid retrieval | Dense and BM25 baselines, reciprocal rank fusion, and retrieval metrics |
+| M10 | Reranking and context | Measured comparisons, deduplication, and evidence coverage |
+| M11 | Generation and citations | Structured answers, abstention, source validation, and numeric tests |
+| M12 | Evaluation | Repeatable benchmark, recorded outputs, and regression suite |
+| M13 | Enterprise UI | Role-based query, upload, status, and source flows |
+| M14 | Production readiness | Container build, CI, deployment design, and load, security, and restore tests |
+| M15 | Advanced RAG | Optional experiments measured against the conventional baseline |
+
+Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
+contracts can support it. Use measured results and documented tradeoffs to
+decide which capabilities to expand.
