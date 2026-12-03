@@ -29,3 +29,7 @@ inspection test and the full local corpus checks. See the [dataset guide](datase
 
 See the [roadmap](docs/ROADMAP.md), [packaging decision](docs/adr/0001-python-packaging-and-tooling.md),
 and [M0 report](docs/milestones/M0.md).
+
+M3 adds a durable PostgreSQL job registry and an independent metadata verification
+worker. Local verification passed; managed rollout awaits authorization. See the
+[worker guide](docs/workers.md).
