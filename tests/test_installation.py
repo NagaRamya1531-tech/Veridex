@@ -4,10 +4,21 @@ from importlib import metadata
 from pathlib import Path
 
 
-def test_distribution_declares_only_validation_runtime_dependency() -> None:
+def test_distribution_declares_authorized_runtime_dependencies() -> None:
     requirements = metadata.requires("veridex") or []
-    assert len(requirements) == 1
-    assert requirements[0].split(">=", maxsplit=1)[0] == "pydantic"
+    names = {
+        requirement.split(">=", maxsplit=1)[0].split("[", maxsplit=1)[0]
+        for requirement in requirements
+    }
+    assert names == {
+        "pydantic",
+        "fastapi",
+        "uvicorn",
+        "python-multipart",
+        "psycopg",
+        "httpx",
+        "pypdf",
+    }
 
 
 def test_installed_package_imports_outside_checkout(tmp_path: Path) -> None:

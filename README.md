@@ -6,8 +6,9 @@ and cite its sources. See [the specification](VERIDEX_SPEC.md) for product requi
 
 M0 provides the installable Python package and quality checks. M1 adds a locally
 assembled 20-file dataset, 30 reviewed benchmark labels, and a validation CLI.
-Document ingestion, retrieval, an API, and a user interface are planned. The
-validator uses Pydantic and requires no credentials.
+M2 adds a local document ingestion API and PostgreSQL registry. Managed integration
+was verified in a dedicated development project. Retrieval and a user interface are planned. The M1 validator requires
+no credentials. See the [ingestion guide](docs/ingestion.md).
 
 ## Local setup
 

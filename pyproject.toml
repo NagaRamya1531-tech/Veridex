@@ -9,7 +9,13 @@ description = "Enterprise document intelligence and retrieval"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "fastapi>=0.165.1",
+    "httpx>=0.28.1",
+    "psycopg[binary,pool]>=3.3.9",
     "pydantic>=2.14.4",
+    "pypdf>=7.2.0",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
 ]
 
 [dependency-groups]
@@ -22,7 +28,11 @@ dataset = [
     "python-pptx>=1.0.2",
     "reportlab>=5.1.3",
 ]
-dev = ["mypy", "pytest", "ruff"]
+dev = [
+    "mypy",
+    "pytest",
+    "ruff",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
