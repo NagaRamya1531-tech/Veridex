@@ -4,9 +4,10 @@ Veridex is a planned document intelligence platform for Finance, Legal, and Proj
 Management. It will retrieve authorized evidence from approved document versions
 and cite its sources. See [the specification](VERIDEX_SPEC.md) for product requirements.
 
-M0 provides an installable Python package and quality checks. Document ingestion,
-retrieval, an API, and a user interface are planned. The package has no application
-runtime dependencies and requires no credentials.
+M0 provides the installable Python package and quality checks. M1 adds a locally
+assembled 20-file dataset, 30 reviewed benchmark labels, and a validation CLI.
+Document ingestion, retrieval, an API, and a user interface are planned. The
+validator uses Pydantic and requires no credentials.
 
 ## Local setup
 
@@ -21,8 +22,9 @@ uv run pytest
 ```
 
 uv creates the project environment in `.venv`. The lockfile records the package
-versions used by developers and CI. The tests check the installed package and
-its dependency metadata. They exercise no product features.
+versions used by developers and CI. Tests cover installation and offline dataset validation. Install the optional
+dataset tooling with `uv sync --locked --group dataset` to run the document
+inspection test and the full local corpus checks. See the [dataset guide](datasets/README.md).
 
 See the [roadmap](docs/ROADMAP.md), [packaging decision](docs/adr/0001-python-packaging-and-tooling.md),
 and [M0 report](docs/milestones/M0.md).

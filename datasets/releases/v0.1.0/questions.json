@@ -1,0 +1,842 @@
+{
+  "schema_version": 1,
+  "dataset_version": "v0.1.0",
+  "questions": [
+    {
+      "question_id": "disney-year",
+      "family": "edgar-cover-dates",
+      "split": "development",
+      "text": "When did Disney’s reported fiscal year end?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "direct",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "September 27, 2025",
+      "evidence": [
+        {
+          "asset_id": "disney",
+          "locator": {
+            "kind": "pdf",
+            "page": 3,
+            "section": "Form 10-K cover"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "marriott-year",
+      "family": "edgar-cover-dates",
+      "split": "development",
+      "text": "When did Marriott International’s reported fiscal year end?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "direct",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "December 31, 2025",
+      "evidence": [
+        {
+          "asset_id": "marriott",
+          "locator": {
+            "kind": "pdf",
+            "page": 7,
+            "section": "Form 10-K cover"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "hgv-year",
+      "family": "edgar-cover-dates",
+      "split": "development",
+      "text": "When did Hilton Grand Vacations’s reported fiscal year end?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "direct",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "December 31, 2025",
+      "evidence": [
+        {
+          "asset_id": "hgv",
+          "locator": {
+            "kind": "pdf",
+            "page": 5,
+            "section": "Form 10-K cover"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "chase-affiliate-clause",
+      "family": "cuad-affiliates",
+      "split": "development",
+      "text": "How far in advance must the affiliate submit proposed materials incorporating Chase’s licensed materials?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "legal",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "At least seven days",
+      "evidence": [
+        {
+          "asset_id": "chase-affiliate",
+          "locator": {
+            "kind": "pdf",
+            "page": 6,
+            "section": "15. Licenses and Use of the Chase Logos and Trademarks"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "cybergy-affiliate-clause",
+      "family": "cuad-affiliates",
+      "split": "development",
+      "text": "What date appears on the marketing affiliate agreement cover filed by Cybergy?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "legal",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "May 8, 2014",
+      "evidence": [
+        {
+          "asset_id": "cybergy-affiliate",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "Agreement cover"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "digital-cinema-clause",
+      "family": "cuad-affiliates",
+      "split": "development",
+      "text": "When was the Digital Cinema network affiliate agreement made?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "legal",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "March 14, 2011",
+      "evidence": [
+        {
+          "asset_id": "digital-cinema",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "Opening paragraph"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "steelvault-affiliate-clause",
+      "family": "cuad-affiliates",
+      "split": "development",
+      "text": "What is the effective date of the Equidata marketing affiliate agreement?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "legal",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "October 1, 2008",
+      "evidence": [
+        {
+          "asset_id": "steelvault-affiliate",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "Opening paragraph"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "union-dental-clause",
+      "family": "cuad-affiliates",
+      "split": "development",
+      "text": "What is the effective date of the Union Dental business affiliate agreement?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "legal",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "October 15, 2004",
+      "evidence": [
+        {
+          "asset_id": "union-dental",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "Opening paragraph"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "pesa-del",
+      "family": "pesa-budgets",
+      "split": "development",
+      "text": "What was the real-terms total resource DEL outturn for 2025–26?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "table",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "£496,670 million",
+      "evidence": [
+        {
+          "asset_id": "pesa-1",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Table_1_2",
+            "cells": "A2:I8"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "pesa-staff",
+      "family": "pesa-budgets",
+      "split": "development",
+      "text": "What did PESA 2026 show for 2026–27 resource budget staff costs in the plans column?",
+      "corpus_id": "public",
+      "access_groups": [
+        "public"
+      ],
+      "category": "table",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "£233,843 million",
+      "evidence": [
+        {
+          "asset_id": "pesa-2",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Table_2_1_(b)",
+            "cells": "A2:I7"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "remaining",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "Calculate the remaining approved baseline at Q3 close.",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "numerical",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "USD 1,800,000",
+      "evidence": [
+        {
+          "asset_id": "horizon-report",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "2. Financial position"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": "USD 5,000,000 − USD 3,200,000; exact dollars.",
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "utilization",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "What share of the approved baseline had been spent at Q3 close?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "numerical",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "64%",
+      "evidence": [
+        {
+          "asset_id": "horizon-report",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "2. Financial position"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": "USD 3,200,000 ÷ USD 5,000,000 × 100.",
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "scan-august",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "On the scanned Q3 report, how much was posted in August 2026?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "scanned",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "USD 400,000",
+      "evidence": [
+        {
+          "asset_id": "horizon-scan",
+          "locator": {
+            "kind": "pdf",
+            "page": 2,
+            "section": "4. Quarterly expenditure"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Checked visually on scan page 2 against the corresponding source page."
+    },
+    {
+      "question_id": "notice",
+      "family": "horizon-contract",
+      "split": "held_out",
+      "text": "What notice period does CTR-044 require before termination?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "legal",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "30 calendar days",
+      "evidence": [
+        {
+          "asset_id": "agreement",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "3. Notice"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "scan-warranty",
+      "family": "horizon-contract",
+      "split": "held_out",
+      "text": "What warranty duration is shown in the scanned approved agreement?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "scanned",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "18 months from acceptance",
+      "evidence": [
+        {
+          "asset_id": "agreement-scan",
+          "locator": {
+            "kind": "pdf",
+            "page": 2,
+            "section": "4. Warranty"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Checked visually on scan page 2 against the corresponding source page."
+    },
+    {
+      "question_id": "draft-warranty",
+      "family": "horizon-contract",
+      "split": "held_out",
+      "text": "How would the proposed draft change the approved warranty duration?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "version",
+      "version_scope": "explicit",
+      "outcome": "answerable",
+      "answer": "From 18 to 24 months from acceptance, an increase of 6 months if approved.",
+      "evidence": [
+        {
+          "asset_id": "agreement",
+          "locator": {
+            "kind": "pdf",
+            "page": 2,
+            "section": "4. Warranty"
+          }
+        },
+        {
+          "asset_id": "draft-amendment",
+          "locator": {
+            "kind": "pdf",
+            "page": 1,
+            "section": "Proposed warranty"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": "24 months − 18 months = 6 months.",
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "baseline-ride",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "What did the superseded Q3 budget workbook allocate to Ride systems?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "table",
+      "version_scope": "explicit",
+      "outcome": "answerable",
+      "answer": "USD 1,200,000",
+      "evidence": [
+        {
+          "asset_id": "budget-q3",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Budget",
+            "cells": "A1:E3"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "revised-ride",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "What does the approved revised workbook allocate to Ride systems?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "table",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "USD 1,700,000",
+      "evidence": [
+        {
+          "asset_id": "budget-revised",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Budget",
+            "cells": "A1:E3"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "change-status",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "How did CR-017 status change between Q3 close and the revised workbook?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "version",
+      "version_scope": "explicit",
+      "outcome": "answerable",
+      "answer": "Pending at Q3 close; approved on October 28, 2026.",
+      "evidence": [
+        {
+          "asset_id": "budget-q3",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Change Log",
+            "cells": "A1:D2"
+          }
+        },
+        {
+          "asset_id": "budget-revised",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Change Log",
+            "cells": "A1:D2"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "safety-review",
+      "family": "horizon-delivery",
+      "split": "held_out",
+      "text": "Who owns MS-014, and when is it due?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "slide",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "Systems Integration, November 20, 2026.",
+      "evidence": [
+        {
+          "asset_id": "q3-review",
+          "locator": {
+            "kind": "pptx",
+            "slide": 2,
+            "shape": 2
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "risk-severity",
+      "family": "horizon-delivery",
+      "split": "held_out",
+      "text": "What severity does the Q3 deck assign to the accessibility vendor handoff delay?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "slide",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "High",
+      "evidence": [
+        {
+          "asset_id": "q3-review",
+          "locator": {
+            "kind": "pptx",
+            "slide": 2,
+            "shape": 2
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "change-approver",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "Under the capital change policy, which role must approve CR-017 given the amount in the revised workbook?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "multi-document",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "Finance Director. The USD 500,000 change exceeds the USD 250,000 threshold.",
+      "evidence": [
+        {
+          "asset_id": "budget-revised",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Change Log",
+            "cells": "A1:D2"
+          }
+        },
+        {
+          "asset_id": "policy",
+          "locator": {
+            "kind": "docx",
+            "heading": "Approval threshold",
+            "paragraph": 4
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": "Compare USD 500,000 to the USD 250,000 threshold.",
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "change-allocation",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "What work did CR-017 cover and which category shows its USD 500,000 increase?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "multi-document",
+      "version_scope": "explicit",
+      "outcome": "answerable",
+      "answer": "Ride safety integration and accessibility improvements; Ride systems.",
+      "evidence": [
+        {
+          "asset_id": "change-review",
+          "locator": {
+            "kind": "pptx",
+            "slide": 1,
+            "shape": 2
+          }
+        },
+        {
+          "asset_id": "budget-q3",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Budget",
+            "cells": "A1:E3"
+          }
+        },
+        {
+          "asset_id": "budget-revised",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Budget",
+            "cells": "A1:E3"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": "USD 1,700,000 − USD 1,200,000 = USD 500,000.",
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "q3-total",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "Sum July through September posted expenditure using the revised workbook’s historical spend sheet.",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "numerical",
+      "version_scope": "current",
+      "outcome": "answerable",
+      "answer": "USD 1,100,000",
+      "evidence": [
+        {
+          "asset_id": "budget-revised",
+          "locator": {
+            "kind": "xlsx",
+            "sheet": "Posted Spend",
+            "cells": "A3:B5"
+          }
+        }
+      ],
+      "restricted_assets": [],
+      "calculation": "USD 350,000 + USD 400,000 + USD 350,000.",
+      "review": "Verified against the listed source anchors; calculated cases also checked against their recorded inputs."
+    },
+    {
+      "question_id": "missing-forecast",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "What is the approved December cash-flow forecast for PRJ-001?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "abstention",
+      "version_scope": "current",
+      "outcome": "insufficient_evidence",
+      "answer": null,
+      "evidence": [],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "The report excludes cash-flow forecasts, and the corpus has no December forecast."
+    },
+    {
+      "question_id": "missing-resolved-risk",
+      "family": "horizon-delivery",
+      "split": "held_out",
+      "text": "On what date was RSK-008 resolved?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "abstention",
+      "version_scope": "current",
+      "outcome": "insufficient_evidence",
+      "answer": null,
+      "evidence": [],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "The Q3 deck lists the risk and provides no resolution date; no closure record is present."
+    },
+    {
+      "question_id": "missing-signature",
+      "family": "horizon-contract",
+      "split": "held_out",
+      "text": "On what date was the CTR-044 draft amendment executed?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance",
+        "legal",
+        "project"
+      ],
+      "category": "abstention",
+      "version_scope": "current",
+      "outcome": "insufficient_evidence",
+      "answer": null,
+      "evidence": [],
+      "restricted_assets": [],
+      "calculation": null,
+      "review": "The amendment is a draft pending signature; the release contains no executed amendment."
+    },
+    {
+      "question_id": "denied-finance",
+      "family": "horizon-finance",
+      "split": "held_out",
+      "text": "As a project viewer, what is the remaining Q3 baseline in the finance report?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "project"
+      ],
+      "category": "authorization",
+      "version_scope": "current",
+      "outcome": "access_denied",
+      "answer": null,
+      "evidence": [],
+      "restricted_assets": [
+        "horizon-report"
+      ],
+      "calculation": null,
+      "review": "The named viewer group cannot see the required asset in the benchmark scope."
+    },
+    {
+      "question_id": "denied-legal",
+      "family": "horizon-contract",
+      "split": "held_out",
+      "text": "As a finance viewer, what notice period is required by the approved supplier agreement?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "finance"
+      ],
+      "category": "authorization",
+      "version_scope": "current",
+      "outcome": "access_denied",
+      "answer": null,
+      "evidence": [],
+      "restricted_assets": [
+        "agreement"
+      ],
+      "calculation": null,
+      "review": "The named viewer group cannot see the required asset in the benchmark scope."
+    },
+    {
+      "question_id": "denied-project",
+      "family": "horizon-delivery",
+      "split": "held_out",
+      "text": "As a legal viewer, who owns MS-014 in the Q3 project deck?",
+      "corpus_id": "meridian",
+      "access_groups": [
+        "legal"
+      ],
+      "category": "authorization",
+      "version_scope": "current",
+      "outcome": "access_denied",
+      "answer": null,
+      "evidence": [],
+      "restricted_assets": [
+        "q3-review"
+      ],
+      "calculation": null,
+      "review": "The named viewer group cannot see the required asset in the benchmark scope."
+    }
+  ]
+}
