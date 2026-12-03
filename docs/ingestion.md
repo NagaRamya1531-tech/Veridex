@@ -1,7 +1,7 @@
 # Document ingestion
 
-M2 implements bounded upload, registry and quarantine locally. Managed
-integration requires separate approval and remains pending.
+M2 implements bounded upload, registry, and quarantine. Managed integration
+was verified on the dedicated development project with one approved Horizon PDF.
 
 ## API
 
@@ -52,9 +52,9 @@ age is 900 seconds. Retirement preserves a tombstone and can be rerun after
 a failed deletion. Committed keys are ineligible. Keep tombstones until
 an explicit retention and reconciliation policy is in place.
 
-## Managed integration approval
+## Managed setup and verification
 
-Proposed changes, all limited to an explicitly authorized development project:
+Apply this setup only to an explicitly authorized development project:
 
 1. Use an existing project or approve creation of a separate development
    project. Confirm its region, plan, quotas, and budget before use.
@@ -103,5 +103,5 @@ Meridian originals total under 1 MiB; uploading all would create ten asset
 records and one readback per asset. Two concurrent local requests can occupy
 roughly 100 MiB of temporary disk near the file cap because intake and
 inspection temporarily maintain separate copies. Provisioning and billing
-depend on the approved project settings. No managed resources have been
-created for M2.
+depend on the approved project settings. The M2 verification used the existing Free project, one private bucket,
+two test users, and one approved object. See the [M2 evidence](milestones/M2.md).

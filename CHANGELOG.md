@@ -15,7 +15,7 @@
   records, and offline and local corpus validation.
 - Added typed contracts, negative-path tests, and a locked dataset tooling group.
 
-## M2 · Document ingestion (managed verification pending)
+## M2 · Document ingestion
 
 - Added FastAPI upload and revision routes, bounded format checks, and
   quarantine-only metadata responses.
@@ -23,3 +23,5 @@
   durable idempotency, and local orphan reconciliation.
 - Added local storage and a managed Supabase adapter. Local PostgreSQL and
   fault-injection tests exercise failure and concurrency behavior.
+- Verified managed Auth, PostgreSQL and private Storage with one approved
+  Horizon PDF, including denied access, readback integrity and request replay.

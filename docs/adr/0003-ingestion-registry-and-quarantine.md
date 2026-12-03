@@ -1,6 +1,6 @@
 # ADR 0003 · Ingestion registry and quarantine
 
-Proposed for M2, with the managed integration gate pending.
+Accepted for M2 after local and managed development verification.
 
 Use FastAPI and PostgreSQL with a private object store. PostgreSQL owns
 business identity and permissions. Files live in storage under application
