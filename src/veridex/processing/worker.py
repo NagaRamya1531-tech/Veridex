@@ -128,6 +128,13 @@ def run(
                     idle_wait = min(5.0, idle_wait * 2)
                     continue
                 idle_wait = poll_seconds
+                log(
+                    "job_claimed",
+                    job_id=str(claim.job_id),
+                    trace_id=str(claim.trace),
+                    attempt=claim.attempt,
+                    status="running",
+                )
                 start = time.monotonic()
                 outcome: Outcome
                 try:

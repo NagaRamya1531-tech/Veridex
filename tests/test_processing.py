@@ -385,5 +385,6 @@ def test_worker_cli_performs_registered_handler_and_stops(setup):
         process.terminate()
         _, diagnostics = process.communicate(timeout=6)
     assert process.returncode == 0
+    assert '"event": "job_claimed"' in diagnostics
     assert '"event": "job_finished"' in diagnostics
     assert '"event": "worker_stopped"' in diagnostics

@@ -1,6 +1,6 @@
 # ADR 0004 · PostgreSQL durable processing
 
-Accepted for local M3. Managed rollout requires separate authorization.
+Accepted for M3 after local and managed development verification.
 
 Use `veridex.processing_jobs` as both the durable queue and the status
 registry. Update the upload receipt with the new job ID in the same

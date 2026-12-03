@@ -62,19 +62,19 @@ metadata check, and the final transaction checks eligibility again.
 Production processing still requires a safety scanner, isolated readers,
 and a separately designed cancellation and side-effect strategy.
 
-## Proposed managed verification
+## Managed development verification
 
-Separate authorization is required before applying
+Obtain authorization before applying
 [`002_processing_jobs.sql`](../migrations/002_processing_jobs.sql) to
 `veridex-dev`. It adds two private tables, claim indexes, RLS policies,
 and five guarded worker operations. It creates two non-login roles.
-The proposed dedicated worker login gets membership in `veridex_worker`
+The dedicated worker login gets membership in `veridex_worker`
 and a one-connection pool. `veridex_job_ops` owns the guarded functions
 and is granted only the database rights those functions need. Verify that
 the API role can read jobs under document RLS, the worker cannot write
 clearance or grants, and neither browser role can execute worker functions.
 
-Proposed test scope is one separate local-mode test corpus in the existing
+The verified test used one separate local-mode corpus in the existing
 managed PostgreSQL database, one controlled synthetic fixture kept in
 local storage, one uploader grant as needed, and one explicit
 metadata-only clearance. Run the local API and worker against the
@@ -82,7 +82,11 @@ authorized database with hostname-verified TLS. Allow up to four API
 connections at its default limit, one worker connection, and one short-lived
 administrative connection for migration and verification. Test upload
 registration and replay, blocked-to-succeeded verification, a denied
-status request, and restricted SQL privileges. The fixture bytes stay on
-the machine. No PGMQ activation, bucket change, external file processing,
+status request, and restricted SQL privileges. The fixture bytes stayed on
+the machine. The dedicated worker DSN is saved locally as
+`VERIDEX_WORKER_DATABASE_URL` in a Git-ignored environment file. No PGMQ activation, bucket change, external file processing,
 new project, or managed Horizon changes are needed. The existing managed
 assets are ineligible for this handler.
+
+See the [M3 evidence report](milestones/M3.md) for the verified job lifecycle,
+security checks, and resource use.
