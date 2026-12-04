@@ -18,6 +18,7 @@ def main() -> int:
     parser.add_argument("--deadline-seconds", type=float, default=5)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--canonical-local", action="store_true")
+    modes.add_argument("--chunk-local", type=Path, metavar="VOCABULARY")
     modes.add_argument("--extract-local", type=Path, metavar="ORIGINAL_ROOT")
     parser.add_argument("--poll-seconds", type=float, default=0.25)
     args = parser.parse_args()
@@ -43,6 +44,15 @@ def main() -> int:
         if not local_database(dsn):
             parser.error("normalization requires a local PostgreSQL endpoint")
         queue_type = CanonicalQueue
+    if args.chunk_local:
+        from veridex.chunking.tokenizer import load_tokenizer
+        from veridex.chunking.worker import ChunkQueue
+        from veridex.extraction.worker import local_database
+
+        if not local_database(dsn):
+            parser.error("chunking requires a local PostgreSQL endpoint")
+        encoder = load_tokenizer(args.chunk_local)
+        queue_type = ChunkQueue
     stop = Event()
 
     def stop_worker(*_: object) -> None:
@@ -67,6 +77,8 @@ def main() -> int:
         queue = queue_type(pool)
         if args.extract_local and isinstance(queue, ExtractionQueue):
             queue.original_root = args.extract_local.resolve(strict=True)
+        if args.chunk_local and isinstance(queue, ChunkQueue):
+            queue.encoder = encoder
         run(
             queue,
             stop,

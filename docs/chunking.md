@@ -42,3 +42,24 @@ with its values, type, format, unit, merged spans, formula, cache and header
 references. The locator is stored alongside the span. An independent
 validator re-renders every chunk and checks that all primary spans form
 exactly one complete copy of every eligible source element and cell.
+
+## Local worker
+
+Apply migrations 001–005 to disposable local PostgreSQL. Use the restricted
+worker login and a verified local vocabulary.
+
+```sh
+uv run --locked --group dataset python -m veridex.processing \
+  --chunk-local .veridex/tokenizers/cl100k_base.tiktoken \
+  --lease-seconds 90 --deadline-seconds 60
+```
+
+A local operator creates the job, exact-asset `local_chunking` clearance,
+and `chunk_requests` binding in one transaction. Bind the request to the
+current M5 publication and its artifact checksum, plus the canonical
+serialized configuration and its SHA-256. A profile can be rendered with
+`stable_bytes(ChunkingConfig())`. The worker reads the artifact through
+guarded operations and commits successful completion and a private set in
+one transaction. Publication uses M5's per-document lock so a source
+replacement cannot race a chunk-set commit. Historical sets remain
+immutable and any downstream use must recheck the current publication.
