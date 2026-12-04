@@ -46,3 +46,53 @@ def test_pdf_contract_preserves_page_and_hierarchy() -> None:
     assert "$defs" in CanonicalDocument.model_json_schema()
     with pytest.raises(ValueError, match="checksum"):
         normalize(body, extraction, "0" * 64)
+
+
+@pytest.mark.parametrize(
+    ("format_name", "anchor"),
+    [
+        ("pdf", {"kind": "pdf", "page": 1}),
+        ("xlsx", {"kind": "xlsx", "sheet": "Budget", "range": "A1:D1"}),
+        ("pptx", {"kind": "pptx", "slide": 1, "shape": 2}),
+        ("docx", {"kind": "docx", "block": 1, "heading": ["Policy"]}),
+    ],
+)
+def test_table_projection(format_name: str, anchor: dict[str, object]) -> None:
+    body = json.dumps(
+        {
+            "format": format_name,
+            "toolchain": {},
+            "expected": 1,
+            "covered": 1,
+            "elements": [
+                {
+                    "kind": "table",
+                    "locator": anchor,
+                    "method": "fixture",
+                    "cells": [
+                        {"row": 1, "column": 1, "value": 0, "raw": "0.00"},
+                        {"row": 1, "column": 2, "value": ""},
+                        {"row": 1, "column": 3},
+                        {"row": 1, "column": 4, "formula": "=A1", "cached": 0},
+                    ],
+                }
+            ],
+            **{
+                key: str(uuid4())
+                for key in ("corpus_id", "document_id", "version_id", "asset_id")
+            },
+            "source_sha256": "a" * 64,
+            "configuration_revision": "m4-baseline-v1",
+        }
+    ).encode()
+    doc = normalize(body, uuid4(), hashlib.sha256(body).hexdigest())
+    table = doc.version.elements[0].table
+    assert table is not None
+    assert [cell.presence for cell in table.cells] == [
+        "value",
+        "empty",
+        "unknown",
+        "formula",
+    ]
+    assert table.cells[0].decimal == "0.00"
+    assert table.cells[3].cached == 0 and table.cells[3].formula == "=A1"

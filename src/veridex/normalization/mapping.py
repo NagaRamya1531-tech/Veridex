@@ -1,13 +1,17 @@
 import hashlib
 import json
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from uuid import UUID, uuid5
 
-from veridex.extraction.contracts import Extraction
+from veridex.extraction.contracts import Cell, Extraction, Sheet
 from veridex.extraction.worker import valid_elements
 
 from .contracts import (
+    CanonicalCell,
     CanonicalDocument,
     CanonicalElement,
+    CanonicalTable,
     CanonicalVersion,
     NormalizationWarning,
     SourceLocator,
@@ -22,6 +26,59 @@ def serialize(document: CanonicalDocument) -> bytes:
         ensure_ascii=False,
         allow_nan=False,
     ).encode()
+
+
+def map_cell(cell: Cell, evidence: SourceLocator) -> CanonicalCell:
+    anchor = evidence.anchor
+    if isinstance(anchor, Sheet) and cell.address:
+        evidence = evidence.model_copy(
+            update={"anchor": Sheet(sheet=anchor.sheet, range=cell.address)}
+        )
+    result = CanonicalCell(
+        row=cell.row,
+        column=cell.column,
+        evidence=evidence,
+        original=cell.value,
+        raw=cell.raw,
+        presence=(
+            "formula"
+            if cell.formula is not None
+            else "unknown"
+            if cell.value is None
+            else "empty"
+            if cell.value == ""
+            else "value"
+        ),
+        unit=cell.unit,
+        source_type=cell.data_type,
+        formula=cell.formula,
+        cached=cell.cached,
+        number_format=cell.number_format,
+        address=cell.address,
+        box=cell.box,
+        row_span=cell.row_span,
+        column_span=cell.column_span,
+        headers=cell.headers,
+    )
+    match cell.unit:
+        case "USD" | "EUR" | "GBP" as currency:
+            result.currency = currency
+    if type(cell.value) in (int, float):
+        try:
+            value = Decimal(cell.raw if cell.raw is not None else str(cell.value))
+        except InvalidOperation as exc:
+            raise ValueError("invalid numeric source") from exc
+        if not value.is_finite():
+            raise ValueError("non-finite numeric source")
+        result.decimal = str(value)
+    if cell.data_type == "d" and isinstance(cell.value, str):
+        for parser in (date.fromisoformat, datetime.fromisoformat):
+            try:
+                result.normalized_date = parser(cell.value).isoformat()
+                break
+            except ValueError:
+                continue
+    return result
 
 
 def normalize(body: bytes, extraction_id: UUID, checksum: str) -> CanonicalDocument:
@@ -48,7 +105,13 @@ def normalize(body: bytes, extraction_id: UUID, checksum: str) -> CanonicalDocum
                 confidence=item.confidence,
                 raw_text=item.text,
                 text=item.text.strip() if item.text is not None else None,
-                table=None,
+                table=(
+                    CanonicalTable(
+                        cells=[map_cell(cell, evidence) for cell in item.cells]
+                    )
+                    if item.kind == "table"
+                    else None
+                ),
                 metadata=item.metadata,
             )
         )
