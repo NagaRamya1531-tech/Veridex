@@ -1,0 +1,22 @@
+# Structure-aware chunking
+
+The initial tokenizer is tiktoken 0.12.0 with the upstream cl100k_base vocabulary.
+Byte-pair encoding (BPE) starts with byte sequences and merges common pairs
+according to the vocabulary ranks. Tokens are therefore different from words
+or characters. Veridex uses a local copy of the vocabulary and counts the
+complete rendered text, including repeated context.
+
+```sh
+mkdir -p .veridex/tokenizers
+curl -fLo .veridex/tokenizers/cl100k_base.tiktoken \
+  https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken
+shasum -a 256 .veridex/tokenizers/cl100k_base.tiktoken
+```
+
+The expected SHA-256 is
+`223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7`.
+The loader verifies bytes before constructing the tokenizer and uses no
+network-capable loader. The vocabulary remains in the ignored directory.
+The tokenizer is MIT-licensed. See the upstream
+[license](https://github.com/openai/tiktoken/blob/0.12.0/LICENSE) and
+[encoding definition](https://github.com/openai/tiktoken/blob/0.12.0/tiktoken_ext/openai_public.py).
