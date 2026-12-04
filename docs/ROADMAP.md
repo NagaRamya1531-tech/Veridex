@@ -12,7 +12,7 @@ Each milestone requires explicit authorization before implementation.
 | M4 | Extraction (local development verified) | Format fixtures, source locators, and extraction quality checks |
 | M5 | Normalization and versioning · local | [Canonical schema, fenced publication, and measured evidence](milestones/M5.md) |
 | M6 | Structure-aware chunking · local | [Private chunk sets and measured comparison](milestones/M6.md) |
-| M7 | Embeddings | Provider boundary, retry and batching tests, and vector compatibility |
+| M7 | Embeddings · offline | [Private artifacts verified locally. Live comparison awaits separate approval.](milestones/M7.md) |
 | M8 | Indexing | Qdrant integration, filters, and consistency tests |
 | M9 | Hybrid retrieval | Dense and BM25 baselines, reciprocal rank fusion, and retrieval metrics |
 | M10 | Reranking and context | Measured comparisons, deduplication, and evidence coverage |

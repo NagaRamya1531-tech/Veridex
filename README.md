@@ -29,6 +29,8 @@ flowchart LR
     Publish --> History[("Publication history and current pointer")]
     History --> Chunk["Local structure-aware chunk worker"]
     Chunk --> ChunkSets[("Private versioned chunk sets")]
+    ChunkSets --> Embed["Local fake embedding worker"]
+    Embed --> Embeddings[("Private versioned vector artifacts")]
 ```
 
 The registry records immutable document versions. The extraction worker preserves
@@ -44,11 +46,11 @@ the pinned local vocabulary for chunking tests with the
 [chunking setup](docs/chunking.md).
 
 ```sh
-uv sync --locked --group dataset
+uv sync --locked --group dataset --group embeddings
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy src
-uv run --locked --group dataset pytest
+uv run --locked --group dataset --group embeddings pytest
 ```
 
 Configure the disposable database and restricted role connections to enable
@@ -70,10 +72,13 @@ the local M5 worker command and approval workflow.
 - M6 development and held-out comparisons reconstructed all 114 eligible
   document/profile runs. The local PostgreSQL suite passed 70 tests.
 
+- M7 generated 60 validated fake vectors across two dimensions, with six
+  exact replay checks. The PostgreSQL-backed suite passed 83 tests.
+
 M2 and M3 were verified against managed development infrastructure. M4
 extraction, M5 publishing, and M6 chunking were verified locally. The
-current scope ends at private chunk sets. Embeddings, search, and answer
-generation are planned.
+current scope includes private offline embedding artifacts. Live provider
+execution, vector indexing, search, and answer generation remain pending.
 
 ## Engineering documentation
 
@@ -84,3 +89,4 @@ generation are planned.
 - [M5 design decision](docs/adr/0006-canonical-artifacts-and-publication.md)
   and [measured milestone evidence](docs/milestones/M5.md)
 - [M6 design decision](docs/adr/0007-structure-aware-chunk-sets.md) and [measured evidence](docs/milestones/M6.md)
+- [Offline embedding setup](docs/embeddings.md) · [M7 design decision](docs/adr/0008-private-embedding-artifacts.md) · [Measured evidence and live approval scope](docs/milestones/M7.md)
