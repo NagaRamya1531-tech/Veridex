@@ -1,0 +1,38 @@
+{
+  "configuration_revision": "m4-baseline-v1",
+  "references": [
+    {
+      "asset": "agreement-scan",
+      "split": "held_out",
+      "page": 2,
+      "method": "ocr",
+      "text": "Warranty and closeout Meridian Resorts & Entertainment 4. Warranty: 18 months from acceptance. 5. Closeout: supplier submits safety documentation before acceptance.",
+      "ordered": ["Warranty and closeout", "Meridian Resorts", "4. Warranty", "5. Closeout"]
+    },
+    {
+      "asset": "horizon-report",
+      "split": "development",
+      "page": 2,
+      "table": 1,
+      "cells": [
+        ["Category", "Approved", "Actual", "Remaining"],
+        ["Construction", "$2,500,000", "$1,700,000", "$800,000"],
+        ["Ride systems", "$1,200,000", "$800,000", "$400,000"],
+        ["Design & engineering", "$600,000", "$420,000", "$180,000"],
+        ["Technology", "$400,000", "$180,000", "$220,000"],
+        ["Contingency", "$300,000", "$100,000", "$200,000"],
+        ["Total", "$5,000,000", "$3,200,000", "$1,800,000"]
+      ]
+    },
+    {
+      "asset": "budget-revised",
+      "split": "development",
+      "sheet": "Budget",
+      "references": [
+        {"address": "C2", "number": 2500000, "format": "#,##0.00", "header": "C1"},
+        {"address": "D4", "number": 420000, "format": "#,##0.00", "header": "D1"},
+        {"address": "E6", "number": 200000, "format": "#,##0.00", "header": "E1"}
+      ]
+    }
+  ]
+}

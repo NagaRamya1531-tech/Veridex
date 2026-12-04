@@ -33,3 +33,6 @@ and [M0 report](docs/milestones/M0.md).
 M3 adds a durable PostgreSQL job registry and an independent metadata verification
 worker. Verified locally and against managed development PostgreSQL. See the
 [worker guide](docs/workers.md).
+
+M4 adds local provenance-preserving extraction for PDF, scans, Excel,
+PowerPoint, and Word. See the [extraction guide](docs/extraction.md).

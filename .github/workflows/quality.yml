@@ -54,7 +54,9 @@ jobs:
               db.execute("CREATE ROLE m3_worker LOGIN")
               db.execute("GRANT veridex_worker TO m3_worker")
           PYTHON
-      - name: Test API, dataset and PostgreSQL
+      - name: Install local OCR engine
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+      - name: Test API, extraction, dataset and PostgreSQL
         env:
           VERIDEX_TEST_ADMIN_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=postgres dbname=postgres
           VERIDEX_TEST_APP_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=m2_api dbname=postgres

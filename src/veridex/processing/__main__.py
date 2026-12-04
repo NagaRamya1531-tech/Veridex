@@ -4,6 +4,7 @@ import argparse
 import logging
 import os
 import signal
+from pathlib import Path
 from threading import Event
 
 from psycopg_pool import ConnectionPool
@@ -15,6 +16,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lease-seconds", type=int, default=30)
     parser.add_argument("--deadline-seconds", type=float, default=5)
+    parser.add_argument("--extract-local", type=Path, metavar="ORIGINAL_ROOT")
     parser.add_argument("--poll-seconds", type=float, default=0.25)
     args = parser.parse_args()
     dsn = os.environ.get("VERIDEX_WORKER_DATABASE_URL")
@@ -25,6 +27,13 @@ def main() -> int:
         or not 0 < args.poll_seconds <= 5
     ):
         parser.error("require 0 < deadline < lease <= 300 and 0 < poll <= 5 seconds")
+    queue_type = Queue
+    if args.extract_local:
+        from veridex.extraction.worker import ExtractionQueue, local_database
+
+        if not local_database(dsn):
+            parser.error("extraction requires a local PostgreSQL endpoint")
+        queue_type = ExtractionQueue
     stop = Event()
 
     def stop_worker(*_: object) -> None:
@@ -46,8 +55,11 @@ def main() -> int:
             "options": f"-c statement_timeout={int(args.deadline_seconds * 1000)}",
         },
     ) as pool:
+        queue = queue_type(pool)
+        if args.extract_local and isinstance(queue, ExtractionQueue):
+            queue.original_root = args.extract_local.resolve(strict=True)
         run(
-            Queue(pool),
+            queue,
             stop,
             lease_seconds=args.lease_seconds,
             deadline_seconds=args.deadline_seconds,
