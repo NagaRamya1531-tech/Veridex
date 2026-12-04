@@ -20,3 +20,11 @@ network-capable loader. The vocabulary remains in the ignored directory.
 The tokenizer is MIT-licensed. See the upstream
 [license](https://github.com/openai/tiktoken/blob/0.12.0/LICENSE) and
 [encoding definition](https://github.com/openai/tiktoken/blob/0.12.0/tiktoken_ext/openai_public.py).
+
+## Prose
+
+The fixed baseline fills token windows and may split mid-sentence. The
+recursive baseline favors textual boundaries. The structure-aware strategy
+adds heading and container context and groups complete paragraphs where
+they fit. Ordinals preserve source traversal. Overlap adds previous text
+as explicitly marked evidence and is included in the token count.
