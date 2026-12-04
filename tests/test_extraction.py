@@ -364,6 +364,11 @@ def test_canonical_pipeline(digital, tmp_path):
     from veridex.chunking.engine import build
     from veridex.chunking.tokenizer import VOCAB_PATH, load_tokenizer
     from veridex.chunking.worker import ChunkQueue
+    from veridex.embeddings.contracts import EmbeddingConfiguration
+    from veridex.embeddings.engine import Usage, build_embeddings
+    from veridex.embeddings.engine import digest as sha
+    from veridex.embeddings.provider import FakeProvider
+    from veridex.embeddings.worker import EmbeddingQueue
     from veridex.normalization.contracts import PublicationManifest
     from veridex.normalization.worker import CanonicalQueue
 
@@ -684,6 +689,120 @@ def test_canonical_pipeline(digital, tmp_path):
             db.execute("SET LOCAL ROLE veridex_app")
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 db.execute("SELECT * FROM veridex.chunk_sets")
+
+        embedding_queue = EmbeddingQueue(worker)
+        embedding_queue.encoder = chunk_queue.encoder
+        config = EmbeddingConfiguration()
+        job = enqueue("embed_chunk_set", "local_fake_embeddings", "m7-v1")
+        insert_embedding = (
+            "INSERT INTO veridex.embedding_requests VALUES (%s,%s,%s,%s,%s)"
+        )
+        source_id = ChunkSet.model_validate_json(row[1]).id
+        admin.execute(
+            insert_embedding,
+            (job, source_id, row[0], stable_bytes(config).decode(), config.fingerprint),
+        )
+        embedding_queue.maintain()
+        claim = embedding_queue.claim(60)
+        assert claim is not None and claim.job_id == job
+        import time
+
+        manifest, vectors = build_embeddings(
+            row[1].encode(),
+            row[0],
+            config,
+            embedding_queue.encoder,
+            FakeProvider(),
+            deadline=time.monotonic() + 10,
+            authorize=lambda *_: True,
+            usage=Usage(),
+        )
+        body = stable_bytes(manifest)
+        params = (
+            job,
+            embedding_queue.worker_id,
+            claim.token,
+            manifest.id,
+            sha(body + vectors),
+            body.decode(),
+            vectors,
+        )
+        commit_embeddings = "SELECT veridex.commit_embeddings(%s,%s,%s,%s,%s,%s,%s)"
+        with worker.connection() as db:
+            assert db.execute(
+                commit_embeddings, (*params[:2], uuid4(), *params[3:])
+            ).fetchone() == ("stale",)
+            assert db.execute(
+                commit_embeddings, (*params[:4], "0" * 64, *params[5:])
+            ).fetchone() == ("invalid",)
+            with db.transaction(force_rollback=True):
+                assert db.execute(commit_embeddings, params).fetchone() == (
+                    "succeeded",
+                )
+        assert admin.execute(
+            "SELECT count(*) FROM veridex.embedding_sets WHERE job_id=%s", (job,)
+        ).fetchone() == (0,)
+        assert admin.execute(
+            "SELECT status FROM veridex.processing_jobs WHERE id=%s", (job,)
+        ).fetchone() == ("running",)
+        admin.execute(
+            "UPDATE veridex.development_clearances SET revoked_at=clock_timestamp() WHERE asset_id=%s AND stage='embed_chunk_set'",
+            (receipt.asset_id,),
+        )
+        with worker.connection() as db:
+            assert db.execute(commit_embeddings, params).fetchone() == ("stale",)
+        admin.execute(
+            "UPDATE veridex.development_clearances SET revoked_at=NULL WHERE asset_id=%s AND stage='embed_chunk_set'",
+            (receipt.asset_id,),
+        )
+        admin.execute(
+            "UPDATE veridex.current_canonical_publications SET publication_id=%s WHERE document_id=%s",
+            (previous, receipt.document_id),
+        )
+        with worker.connection() as db:
+            assert db.execute(commit_embeddings, params).fetchone() == ("stale",)
+        admin.execute(
+            "UPDATE veridex.current_canonical_publications SET publication_id=%s WHERE document_id=%s",
+            (current, receipt.document_id),
+        )
+
+        def commit_embedding():
+            with psycopg.connect(worker_dsn, autocommit=True) as db:
+                return db.execute(commit_embeddings, params).fetchone()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            assert list(executor.map(lambda _: commit_embedding(), range(2))) == [
+                ("succeeded",),
+                ("succeeded",),
+            ]
+        assert (
+            admin.execute(
+                "SELECT sha256,manifest,vectors FROM veridex.embedding_sets WHERE job_id=%s",
+                (job,),
+            ).fetchone()
+            == params[4:]
+        )
+        job = enqueue("embed_chunk_set", "local_fake_embeddings", "m7-v1")
+        second_source = admin.execute(
+            "SELECT id,sha256 FROM veridex.chunk_sets WHERE job_id=%s", (second_job,)
+        ).fetchone()
+        admin.execute(
+            insert_embedding,
+            (job, *second_source, stable_bytes(config).decode(), config.fingerprint),
+        )
+        embedding_queue.maintain()
+        claim = embedding_queue.claim(60)
+        assert claim is not None and embedding_queue.process(claim, 30) == (
+            "verified",
+            "succeeded",
+        )
+        with worker.connection() as db:
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute("UPDATE veridex.embedding_sets SET sha256=sha256")
+        with app.connection() as db, db.transaction():
+            db.execute("SET LOCAL ROLE veridex_app")
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute("SELECT * FROM veridex.embedding_sets")
 
         print(
             "canonical PostgreSQL payload storage",

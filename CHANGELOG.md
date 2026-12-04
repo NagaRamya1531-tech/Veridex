@@ -1,5 +1,11 @@
 # Changelog
 
+## M7 · Offline embedding generation
+
+- Added deterministic fake embeddings and an isolated, mock-tested OpenAI adapter.
+- Added fenced local jobs and private checksummed vector artifacts.
+- Measured offline reproducibility and documented the proposed live approval scope.
+
 ## M6 · Structure-aware chunking
 
 - Added offline token counting, deterministic heading-aware chunks, and
