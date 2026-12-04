@@ -16,7 +16,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lease-seconds", type=int, default=30)
     parser.add_argument("--deadline-seconds", type=float, default=5)
-    parser.add_argument("--extract-local", type=Path, metavar="ORIGINAL_ROOT")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--canonical-local", action="store_true")
+    modes.add_argument("--extract-local", type=Path, metavar="ORIGINAL_ROOT")
     parser.add_argument("--poll-seconds", type=float, default=0.25)
     args = parser.parse_args()
     dsn = os.environ.get("VERIDEX_WORKER_DATABASE_URL")
@@ -27,13 +29,20 @@ def main() -> int:
         or not 0 < args.poll_seconds <= 5
     ):
         parser.error("require 0 < deadline < lease <= 300 and 0 < poll <= 5 seconds")
-    queue_type = Queue
+    queue_type: type[Queue] = Queue
     if args.extract_local:
         from veridex.extraction.worker import ExtractionQueue, local_database
 
         if not local_database(dsn):
             parser.error("extraction requires a local PostgreSQL endpoint")
         queue_type = ExtractionQueue
+    if args.canonical_local:
+        from veridex.extraction.worker import local_database
+        from veridex.normalization.worker import CanonicalQueue
+
+        if not local_database(dsn):
+            parser.error("normalization requires a local PostgreSQL endpoint")
+        queue_type = CanonicalQueue
     stop = Event()
 
     def stop_worker(*_: object) -> None:

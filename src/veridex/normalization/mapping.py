@@ -138,3 +138,30 @@ def normalize(body: bytes, extraction_id: UUID, checksum: str) -> CanonicalDocum
         ),
         metadata=source.metadata,
     )
+
+
+def validate_evidence(document: CanonicalDocument) -> None:
+    version = document.version
+    if version.covered > version.expected:
+        raise ValueError("invalid coverage")
+    seen: set[UUID] = set()
+    for index, element in enumerate(version.elements):
+        evidence = element.evidence
+        if (
+            element.id in seen
+            or element.order != index
+            or evidence.element_index != index
+            or evidence.extraction_id != version.extraction_id
+            or evidence.anchor.kind != version.format
+            or element.parent_id is not None
+            and element.parent_id not in seen
+        ):
+            raise ValueError("invalid element identity or evidence")
+        seen.add(element.id)
+        if element.table is not None:
+            coordinates = set()
+            for cell in element.table.cells:
+                position = (cell.row, cell.column)
+                if position in coordinates:
+                    raise ValueError("duplicate table coordinate")
+                coordinates.add(position)
