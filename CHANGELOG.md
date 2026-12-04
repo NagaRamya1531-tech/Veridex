@@ -36,3 +36,11 @@
   remain quarantined.
 - Verified managed PostgreSQL registration, job status, and restricted worker
   execution with one fixture kept in local storage.
+
+## M4 · Local document extraction
+
+- Added native PDF and Office parsing, page-aware local OCR, and versioned
+  extraction artifacts with source anchors.
+- Added exact development clearance and fenced PostgreSQL publication.
+- Recorded baseline corpus coverage and a separate CPU-only Docling
+  comparison. Managed extraction remains outside the authorized scope.

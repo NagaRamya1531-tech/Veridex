@@ -19,6 +19,8 @@ Outcome = Literal[
     "deadline_exceeded",
     "permanent_failure",
     "clearance_denied",
+    "partial_extraction",
+    "unsupported_extraction",
 ]
 
 
@@ -61,6 +63,9 @@ class Queue:
                 (claim.job_id, self.worker_id, claim.token),
             ).fetchone()
             return bool(row and row[0])
+
+    def process(self, claim: Claim, deadline: float) -> tuple[Outcome, str | None]:
+        return "verified", None
 
     def finish(self, claim: Claim, outcome: Outcome, delay_ms: int = 0) -> str:
         with self.pool.connection() as db:
@@ -137,11 +142,16 @@ def run(
                 )
                 start = time.monotonic()
                 outcome: Outcome
+                committed = None
                 try:
                     if not queue.verify_registration(claim, deadline_seconds):
                         outcome = "clearance_denied"
                     elif handler is None:
-                        outcome = "verified"
+                        remaining = deadline_seconds - (time.monotonic() - start)
+                        if remaining <= 0:
+                            outcome = "deadline_exceeded"
+                        else:
+                            outcome, committed = queue.process(claim, remaining)
                     else:
                         remaining = deadline_seconds - (time.monotonic() - start)
                         outcome = (
@@ -156,9 +166,15 @@ def run(
                 except Exception:
                     outcome = "permanent_failure"
                 elapsed = time.monotonic() - start
-                if elapsed > deadline_seconds and outcome == "verified":
+                if (
+                    committed is None
+                    and elapsed > deadline_seconds
+                    and outcome == "verified"
+                ):
                     outcome = "deadline_exceeded"
-                result = queue.finish(claim, outcome, retry_delay_ms(claim.attempt))
+                result = committed or queue.finish(
+                    claim, outcome, retry_delay_ms(claim.attempt)
+                )
                 log(
                     "job_finished",
                     job_id=str(claim.job_id),
