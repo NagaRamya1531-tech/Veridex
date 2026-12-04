@@ -51,3 +51,8 @@ M2 receipt or the original asset's quarantine state. M5 uses controlled
 operator SQL for submission and approval. The existing application
 database role can read published history through RLS. A public version
 management endpoint is outside the current implementation.
+
+A simple unambiguous Excel percentage format such as `0.00%` keeps the
+stored Decimal as a ratio. For example, stored `0.64` remains `0.64`
+with the original display format attached. Other formats stay as source
+metadata unless a supported rule applies.

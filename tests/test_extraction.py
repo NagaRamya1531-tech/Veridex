@@ -505,16 +505,30 @@ def test_canonical_pipeline(digital, tmp_path):
             "SELECT id,sha256 FROM veridex.canonical_artifacts WHERE job_id=%s",
             (claim.job_id,),
         ).fetchone()
+        wrong_approval = admin.execute(
+            """INSERT INTO veridex.canonical_approvals (artifact_id,artifact_sha256,actor_id)
+            VALUES (%s,%s,%s) RETURNING id""",
+            (revised_artifact, revised_digest, actor),
+        ).fetchone()[0]
+        enqueue("publish_document", "local_normalization", "m5-v1")
+        queue.maintain()
+        claim = queue.claim(30)
+        assert claim is not None
+        assert queue.process(claim, 10) == ("permanent_failure", None)
+        assert admin.execute(
+            "SELECT publication_id FROM veridex.current_canonical_publications WHERE document_id=%s",
+            (receipt.document_id,),
+        ).fetchone() == (previous,)
+        admin.execute(
+            "UPDATE veridex.canonical_approvals SET revoked_at=clock_timestamp() WHERE id=%s",
+            (wrong_approval,),
+        )
         admin.execute(
             """INSERT INTO veridex.canonical_approvals
             (artifact_id,artifact_sha256,actor_id,previous_publication)
             VALUES (%s,%s,%s,%s)""",
             (revised_artifact, revised_digest, actor, previous),
         )
-        enqueue("publish_document", "local_normalization", "m5-v1")
-        queue.maintain()
-        claim = queue.claim(30)
-        assert claim is not None
         assert queue.process(claim, 10) == ("verified", "succeeded")
         assert dict(
             admin.execute(

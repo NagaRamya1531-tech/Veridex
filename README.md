@@ -59,7 +59,7 @@ the local M5 worker command and approval workflow.
 - M5 preserved 144/144 emitted element locators and 116/116 emitted table cells
   on six verified Meridian files. The annotated Horizon shaded-table gap was
   already present in M4 and requires better extraction.
-- The M5 local suite passed 62 tests against disposable PostgreSQL, including
+- The M5 local suite passed 63 tests against disposable PostgreSQL, including
   publication rollback, concurrent replay, stale-token rejection and authorized
   historical reads.
 

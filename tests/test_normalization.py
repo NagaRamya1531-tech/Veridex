@@ -129,3 +129,37 @@ def test_relationship_integrity() -> None:
             ],
             documents,
         )
+
+
+def test_precise_numeric_and_explicit_percent_representation() -> None:
+    from veridex.extraction.contracts import Cell, Sheet
+    from veridex.normalization.contracts import SourceLocator
+    from veridex.normalization.mapping import map_cell
+
+    anchor = SourceLocator(
+        extraction_id=uuid4(),
+        element_index=0,
+        anchor=Sheet(sheet="Budget", range="A1:B4"),
+    )
+    amount = map_cell(
+        Cell(
+            row=4,
+            column=1,
+            address="A4",
+            value=1.23,
+            raw="1.230000000000000001",
+            unit="USD",
+            headers=["A1"],
+        ),
+        anchor,
+    )
+    percent = map_cell(
+        Cell(
+            row=4, column=2, address="B4", value=0.64, raw="0.64", number_format="0.00%"
+        ),
+        anchor,
+    )
+    assert amount.decimal == "1.230000000000000001"
+    assert amount.currency == "USD" and amount.headers == ["A1"]
+    assert amount.evidence.anchor == Sheet(sheet="Budget", range="A4")
+    assert percent.decimal == "0.64" and percent.unit == "ratio"

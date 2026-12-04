@@ -241,7 +241,12 @@ BEGIN
         completed_at=clock_timestamp(),updated_at=clock_timestamp()
     WHERE id=job AND lease_expires_at>clock_timestamp() AND veridex.job_eligible(item)
       AND veridex.canonical_approver(item.document_id,approval.actor_id)
-      AND EXISTS (SELECT 1 FROM veridex.canonical_approvals a WHERE a.id=approval.id AND a.revoked_at IS NULL);
+      AND EXISTS (
+          SELECT 1 FROM veridex.canonical_approvals a WHERE a.id=approval.id
+              AND a.revoked_at IS NULL AND a.artifact_id=candidate.id
+              AND a.artifact_sha256=candidate.sha256 AND a.actor_id=approval.actor_id
+              AND a.previous_publication IS NOT DISTINCT FROM previous
+      );
     IF NOT FOUND THEN RAISE EXCEPTION 'publication fence or approval lost'; END IF;
     RETURN 'succeeded';
 END

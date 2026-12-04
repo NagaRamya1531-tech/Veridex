@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from uuid import UUID, uuid5
@@ -71,6 +72,13 @@ def map_cell(cell: Cell, evidence: SourceLocator) -> CanonicalCell:
         if not value.is_finite():
             raise ValueError("non-finite numeric source")
         result.decimal = str(value)
+        if (
+            isinstance(anchor, Sheet)
+            and cell.unit is None
+            and cell.number_format is not None
+            and re.fullmatch(r"0(?:\.0+)?%", cell.number_format)
+        ):
+            result.unit = "ratio"
     if cell.data_type == "d" and isinstance(cell.value, str):
         for parser in (date.fromisoformat, datetime.fromisoformat):
             try:
