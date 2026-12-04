@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+import time
 from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID, uuid5
@@ -88,12 +89,17 @@ def context(piece: Piece, role: Literal["context", "overlap"]) -> Piece:
 
 
 class Builder:
-    def __init__(self, result: ChunkSet, encoder: Encoding) -> None:
+    def __init__(
+        self, result: ChunkSet, encoder: Encoding, expires_at: float | None
+    ) -> None:
         self.result = result
         self.encoder = encoder
+        self.expires_at = expires_at
         self.projected_bytes = 0
 
     def count(self, text: str) -> int:
+        if self.expires_at is not None and time.monotonic() >= self.expires_at:
+            raise TimeoutError("chunking deadline exceeded")
         return len(self.encoder.encode_ordinary(text))
 
     @staticmethod
@@ -136,31 +142,38 @@ class Builder:
         first_only: bool = False,
     ) -> list[Piece]:
         parts = []
-        while piece.text:
-            if self.fits([*prefix, piece], limit):
-                parts.append(piece)
-                break
-            low, high = 1, min(len(piece.text), limit * 8)
+        offset = 0
+        while offset < len(piece.text):
+            limit_chars = min(len(piece.text) - offset, limit * 8)
+            low, high = 1, limit_chars
             best = 0
-            while low <= high:
-                middle = (low + high) // 2
-                if self.fits([*prefix, piece.slice(0, middle)], limit):
-                    best = middle
-                    low = middle + 1
-                else:
-                    high = middle - 1
+            candidate = piece.slice(offset, offset + limit_chars)
+            if self.fits([*prefix, candidate], limit):
+                best = limit_chars
+            else:
+                while low <= high:
+                    middle = (low + high) // 2
+                    if self.fits(
+                        [*prefix, piece.slice(offset, offset + middle)], limit
+                    ):
+                        best = middle
+                        low = middle + 1
+                    else:
+                        high = middle - 1
             if not best:
                 raise ValueError("required context leaves no room for source fragment")
-            if recursive:
+            if recursive and offset + best < len(piece.text):
                 boundary = list(
-                    re.finditer(r"\n+|(?<=[.!?])\s+|\s+", piece.text[:best])
+                    re.finditer(
+                        r"\n+|(?<=[.!?])\s+|\s+", piece.text[offset : offset + best]
+                    )
                 )
                 if boundary and boundary[-1].end() >= best // 2:
                     best = boundary[-1].end()
-            parts.append(piece.slice(0, best))
+            parts.append(piece.slice(offset, offset + best))
             if first_only:
                 break
-            piece = piece.slice(best, len(piece.text))
+            offset += best
         return parts
 
     def prose(
@@ -277,6 +290,8 @@ def build(
     publication: PublicationManifest,
     config: ChunkingConfig,
     encoder: Encoding,
+    *,
+    expires_at: float | None = None,
 ) -> ChunkSet:
     if (
         len(raw) > 32 * 1024 * 1024
@@ -312,7 +327,7 @@ def build(
         parents=[],
         chunks=[],
     )
-    builder = Builder(result, encoder)
+    builder = Builder(result, encoder, expires_at)
     ancestors: dict[UUID, UUID | None] = {}
     heading_paths: dict[UUID | None, list[Piece]] = {None: []}
     active_headings: dict[UUID | None, UUID] = {}

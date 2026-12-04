@@ -49,8 +49,10 @@ def main() -> int:
         from veridex.chunking.worker import ChunkQueue
         from veridex.extraction.worker import local_database
 
-        if not local_database(dsn):
-            parser.error("chunking requires a local PostgreSQL endpoint")
+        if not local_database(dsn) or any(
+            os.environ.get(key) for key in ("PGHOSTADDR", "PGSERVICE")
+        ):
+            parser.error("chunking requires an explicit local PostgreSQL endpoint")
         encoder = load_tokenizer(args.chunk_local)
         queue_type = ChunkQueue
     stop = Event()

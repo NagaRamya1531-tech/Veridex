@@ -26,7 +26,7 @@ class ChunkingConfig(Contract):
     tokenizer_version: Literal["0.12.0"] = "0.12.0"
     vocabulary_sha256: Digest = VOCAB_SHA256
     strategy: Literal["fixed", "recursive", "structure"] = "structure"
-    target: Literal[256, 384, 512] = 384
+    target: Literal[256, 384, 512] = 512
     maximum: Literal[768] = 768
     overlap: Literal[0, 32, 64] = 0
     minimum: Literal[64] = 64

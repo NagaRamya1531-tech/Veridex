@@ -63,3 +63,18 @@ guarded operations and commits successful completion and a private set in
 one transaction. Publication uses M5's per-document lock so a source
 replacement cannot race a chunk-set commit. Historical sets remain
 immutable and any downstream use must recheck the current publication.
+
+## Evaluation
+
+Set the disposable local test DSNs described in the worker guide and apply
+migrations 001–005. The runner creates controlled local fixture publications.
+Use a fresh database for each evaluation split.
+
+```sh
+uv run --locked --group dataset python scripts/evaluate_chunking.py --split development
+uv run --locked --group dataset python scripts/evaluate_chunking.py --split held_out
+```
+
+The default target is 512 tokens with a hard limit of 768, zero prose
+overlap, and a soft minimum of 64. See the
+[milestone report](milestones/M6.md) for measured tradeoffs.

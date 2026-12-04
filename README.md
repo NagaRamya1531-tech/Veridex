@@ -27,6 +27,8 @@ flowchart LR
     Candidate --> Publish["Fenced publication transaction"]
     Approval["Exact artifact approval"] --> Publish
     Publish --> History[("Publication history and current pointer")]
+    History --> Chunk["Local structure-aware chunk worker"]
+    Chunk --> ChunkSets[("Private versioned chunk sets")]
 ```
 
 The registry records immutable document versions. The extraction worker preserves
@@ -37,7 +39,9 @@ identities. PostgreSQL keeps the active publication and authorized history.
 ## Quick start
 
 Use Python 3.11 and uv. The format suite also uses Tesseract with English language
-data. Use a disposable PostgreSQL instance for integration tests.
+data. Use a disposable PostgreSQL instance for integration tests. Prepare
+the pinned local vocabulary for chunking tests with the
+[chunking setup](docs/chunking.md).
 
 ```sh
 uv sync --locked --group dataset
@@ -63,9 +67,12 @@ the local M5 worker command and approval workflow.
   publication rollback, concurrent replay, stale-token rejection and authorized
   historical reads.
 
+- M6 development and held-out comparisons reconstructed all 114 eligible
+  document/profile runs. The local PostgreSQL suite passed 70 tests.
+
 M2 and M3 were verified against managed development infrastructure. M4
-extraction and M5 publishing were verified locally. The repository's current
-scope ends at canonical publication. Chunking, embeddings, search, and answer
+extraction, M5 publishing, and M6 chunking were verified locally. The
+current scope ends at private chunk sets. Embeddings, search, and answer
 generation are planned.
 
 ## Engineering documentation
@@ -73,6 +80,7 @@ generation are planned.
 - [Roadmap](docs/ROADMAP.md) and [authoritative specification](VERIDEX_SPEC.md)
 - [Dataset and reproducibility](datasets/README.md)
 - [Ingestion](docs/ingestion.md), [durable workers](docs/workers.md),
-  [extraction](docs/extraction.md), and [normalization](docs/normalization.md)
+  [extraction](docs/extraction.md), [normalization](docs/normalization.md), and [chunking](docs/chunking.md)
 - [M5 design decision](docs/adr/0006-canonical-artifacts-and-publication.md)
   and [measured milestone evidence](docs/milestones/M5.md)
+- [M6 design decision](docs/adr/0007-structure-aware-chunk-sets.md) and [measured evidence](docs/milestones/M6.md)

@@ -1,0 +1,12 @@
+{
+  "development": {
+    "horizon-report": {"format": "pdf", "anchor": {"page": 2}},
+    "budget-revised": {"format": "xlsx", "anchor": {"sheet": "Budget", "range": "C2"}, "header": "C1"},
+    "q3-review": {"format": "pptx", "anchor": {"slide": 1}},
+    "policy": {"format": "docx", "anchor": {"block": 1}}
+  },
+  "held_out": {
+    "agreement-scan": {"format": "pdf", "anchor": {"page": 2}},
+    "change-review": {"format": "pptx", "anchor": {"slide": 1}}
+  }
+}

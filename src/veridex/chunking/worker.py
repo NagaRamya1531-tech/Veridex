@@ -53,7 +53,16 @@ class ChunkQueue(Queue):
         config = ChunkingConfig.model_validate_json(settings)
         if stable_bytes(config).decode() != settings:
             return "permanent_failure", None
-        result = build(source.encode(), manifest, config, self.encoder)
+        try:
+            result = build(
+                source.encode(),
+                manifest,
+                config,
+                self.encoder,
+                expires_at=started + deadline,
+            )
+        except TimeoutError:
+            return "deadline_exceeded", None
         if result.blocking_errors:
             return "permanent_failure", None
         body = stable_bytes(result)

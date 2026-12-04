@@ -169,3 +169,26 @@ def test_tokenizer_checksum(tmp_path: Path):
     path.write_bytes(b"invalid vocabulary")
     with pytest.raises(ValueError, match="checksum"):
         load_tokenizer(path)
+
+
+def test_empty_elements_and_blocked_hierarchy(encoder):
+    doc = fixture()
+    doc.version.elements[1].text = ""
+    raw = stable_bytes(doc)
+    result = build(raw, manifest(doc, raw), ChunkingConfig(), encoder)
+    assert not result.blocking_errors
+    assert [chunk.text for chunk in result.chunks] == ["Horizon"]
+
+    result.parents[0].parent_id = result.parents[0].id
+    with pytest.raises(ValueError, match="hierarchy"):
+        validate_chunk_set(result, doc, encoder)
+
+    doc.version.elements[0].text = ""
+    raw = stable_bytes(doc)
+    result = build(raw, manifest(doc, raw), ChunkingConfig(), encoder)
+    assert result.blocking_errors == ["no content chunks"]
+
+
+def test_offline_encoder_matches_known_token_ids(encoder):
+    assert encoder.encode_ordinary("hello world") == [15339, 1917]
+    assert 100257 not in encoder.encode_ordinary("<|endoftext|>")

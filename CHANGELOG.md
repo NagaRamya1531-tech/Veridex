@@ -1,5 +1,12 @@
 # Changelog
 
+## M6 · Structure-aware chunking
+
+- Added offline token counting, deterministic heading-aware chunks, and
+  reconstructable table and source spans.
+- Added guarded local worker publication and private immutable chunk sets.
+- Recorded a development sweep and held-out strategy comparison.
+
 ## M5 · Canonical normalization and versioning
 
 - Added local canonical normalization with stable document element identities,
