@@ -56,6 +56,13 @@ jobs:
           PYTHON
       - name: Install local OCR engine
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+      - name: Prepare verified tokenizer vocabulary
+        run: |
+          mkdir -p .veridex/tokenizers
+          curl --fail --location --silent --show-error --retry 3 \
+            https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken \
+            --output .veridex/tokenizers/cl100k_base.tiktoken
+          echo '223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7  .veridex/tokenizers/cl100k_base.tiktoken' | sha256sum --check
       - name: Test API, extraction, dataset and PostgreSQL
         env:
           VERIDEX_TEST_ADMIN_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=postgres dbname=postgres

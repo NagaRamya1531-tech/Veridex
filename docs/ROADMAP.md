@@ -11,7 +11,7 @@ Each milestone requires explicit authorization before implementation.
 | M3 | Async processing (local and managed development verified) | Durable jobs, retry tests, and lease recovery |
 | M4 | Extraction (local development verified) | Format fixtures, source locators, and extraction quality checks |
 | M5 | Normalization and versioning · local | [Canonical schema, fenced publication, and measured evidence](milestones/M5.md) |
-| M6 | Chunking | Token bounds, table handling, source maps, and a comparison baseline |
+| M6 | Structure-aware chunking · local | [Private chunk sets and measured comparison](milestones/M6.md) |
 | M7 | Embeddings | Provider boundary, retry and batching tests, and vector compatibility |
 | M8 | Indexing | Qdrant integration, filters, and consistency tests |
 | M9 | Hybrid retrieval | Dense and BM25 baselines, reciprocal rank fusion, and retrieval metrics |

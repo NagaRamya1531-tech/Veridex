@@ -360,6 +360,11 @@ def test_canonical_pipeline(digital, tmp_path):
     import hashlib
     from concurrent.futures import ThreadPoolExecutor
 
+    from veridex.chunking.contracts import ChunkingConfig, ChunkSet, stable_bytes
+    from veridex.chunking.engine import build
+    from veridex.chunking.tokenizer import VOCAB_PATH, load_tokenizer
+    from veridex.chunking.worker import ChunkQueue
+    from veridex.normalization.contracts import PublicationManifest
     from veridex.normalization.worker import CanonicalQueue
 
     dsns = [
@@ -400,10 +405,10 @@ def test_canonical_pipeline(digital, tmp_path):
             )
 
         def enqueue(stage, scope, revision):
-            admin.execute(
+            job = admin.execute(
                 """INSERT INTO veridex.processing_jobs
                 (corpus_id,document_id,version_id,asset_id,sha256,stage)
-                VALUES (%s,%s,%s,%s,%s,%s)""",
+                VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
                 (
                     corpus,
                     receipt.document_id,
@@ -416,9 +421,11 @@ def test_canonical_pipeline(digital, tmp_path):
             admin.execute(
                 """INSERT INTO veridex.development_clearances
                 (asset_id,sha256,stage,execution_scope,approval_reference,configuration_revision)
-                VALUES (%s,%s,%s,%s,'controlled test',%s)""",
+                VALUES (%s,%s,%s,%s,'controlled test',%s) ON CONFLICT DO NOTHING""",
                 (receipt.asset_id, upload.sha256, stage, scope, revision),
             )
+
+            return job.fetchone()[0]
 
         extractor = ExtractionQueue(worker)
         extractor.original_root = root
@@ -480,6 +487,74 @@ def test_canonical_pipeline(digital, tmp_path):
         ).fetchone()[0]
         original_version = receipt.version_id
 
+        chunk_queue = ChunkQueue(worker)
+        chunk_queue.encoder = load_tokenizer(VOCAB_PATH)
+        config = ChunkingConfig()
+        config_text = stable_bytes(config).decode()
+        insert_request = """INSERT INTO veridex.chunk_requests
+            (job_id,publication_id,artifact_sha256,configuration,configuration_sha256)
+            VALUES (%s,%s,%s,%s,%s)"""
+        chunk_job = enqueue("chunk_document", "local_chunking", "m6-v1")
+        admin.execute(
+            insert_request,
+            (chunk_job, previous, digest, config_text, config.fingerprint),
+        )
+        chunk_queue.maintain()
+        old_chunk = chunk_queue.claim(60)
+        assert old_chunk is not None
+
+        def chunk_arguments(claim):
+            with worker.connection() as db:
+                row = db.execute(
+                    "SELECT * FROM veridex.chunk_input(%s,%s,%s)",
+                    (claim.job_id, chunk_queue.worker_id, claim.token),
+                ).fetchone()
+            assert row is not None
+            (
+                pub,
+                artifact_id,
+                checksum,
+                prior,
+                approval_id,
+                settings,
+                source,
+                doc,
+                version,
+            ) = row
+            pub_manifest = PublicationManifest(
+                publication_id=pub,
+                artifact_id=artifact_id,
+                artifact_sha256=checksum,
+                previous_publication=prior,
+                approval_id=approval_id,
+                document_id=doc,
+                version_id=version,
+            )
+            result = build(
+                source.encode(),
+                pub_manifest,
+                ChunkingConfig.model_validate_json(settings),
+                chunk_queue.encoder,
+            )
+            assert not result.blocking_errors
+            payload = stable_bytes(result)
+            return (
+                claim.job_id,
+                chunk_queue.worker_id,
+                claim.token,
+                result.id,
+                hashlib.sha256(payload).hexdigest(),
+                payload.decode(),
+            )
+
+        commit_chunks = "SELECT veridex.commit_chunks(%s,%s,%s,%s,%s,%s)"
+        old_arguments = chunk_arguments(old_chunk)
+        with worker.connection() as db, db.transaction(force_rollback=True):
+            assert db.execute(commit_chunks, old_arguments).fetchone() == ("succeeded",)
+        assert admin.execute(
+            "SELECT count(*) FROM veridex.chunk_sets WHERE job_id=%s", (chunk_job,)
+        ).fetchone() == (0,)
+
         with digital.open("rb") as stream:
             receipt = Registry(app).receipt(
                 actor,
@@ -536,6 +611,79 @@ def test_canonical_pipeline(digital, tmp_path):
                 (original_version, receipt.version_id),
             ).fetchall()
         ) == {original_version: "superseded", receipt.version_id: "published"}
+
+        with worker.connection() as db:
+            assert db.execute(commit_chunks, old_arguments).fetchone() == ("stale",)
+        current = admin.execute(
+            "SELECT publication_id FROM veridex.current_canonical_publications WHERE document_id=%s",
+            (receipt.document_id,),
+        ).fetchone()[0]
+        chunk_job = enqueue("chunk_document", "local_chunking", "m6-v1")
+        admin.execute(
+            insert_request,
+            (chunk_job, current, revised_digest, config_text, config.fingerprint),
+        )
+        chunk_queue.maintain()
+        chunk_claim = chunk_queue.claim(60)
+        assert chunk_claim is not None
+        arguments = chunk_arguments(chunk_claim)
+        admin.execute(
+            "UPDATE veridex.development_clearances SET revoked_at=clock_timestamp() WHERE asset_id=%s AND stage='chunk_document'",
+            (receipt.asset_id,),
+        )
+        with worker.connection() as db:
+            assert db.execute(commit_chunks, arguments).fetchone() == ("stale",)
+        admin.execute(
+            "UPDATE veridex.development_clearances SET revoked_at=NULL WHERE asset_id=%s AND stage='chunk_document'",
+            (receipt.asset_id,),
+        )
+        with worker.connection() as db:
+            assert db.execute(
+                commit_chunks, (*arguments[:2], uuid4(), *arguments[3:])
+            ).fetchone() == ("stale",)
+            assert db.execute(
+                commit_chunks, (*arguments[:4], "0" * 64, arguments[5])
+            ).fetchone() == ("invalid",)
+
+        def commit_chunk():
+            with psycopg.connect(worker_dsn, autocommit=True) as db:
+                return db.execute(commit_chunks, arguments).fetchone()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            assert list(executor.map(lambda _: commit_chunk(), range(2))) == [
+                ("succeeded",),
+                ("succeeded",),
+            ]
+        row = admin.execute(
+            "SELECT sha256,payload FROM veridex.chunk_sets WHERE job_id=%s",
+            (chunk_job,),
+        ).fetchone()
+        assert row == arguments[4:]
+        assert ChunkSet.model_validate_json(row[1]).publication_id == current
+        another_config = ChunkingConfig(target=256, strategy="recursive")
+        second_job = enqueue("chunk_document", "local_chunking", "m6-v1")
+        admin.execute(
+            insert_request,
+            (
+                second_job,
+                current,
+                revised_digest,
+                stable_bytes(another_config).decode(),
+                another_config.fingerprint,
+            ),
+        )
+        chunk_queue.maintain()
+        second_claim = chunk_queue.claim(60)
+        assert second_claim is not None and second_claim.job_id == second_job
+        assert chunk_queue.process(second_claim, 30) == ("verified", "succeeded")
+        assert len(row[1].encode()) > 0
+        with worker.connection() as db:
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute("UPDATE veridex.chunk_sets SET sha256=sha256")
+        with app.connection() as db, db.transaction():
+            db.execute("SET LOCAL ROLE veridex_app")
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute("SELECT * FROM veridex.chunk_sets")
 
         print(
             "canonical PostgreSQL payload storage",

@@ -7,9 +7,12 @@ from pathlib import Path
 def test_distribution_declares_authorized_runtime_dependencies() -> None:
     requirements = metadata.requires("veridex") or []
     names = {
-        requirement.split(">=", maxsplit=1)[0].split("[", maxsplit=1)[0]
+        requirement.split(">=", maxsplit=1)[0]
+        .split("==", maxsplit=1)[0]
+        .split("[", maxsplit=1)[0]
         for requirement in requirements
     }
+    assert "tiktoken==0.12.0" in requirements
     assert names == {
         "pydantic",
         "fastapi",
@@ -18,6 +21,7 @@ def test_distribution_declares_authorized_runtime_dependencies() -> None:
         "psycopg",
         "httpx",
         "pypdf",
+        "tiktoken",
     }
 
 
