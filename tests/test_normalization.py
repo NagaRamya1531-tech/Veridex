@@ -96,3 +96,36 @@ def test_table_projection(format_name: str, anchor: dict[str, object]) -> None:
     ]
     assert table.cells[0].decimal == "0.00"
     assert table.cells[3].cached == 0 and table.cells[3].formula == "=A1"
+
+
+def test_relationship_integrity() -> None:
+    from veridex.normalization.contracts import DocumentRelationship
+    from veridex.normalization.relationships import validate_relationships
+
+    corpus, guideline, project = uuid4(), uuid4(), uuid4()
+    documents = {guideline: corpus, project: corpus}
+    edge = DocumentRelationship(
+        id=uuid4(),
+        corpus_id=corpus,
+        source_document=project,
+        target_document=guideline,
+        kind="parent_of",
+        evidence="controlled fixture mapping",
+    )
+    validate_relationships([edge], documents)
+    with pytest.raises(ValueError, match="endpoint"):
+        validate_relationships([edge], {guideline: uuid4(), project: corpus})
+    with pytest.raises(ValueError, match="cyclic"):
+        validate_relationships(
+            [
+                edge,
+                edge.model_copy(
+                    update={
+                        "id": uuid4(),
+                        "source_document": guideline,
+                        "target_document": project,
+                    }
+                ),
+            ],
+            documents,
+        )
