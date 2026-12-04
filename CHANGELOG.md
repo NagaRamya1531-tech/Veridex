@@ -1,5 +1,12 @@
 # Changelog
 
+## M5 · Canonical normalization and versioning
+
+- Added local canonical normalization with stable document element identities,
+  source locators, versioned checksummed artifacts, and validated relationships.
+- Added separate approval and fenced publication with authorized version history.
+- Recorded local mapping and database storage measurements.
+
 ## M0 · Engineering foundation
 
 - Established the spec-only Git baseline and recorded its SHA-256 checksum.

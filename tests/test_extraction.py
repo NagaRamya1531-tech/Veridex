@@ -354,3 +354,206 @@ def test_locator_validation_rejects_out_of_bounds():
             elements=[Element(kind="text", method="native", locator=Page(page=2))],
         )
     )
+
+
+def test_canonical_pipeline(digital, tmp_path):
+    import hashlib
+    from concurrent.futures import ThreadPoolExecutor
+
+    from veridex.normalization.worker import CanonicalQueue
+
+    dsns = [
+        os.getenv(f"VERIDEX_TEST_{role}_DSN") for role in ("ADMIN", "APP", "WORKER")
+    ]
+    if not all(dsns):
+        pytest.skip("disposable PostgreSQL configuration is missing")
+    admin_dsn, app_dsn, worker_dsn = dsns
+    root = tmp_path / "originals"
+    root.mkdir()
+    with (
+        psycopg.connect(admin_dsn, autocommit=True) as admin,
+        ConnectionPool(
+            app_dsn, min_size=0, max_size=1, kwargs={"autocommit": True}
+        ) as app,
+        ConnectionPool(
+            worker_dsn, min_size=0, max_size=1, kwargs={"autocommit": True}
+        ) as worker,
+    ):
+        corpus, actor = uuid4(), uuid4()
+        admin.execute(
+            "INSERT INTO veridex.corpora VALUES (%s,'canonical','local')", (corpus,)
+        )
+        admin.execute(
+            "INSERT INTO veridex.corpus_grants VALUES (%s,%s,true)", (corpus, actor)
+        )
+        with digital.open("rb") as stream:
+            upload = inspect_upload(stream, "table.pdf", "application/pdf", 4096)
+            receipt = Registry(app).receipt(
+                actor,
+                Target(corpus_id=corpus),
+                Metadata(title="Canonical"),
+                upload,
+                "canonical",
+                "local",
+                "local",
+                LocalStore(root),
+            )
+
+        def enqueue(stage, scope, revision):
+            admin.execute(
+                """INSERT INTO veridex.processing_jobs
+                (corpus_id,document_id,version_id,asset_id,sha256,stage)
+                VALUES (%s,%s,%s,%s,%s,%s)""",
+                (
+                    corpus,
+                    receipt.document_id,
+                    receipt.version_id,
+                    receipt.asset_id,
+                    upload.sha256,
+                    stage,
+                ),
+            )
+            admin.execute(
+                """INSERT INTO veridex.development_clearances
+                (asset_id,sha256,stage,execution_scope,approval_reference,configuration_revision)
+                VALUES (%s,%s,%s,%s,'controlled test',%s)""",
+                (receipt.asset_id, upload.sha256, stage, scope, revision),
+            )
+
+        extractor = ExtractionQueue(worker)
+        extractor.original_root = root
+        enqueue("extract_document", "local_extraction", "m4-baseline-v1")
+        extractor.maintain()
+        extraction = extractor.claim(30)
+        assert extraction is not None
+        assert extractor.process(extraction, 10) == ("verified", "succeeded")
+
+        queue = CanonicalQueue(worker)
+        enqueue("normalize_document", "local_normalization", "m5-v1")
+        queue.maintain()
+        normalization = queue.claim(30)
+        assert normalization is not None
+        assert queue.process(normalization, 10) == ("verified", "succeeded")
+        artifact, digest, body = admin.execute(
+            "SELECT id,sha256,payload FROM veridex.canonical_artifacts WHERE job_id=%s",
+            (normalization.job_id,),
+        ).fetchone()
+        assert hashlib.sha256(body.encode()).hexdigest() == digest
+        assert admin.execute(
+            "SELECT count(*) FROM veridex.current_canonical_publications WHERE document_id=%s",
+            (receipt.document_id,),
+        ).fetchone() == (0,)
+
+        enqueue("publish_document", "local_normalization", "m5-v1")
+        queue.maintain()
+        publication = queue.claim(30)
+        assert publication is not None
+        assert queue.process(publication, 10) == ("permanent_failure", None)
+        admin.execute(
+            """INSERT INTO veridex.canonical_approvals(artifact_id,artifact_sha256,actor_id)
+            VALUES (%s,%s,%s)""",
+            (artifact, digest, actor),
+        )
+        sql = "SELECT veridex.activate_canonical(%s,%s,%s)"
+        params = (publication.job_id, queue.worker_id, publication.token)
+        with worker.connection() as db:
+            assert db.execute(sql, (*params[:2], uuid4())).fetchone() == ("stale",)
+            with db.transaction(force_rollback=True):
+                assert db.execute(sql, params).fetchone() == ("succeeded",)
+        assert admin.execute(
+            "SELECT count(*) FROM veridex.canonical_publications WHERE job_id=%s",
+            (publication.job_id,),
+        ).fetchone() == (0,)
+
+        def activate():
+            with psycopg.connect(worker_dsn, autocommit=True) as db:
+                return db.execute(sql, params).fetchone()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            assert list(executor.map(lambda _: activate(), range(2))) == [
+                ("succeeded",),
+                ("succeeded",),
+            ]
+        previous = admin.execute(
+            "SELECT id FROM veridex.canonical_publications WHERE job_id=%s",
+            (publication.job_id,),
+        ).fetchone()[0]
+        original_version = receipt.version_id
+
+        with digital.open("rb") as stream:
+            receipt = Registry(app).receipt(
+                actor,
+                Target(corpus_id=corpus, document_id=receipt.document_id),
+                Metadata(title="Revision"),
+                inspect_upload(stream, "revision.pdf", "application/pdf", 4096),
+                "revision",
+                "local",
+                "local",
+                LocalStore(root),
+            )
+        enqueue("extract_document", "local_extraction", "m4-baseline-v1")
+        extractor.maintain()
+        claim = extractor.claim(30)
+        assert claim is not None
+        assert extractor.process(claim, 10) == ("verified", "succeeded")
+        enqueue("normalize_document", "local_normalization", "m5-v1")
+        queue.maintain()
+        claim = queue.claim(30)
+        assert claim is not None
+        assert queue.process(claim, 10) == ("verified", "succeeded")
+        revised_artifact, revised_digest = admin.execute(
+            "SELECT id,sha256 FROM veridex.canonical_artifacts WHERE job_id=%s",
+            (claim.job_id,),
+        ).fetchone()
+        wrong_approval = admin.execute(
+            """INSERT INTO veridex.canonical_approvals (artifact_id,artifact_sha256,actor_id)
+            VALUES (%s,%s,%s) RETURNING id""",
+            (revised_artifact, revised_digest, actor),
+        ).fetchone()[0]
+        enqueue("publish_document", "local_normalization", "m5-v1")
+        queue.maintain()
+        claim = queue.claim(30)
+        assert claim is not None
+        assert queue.process(claim, 10) == ("permanent_failure", None)
+        assert admin.execute(
+            "SELECT publication_id FROM veridex.current_canonical_publications WHERE document_id=%s",
+            (receipt.document_id,),
+        ).fetchone() == (previous,)
+        admin.execute(
+            "UPDATE veridex.canonical_approvals SET revoked_at=clock_timestamp() WHERE id=%s",
+            (wrong_approval,),
+        )
+        admin.execute(
+            """INSERT INTO veridex.canonical_approvals
+            (artifact_id,artifact_sha256,actor_id,previous_publication)
+            VALUES (%s,%s,%s,%s)""",
+            (revised_artifact, revised_digest, actor, previous),
+        )
+        assert queue.process(claim, 10) == ("verified", "succeeded")
+        assert dict(
+            admin.execute(
+                "SELECT version_id,state FROM veridex.canonical_version_states WHERE version_id IN (%s,%s)",
+                (original_version, receipt.version_id),
+            ).fetchall()
+        ) == {original_version: "superseded", receipt.version_id: "published"}
+
+        print(
+            "canonical PostgreSQL payload storage",
+            admin.execute(
+                """SELECT count(*),sum(octet_length(payload)),sum(pg_column_size(payload))
+                   FROM veridex.canonical_artifacts WHERE document_id=%s""",
+                (receipt.document_id,),
+            ).fetchone(),
+        )
+        with worker.connection() as db:
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute("UPDATE veridex.canonical_artifacts SET sha256=sha256")
+
+        for reader, expected in [(actor, 1), (uuid4(), 0)]:
+            with app.connection() as db, db.transaction():
+                db.execute("SET LOCAL ROLE veridex_app")
+                db.execute("SELECT set_config('veridex.actor',%s,true)", (str(reader),))
+                assert db.execute(
+                    "SELECT count(*) FROM veridex.canonical_artifacts WHERE id=%s",
+                    (artifact,),
+                ).fetchone() == (expected,)

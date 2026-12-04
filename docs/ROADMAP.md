@@ -10,7 +10,7 @@ Each milestone requires explicit authorization before implementation.
 | M2 | Ingestion (local and managed development verified) | Secure storage and registry with idempotency tests |
 | M3 | Async processing (local and managed development verified) | Durable jobs, retry tests, and lease recovery |
 | M4 | Extraction (local development verified) | Format fixtures, source locators, and extraction quality checks |
-| M5 | Normalization and versioning | Schema validation and version publication tests |
+| M5 | Normalization and versioning · local | [Canonical schema, fenced publication, and measured evidence](milestones/M5.md) |
 | M6 | Chunking | Token bounds, table handling, source maps, and a comparison baseline |
 | M7 | Embeddings | Provider boundary, retry and batching tests, and vector compatibility |
 | M8 | Indexing | Qdrant integration, filters, and consistency tests |
