@@ -28,3 +28,17 @@ recursive baseline favors textual boundaries. The structure-aware strategy
 adds heading and container context and groups complete paragraphs where
 they fit. Ordinals preserve source traversal. Overlap adds previous text
 as explicitly marked evidence and is included in the token count.
+
+## Tables and source maps
+
+Table rows are packed together when they fit. Oversized rows use linked
+column groups and oversized cells use ordered character spans. The source
+table ID and row number remain stable across all fragments. Known header
+cells repeat as context, with their exact anchors. Header relationships
+come from M5. Unidentified headers remain unidentified.
+
+A cell span indexes a deterministic JSON projection of the canonical cell
+with its values, type, format, unit, merged spans, formula, cache and header
+references. The locator is stored alongside the span. An independent
+validator re-renders every chunk and checks that all primary spans form
+exactly one complete copy of every eligible source element and cell.

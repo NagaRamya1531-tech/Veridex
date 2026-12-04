@@ -240,10 +240,34 @@ class Builder:
                 pending.extend(body)
                 pending_cells.extend(row)
                 continue
+            columns: list[CanonicalCell] = []
+            content: list[Piece] = []
+            first = row[0]
             for cell, piece in zip(row, body, strict=True):
+                if content and not self.fits(
+                    [*headers([*columns, cell]), *content, piece], maximum
+                ):
+                    self.emit([*headers(columns), *content], "table", parent)
+                    columns, content = [], []
                 anchors = headers([cell])
-                for fragment in self.split(piece, anchors, maximum, True):
-                    self.emit([*anchors, fragment], "table", parent)
+                if (
+                    cell is not first
+                    and isinstance(first.original, str)
+                    and first.formula is None
+                ):
+                    label = context(body[0], "context")
+                    if self.fits([*anchors, label], maximum - 16):
+                        anchors.append(label)
+                if not content and not self.fits([*anchors, piece], maximum):
+                    for fragment in self.split(piece, anchors, maximum, True):
+                        self.emit([*anchors, fragment], "table", parent)
+                elif not content and len(anchors) > len(headers([cell])):
+                    self.emit([*anchors, piece], "table", parent)
+                else:
+                    columns.append(cell)
+                    content.append(piece)
+            if content:
+                self.emit([*headers(columns), *content], "table", parent)
         if pending:
             self.emit([*headers(pending_cells), *pending], "table", parent)
 
