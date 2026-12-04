@@ -47,3 +47,17 @@ The SQL and worker enable only the fake destination. The SDK adapter is
 exercised with a mock transport and has no live worker wiring. Live
 configuration, external corpus and asset approvals, and spend enforcement
 are part of the separate activation boundary.
+
+## Offline evaluation
+
+Run against the disposable PostgreSQL test roles and a freshly migrated
+database. This command reconstructs three controlled Meridian publications
+and measures the fake pipeline. It uses no credential or network provider.
+
+```sh
+uv run --locked --group dataset --group embeddings python scripts/evaluate_embeddings.py
+```
+
+Vector repeatability, payload size and worker time measured here describe
+the fake. Model evaluation will compare cosine similarity within each
+live model on frozen labeled examples after explicit authorization.

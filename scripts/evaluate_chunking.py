@@ -127,7 +127,7 @@ def metrics(result, doc, expected, elapsed):
     }
 
 
-def experiment(root: Path, split: str):
+def experiment(root: Path, split: str, *, selected=None, after_publish=None):
     references = json.loads(Path("datasets/chunking/reference-v1.json").read_text())[
         split
     ]
@@ -169,7 +169,9 @@ def experiment(root: Path, split: str):
             "INSERT INTO veridex.corpus_grants VALUES (%s,%s,true)", (corpus, actor)
         )
         for asset in assets:
-            if asset.asset_id not in references:
+            if asset.asset_id not in references or (
+                selected is not None and asset.asset_id not in selected
+            ):
                 continue
             path = (root / asset.path).resolve(strict=True)
             if (
@@ -281,6 +283,15 @@ def experiment(root: Path, split: str):
             )
             raw = body.encode()
             doc = CanonicalDocument.model_validate_json(raw)
+            if after_publish is not None:
+                assert chunker.process(claim, 60) == ("verified", "succeeded")
+                chunk_set = admin.execute(
+                    "SELECT id,sha256 FROM veridex.chunk_sets WHERE job_id=%s", (job,)
+                ).fetchone()
+                after_publish(
+                    asset, receipt, upload, corpus, chunk_set, admin, worker, encoder
+                )
+                continue
             settings = (
                 itertools.product(STRATEGIES, (256, 384, 512), (0, 32, 64))
                 if split == "development"

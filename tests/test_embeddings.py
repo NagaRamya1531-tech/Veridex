@@ -1,9 +1,7 @@
 import time
 from uuid import uuid4
 
-import httpx2
 import pytest
-from openai import OpenAI
 
 from veridex.chunking.contracts import (
     Chunk,
@@ -15,7 +13,6 @@ from veridex.chunking.contracts import (
 from veridex.chunking.tokenizer import VOCAB_PATH, load_tokenizer
 from veridex.embeddings.contracts import EmbeddingConfiguration
 from veridex.embeddings.engine import Usage, build_embeddings, digest
-from veridex.embeddings.openai_adapter import OpenAIProvider
 from veridex.embeddings.provider import FakeProvider, ProviderError
 from veridex.extraction.contracts import Page
 from veridex.normalization.contracts import SourceLocator
@@ -110,6 +107,10 @@ def test_fake_reproducible_and_chunk_tokens_checked(source, encoder):
     ],
 )
 def test_sdk_mock(case, source, encoder):
+    httpx2 = pytest.importorskip("httpx2")
+    openai = pytest.importorskip("openai")
+    from veridex.embeddings.openai_adapter import OpenAIProvider
+
     calls = []
     config = EmbeddingConfiguration(
         provider="openai",
@@ -159,7 +160,7 @@ def test_sdk_mock(case, source, encoder):
 
     raw = stable_bytes(source)
     usage = Usage()
-    with OpenAI(
+    with openai.OpenAI(
         api_key="fixture",
         base_url="https://embeddings.invalid",
         http_client=httpx2.Client(transport=httpx2.MockTransport(transport)),
@@ -188,3 +189,47 @@ def test_sdk_mock(case, source, encoder):
                 run()
             assert "untrusted payload" not in str(failure.value)
             assert len(calls) == 1
+
+
+def test_cosine_evaluation_checks_norm_and_alignment():
+    import struct
+
+    from veridex.embeddings.evaluation import cosine
+
+    first = struct.pack("<2f", 1.0, 0.0)
+    assert cosine(first, first) == 1.0
+    assert cosine(first, struct.pack("<2f", 0.0, 1.0)) == 0.0
+    with pytest.raises(ValueError, match="norm"):
+        cosine(first, b"\0" * 8)
+
+
+def test_revocation_prevents_provider_dispatch(source, encoder):
+    class UnreachableProvider(FakeProvider):
+        def embed(self, *args):
+            pytest.fail("provider called without authorization")
+
+    raw = stable_bytes(source)
+    with pytest.raises(PermissionError):
+        build_embeddings(
+            raw,
+            digest(raw),
+            EmbeddingConfiguration(),
+            encoder,
+            UnreachableProvider(),
+            deadline=time.monotonic() + 5,
+            authorize=lambda *_: False,
+            usage=Usage(),
+        )
+
+
+def test_batching_enforces_aggregate_token_limit(source):
+    from veridex.embeddings.engine import batches
+
+    chunks = [
+        source.chunks[0].model_copy(update={"ordinal": i, "tokens": 768})
+        for i in range(40)
+    ]
+    assert [len(batch) for batch in batches(chunks, EmbeddingConfiguration())] == [
+        21,
+        19,
+    ]
