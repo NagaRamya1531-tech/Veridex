@@ -22,3 +22,28 @@ vector has a checksum and byte offset in the private payload.
 The SDK adapter uses one attempt per call. The pipeline controls retries,
 timeouts and reauthorization, and records local planned tokens separately
 from reported and unconfirmed tokens. Its tests use an in-memory HTTP mock.
+
+## Offline PostgreSQL worker
+
+Apply migrations 001–006 to disposable local PostgreSQL, prepare the
+checksum-verified M6 vocabulary and use the restricted worker DSN.
+
+```sh
+uv run --locked --group dataset python -m veridex.processing \
+  --embed-fake-local .veridex/tokenizers/cl100k_base.tiktoken \
+  --lease-seconds 90 --deadline-seconds 60
+```
+
+A local operator inserts `embed_chunk_set`, a separate
+`local_fake_embeddings` clearance at revision `m7-v1`, and a request
+bound to the exact chunk set, its checksum and canonical configuration.
+The worker rechecks eligibility before each dispatch. The database reads
+the current M5 publication through M6 and uses the same publication lock
+before committing. It validates the chunk mapping and binary checksums
+and commits the artifact and job outcome together. The manifest is
+capped at 8 MiB and the binary vector payload at 32 MiB.
+
+The SQL and worker enable only the fake destination. The SDK adapter is
+exercised with a mock transport and has no live worker wiring. Live
+configuration, external corpus and asset approvals, and spend enforcement
+are part of the separate activation boundary.

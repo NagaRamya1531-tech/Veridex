@@ -19,6 +19,7 @@ def main() -> int:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--canonical-local", action="store_true")
     modes.add_argument("--chunk-local", type=Path, metavar="VOCABULARY")
+    modes.add_argument("--embed-fake-local", type=Path, metavar="VOCABULARY")
     modes.add_argument("--extract-local", type=Path, metavar="ORIGINAL_ROOT")
     parser.add_argument("--poll-seconds", type=float, default=0.25)
     args = parser.parse_args()
@@ -55,6 +56,19 @@ def main() -> int:
             parser.error("chunking requires an explicit local PostgreSQL endpoint")
         encoder = load_tokenizer(args.chunk_local)
         queue_type = ChunkQueue
+    if args.embed_fake_local:
+        from veridex.chunking.tokenizer import load_tokenizer
+        from veridex.embeddings.worker import EmbeddingQueue
+        from veridex.extraction.worker import local_database
+
+        if not local_database(dsn) or any(
+            os.environ.get(key) for key in ("PGHOSTADDR", "PGSERVICE")
+        ):
+            parser.error(
+                "offline embeddings require an explicit local PostgreSQL endpoint"
+            )
+        embedding_encoder = load_tokenizer(args.embed_fake_local)
+        queue_type = EmbeddingQueue
     stop = Event()
 
     def stop_worker(*_: object) -> None:
@@ -81,6 +95,8 @@ def main() -> int:
             queue.original_root = args.extract_local.resolve(strict=True)
         if args.chunk_local and isinstance(queue, ChunkQueue):
             queue.encoder = encoder
+        if args.embed_fake_local and isinstance(queue, EmbeddingQueue):
+            queue.encoder = embedding_encoder
         run(
             queue,
             stop,
