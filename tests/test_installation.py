@@ -13,6 +13,7 @@ def test_distribution_declares_authorized_runtime_dependencies() -> None:
         for requirement in requirements
     }
     assert "tiktoken==0.12.0" in requirements
+    assert "qdrant-client==1.20.1" in requirements
     assert names == {
         "pydantic",
         "fastapi",
@@ -22,6 +23,7 @@ def test_distribution_declares_authorized_runtime_dependencies() -> None:
         "httpx",
         "pypdf",
         "tiktoken",
+        "qdrant-client",
     }
 
 

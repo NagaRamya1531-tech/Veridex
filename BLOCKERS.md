@@ -14,3 +14,25 @@ All 100 tests passed with zero skips. All three fixtures replayed exactly
 at both dimensions in a separate disposable database. See the
 [M07 report](docs/milestones/M7.md) for measurements and limitations.
 Live provider evaluation remains outside the approved scope.
+
+## M08 · Initial sandbox blocker resolved on host · 2026-12-19
+
+[Controller M08-01](docs/milestones/evidence/M08-01-host.txt) cleared the
+[initial sandbox failure](docs/milestones/evidence/M08-sandbox.txt).
+All 105 tests passed without skips, all six offline comparisons repeated
+exactly and the five focused Qdrant tests passed again.
+
+## M08 · Reconciliation rollback resolved on host · 2026-12-19
+
+[Controller M08-02](docs/milestones/evidence/M08-02-host.txt) cleared the
+[reconciliation rerun](docs/milestones/evidence/M08-recheck.txt). All 105 tests
+passed without skips, followed by six exact offline repeats and five focused tests.
+
+## M08 · Grant revocation regression UNMET · 2026-12-19
+
+M08-02 predates the batch eligibility checks and migration 007 grant lock.
+[The revised gate](docs/milestones/evidence/M08-fence-sandbox.txt) exited 2
+at initdb because the sandbox denied shmget. Host approval failed before
+execution. The controller must run `make gate-M08` on this revision with
+zero skips, including the two-connection publication assertions, offline
+evaluation and focused Qdrant suite. The diagnostic run skipped 25 tests.

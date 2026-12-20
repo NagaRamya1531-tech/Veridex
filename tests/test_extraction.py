@@ -833,3 +833,7 @@ def test_canonical_pipeline(digital, tmp_path):
                     "SELECT count(*) FROM veridex.canonical_artifacts WHERE id=%s",
                     (artifact,),
                 ).fetchone() == (expected,)
+
+        from .test_indexing import check_publication
+
+        check_publication(admin, app, actor, manifest, job, previous, tmp_path)

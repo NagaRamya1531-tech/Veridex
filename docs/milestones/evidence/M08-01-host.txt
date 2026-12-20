@@ -1,0 +1,39 @@
+Controller M08-01, make gate-M08, before reconciliation fix
+uv sync --locked --group dataset --group embeddings
+Resolved 69 packages in 16ms
+Checked 67 packages in 10ms
+uv run --locked --group dataset --group embeddings ruff check .
+All checks passed!
+uv run --locked --group dataset --group embeddings ruff format --check .
+90 files already formatted
+uv run --locked --group dataset --group embeddings mypy src scripts/m07_postgres.py
+Success: no issues found in 44 source files
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+Validated 20 manifest records and 30 questions
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json --root datasets/raw/v0.1.0 --release --inspect
+Validated 20 files and 30 questions
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+waiting for server to start.... done
+server started
+........................................................................ [ 68%]
+.................................                                        [100%]
+105 passed in 7.24s
+waiting for server to shut down.... done
+server stopped
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py evaluate
+waiting for server to start.... done
+server started
+Xref table not zero-indexed. ID numbers for objects will be corrected.
+{"asset": "horizon-report", "asset_sha256": "d418968553d472fa40ec3e3a81a32bdc21da43c7a5d7a08ee3f7bf0ad9776ce0", "provider": "fake", "dimensions": 1536, "vectors": 17, "finite_values": 26112, "input_tokens": 2682, "batches": 1, "reported_tokens": 0, "unconfirmed_tokens": 0, "build_ms": 8.528, "worker_ms": 30.646, "vector_bytes": 104448, "manifest_bytes": 5562, "postgres_payload_bytes": 57384, "repeat_exact": true}
+{"asset": "horizon-report", "asset_sha256": "d418968553d472fa40ec3e3a81a32bdc21da43c7a5d7a08ee3f7bf0ad9776ce0", "provider": "fake", "dimensions": 3072, "vectors": 17, "finite_values": 52224, "input_tokens": 2682, "batches": 1, "reported_tokens": 0, "unconfirmed_tokens": 0, "build_ms": 11.532, "worker_ms": 37.932, "vector_bytes": 208896, "manifest_bytes": 5571, "postgres_payload_bytes": 110403, "repeat_exact": true}
+{"asset": "budget-revised", "asset_sha256": "7ea726123ddd9b88eacefddd29150ff9b4078fc3d48448d9e334eaad380d5fb0", "provider": "fake", "dimensions": 1536, "vectors": 9, "finite_values": 13824, "input_tokens": 4061, "batches": 1, "reported_tokens": 0, "unconfirmed_tokens": 0, "build_ms": 6.68, "worker_ms": 25.999, "vector_bytes": 55296, "manifest_bytes": 3319, "postgres_payload_bytes": 31615, "repeat_exact": true}
+{"asset": "budget-revised", "asset_sha256": "7ea726123ddd9b88eacefddd29150ff9b4078fc3d48448d9e334eaad380d5fb0", "provider": "fake", "dimensions": 3072, "vectors": 9, "finite_values": 27648, "input_tokens": 4061, "batches": 1, "reported_tokens": 0, "unconfirmed_tokens": 0, "build_ms": 8.241, "worker_ms": 28.643, "vector_bytes": 110592, "manifest_bytes": 3320, "postgres_payload_bytes": 59670, "repeat_exact": true}
+{"asset": "policy", "asset_sha256": "3ae05c39b638f8b3ab9742956efb16278d00e2711bacfad05c071955b05348cc", "provider": "fake", "dimensions": 1536, "vectors": 4, "finite_values": 6144, "input_tokens": 52, "batches": 1, "reported_tokens": 0, "unconfirmed_tokens": 0, "build_ms": 4.642, "worker_ms": 23.304, "vector_bytes": 24576, "manifest_bytes": 1909, "postgres_payload_bytes": 14698, "repeat_exact": true}
+{"asset": "policy", "asset_sha256": "3ae05c39b638f8b3ab9742956efb16278d00e2711bacfad05c071955b05348cc", "provider": "fake", "dimensions": 3072, "vectors": 4, "finite_values": 12288, "input_tokens": 52, "batches": 1, "reported_tokens": 0, "unconfirmed_tokens": 0, "build_ms": 5.296, "worker_ms": 23.96, "vector_bytes": 49152, "manifest_bytes": 1910, "postgres_payload_bytes": 27111, "repeat_exact": true}
+{"split": "development", "process_peak_rss_bytes": 117587968}
+{"peak_rss_bytes": 117587968}
+waiting for server to shut down.... done
+server stopped
+uv run --locked --group dataset --group embeddings pytest -q tests/test_indexing.py
+.....                                                                    [100%]
+5 passed in 0.54s
