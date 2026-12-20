@@ -146,3 +146,21 @@ zero skips. Security, load, restore and Compose outage checks then passed.
 This resolves the local gate blocker. Hosted Quality CI and required
 reviews remain pending before merge. See [M14](docs/milestones/M14.md)
 for the limits of the local recovery drill.
+
+## M15 · Resolved by M15-02 · 2026-12-20
+
+[Controller M15-01](docs/milestones/evidence/M15-01-host.txt) failed in
+regression-M07. PostgreSQL initdb reported “No space left on device”
+for a 56-byte shmget request. The host log points to exhausted System V
+shared-memory IDs or capacity. It does not establish which limit was hit.
+
+The [sandbox](docs/milestones/evidence/M15-sandbox.txt) instead denied
+shmget with “Operation not permitted”. The recheck also exited 2 and
+automatic approval rejected the host retry before execution (“approval
+request failed”).
+
+[Controller M15-02](docs/milestones/evidence/M15-02-host.txt) completed
+`make gate-M15` on the host. PostgreSQL passed 215 tests with zero skips.
+All subsequent gates passed through the 17 focused M15 tests and 112-row
+replay excluding timing. This closes the local blocker without changing
+any gate. The cause of the earlier host exhaustion remains unconfirmed.

@@ -1,5 +1,10 @@
 # Changelog
 
+## M15 · Offline advanced retrieval · Host gate passed
+
+- Added [paired experiments](docs/milestones/M15.md), revocation tests and cumulative gate-M15. Both policies reduced coverage. Serving defaults remain unchanged.
+- [M15-02](docs/milestones/evidence/M15-02-host.txt) passed the cumulative gate with 215 tests, zero skips and 112 matching M15 replay rows excluding timing.
+
 ## M14 · Local release rehearsal · Host gate passed
 
 - Added [release procedures](docs/release.md), Compose, readiness and trace checks, locked secret scanning and cumulative load, recovery and build gates. Fixed migration directory permissions and verified Compose outage recovery. [M14-06](docs/milestones/M14.md) passed the cumulative gate with 198 tests and zero skips. Hosted Quality CI remains pending.

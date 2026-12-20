@@ -1,0 +1,84 @@
+Controller M15-02 | make gate-M15 | selected gate.log lines (1-based)
+Omitted lines include temporary paths, fixture content and build output.
+
+   1  uv sync --locked --group dataset --group embeddings
+   2  Resolved 71 packages in 2ms
+   3  Checked 69 packages in 1ms
+   4  uv run --locked --group dataset --group embeddings ruff check .
+   5  All checks passed!
+   6  uv run --locked --group dataset --group embeddings ruff format --check .
+   7  127 files already formatted
+   8  uv run --locked --group dataset --group embeddings mypy src scripts/m07_postgres.py
+   9  Success: no issues found in 51 source files
+  10  uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+  11  Validated 20 manifest records and 30 questions
+  12  uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json --root datasets/raw/v0.1.0 --release --inspect
+  13  Validated 20 files and 30 questions
+  14  uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+  20  215 passed in 11.39s
+  23  uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py evaluate
+  37  uv run --locked --group dataset --group embeddings pytest -q tests/test_indexing.py
+  38  ......                                                                   [100%]
+  39  6 passed in 0.97s
+  40  uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_retrieval.py
+  41  Success: no issues found in 51 source files
+  42  uv run --locked --group dataset --group embeddings pytest -q tests/test_retrieval.py
+  43  ....                                                                     [100%]
+  44  4 passed in 0.72s
+  45  uv run --locked --group dataset --group embeddings python scripts/evaluate_retrieval.py
+1392  uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_context.py
+1393  Success: no issues found in 51 source files
+1394  uv run --locked --group dataset --group embeddings pytest -q tests/test_context.py
+1395  ....                                                                     [100%]
+1396  4 passed in 0.70s
+1397  uv run --locked --group dataset --group embeddings python scripts/evaluate_context.py
+3399  uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_generation.py
+3400  Success: no issues found in 51 source files
+3401  uv run --locked --group dataset --group embeddings pytest -q tests/test_generation.py
+3402  ........................................................................ [ 97%]
+3403  ..                                                                       [100%]
+3404  74 passed in 0.53s
+3405  uv run --locked --group dataset --group embeddings python scripts/evaluate_generation.py
+3408  uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_benchmark.py
+3409  Success: no issues found in 51 source files
+3410  uv run --locked --group dataset --group embeddings pytest -q tests/test_evaluation.py
+3411  .....                                                                    [100%]
+3412  5 passed in 0.50s
+3413  uv run --locked --group dataset --group embeddings python scripts/evaluate_benchmark.py docs/milestones/evidence/M12-v1.json
+3444  M12 replay matched 120 rows excluding timing
+3445  npm --prefix apps/web --cache .veridex/npm ci
+3452  found 0 vulnerabilities
+3453  npm --prefix apps/web run build
+3492  uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py browser
+3507  1 passed in 8.73s
+3511  uv audit --locked
+3514  Found no known vulnerabilities and no adverse project statuses in 70 packages
+3515  npm --prefix apps/web --cache .veridex/npm audit --audit-level=low
+3516  found 0 vulnerabilities
+3517  uv run --locked --group dataset --group embeddings python scripts/m14_scan.py
+3518  Matched 66 reviewed findings
+3520  uv run --locked --group dataset --group embeddings mypy src scripts/m14_scan.py tests/operations.py
+3521  Success: no issues found in 52 source files
+3522  uv run --locked --group dataset --group embeddings pytest -q tests/test_operations.py tests/test_indexing.py
+3523  .......                                                                  [100%]
+3524  7 passed in 1.06s
+3525  uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py operations
+3529  {"requests": 40, "allowed": 30, "denied": 10, "concurrency": 4, "failures": 0, "allowed_p50_ms": 368.99, "allowed_p95_ms": 605.0, "requests_per_second": 11.92}
+3530  {"registry_restore_seconds": 1.551}
+3542  1 passed in 15.10s
+3546  docker compose config -q
+3547  sh ops/smoke.sh
+3758  GET / returned 200 (expected 200)
+3759  GET /healthz returned 200 (expected 200)
+3760  GET /readyz returned 200 (expected 200)
+3761  GET /v1/workspace returned 401 (expected 401)
+3764  GET /healthz returned 200 (expected 200)
+3765  GET /readyz returned 503 (expected 503)
+3775  GET /readyz returned 200 (expected 200)
+3793  uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_advanced.py tests/test_advanced.py
+3794  Success: no issues found in 52 source files
+3795  uv run --locked --group dataset --group embeddings pytest -q tests/test_advanced.py
+3796  .................                                                        [100%]
+3797  17 passed in 0.96s
+3798  uv run --locked --group dataset --group embeddings python scripts/evaluate_advanced.py docs/milestones/evidence/M15-v1.json
+3799  M15 replay matched 112 rows excluding timing
