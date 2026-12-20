@@ -35,6 +35,9 @@ dev = [
     "pytest",
     "ruff",
 ]
+embeddings = [
+    "openai>=3.63.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

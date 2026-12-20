@@ -1,0 +1,21 @@
+........................................................sssss...s...ssss [ 72%]
+.s.s...........sssssssssssss                                             [100%]
+=========================== short test summary info ============================
+SKIPPED [5] tests/test_extraction.py:155: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_extraction.py:379: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_ingestion.py:101: disposable PostgreSQL connection strings were not supplied
+SKIPPED [1] tests/test_ingestion.py:194: disposable PostgreSQL connection strings were not supplied
+SKIPPED [1] tests/test_ingestion.py:212: disposable PostgreSQL connection strings were not supplied
+SKIPPED [1] tests/test_ingestion.py:255: disposable PostgreSQL connection strings were not supplied
+SKIPPED [1] tests/test_ingestion.py:338: disposable PostgreSQL connection strings were not supplied
+SKIPPED [1] tests/test_ingestion.py:385: disposable PostgreSQL connection strings were not supplied
+SKIPPED [1] tests/test_processing.py:103: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_processing.py:130: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_processing.py:176: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_processing.py:200: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_processing.py:244: disposable PostgreSQL configuration is missing
+SKIPPED [5] tests/test_processing.py:276: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_processing.py:321: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_processing.py:344: disposable PostgreSQL configuration is missing
+SKIPPED [1] tests/test_processing.py:359: disposable PostgreSQL configuration is missing
+75 passed, 25 skipped in 4.01s

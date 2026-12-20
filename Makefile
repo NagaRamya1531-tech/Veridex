@@ -1,0 +1,16 @@
+export UV_CACHE_DIR ?= $(CURDIR)/.veridex/uv
+M07_RUN = uv run --locked --group dataset --group embeddings
+M07_VALIDATE = $(M07_RUN) python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+
+.PHONY: gate-M07 regression-M07
+gate-M07: regression-M07
+	$(M07_RUN) python scripts/m07_postgres.py evaluate
+
+regression-M07:
+	uv sync --locked --group dataset --group embeddings
+	$(M07_RUN) ruff check .
+	$(M07_RUN) ruff format --check .
+	$(M07_RUN) mypy src scripts/m07_postgres.py
+	$(M07_VALIDATE)
+	$(M07_VALIDATE) --root datasets/raw/v0.1.0 --release --inspect
+	$(M07_RUN) python scripts/m07_postgres.py test

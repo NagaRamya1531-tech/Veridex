@@ -1,5 +1,16 @@
 # Changelog
 
+## M7 · Offline embedding generation
+
+- Added the cumulative M07 gate and strict provider and replay checks.
+- Require all six distinct fixture and dimension pairs for offline evaluation.
+- Fixed SDK coercion of Boolean coordinates and added transport regressions.
+- Verified 100 tests with zero skips and six exact offline comparisons on
+  the [controller host](docs/milestones/evidence/M07-gate.txt).
+- Added deterministic fake embeddings and an isolated, mock-tested OpenAI adapter.
+- Added fenced local jobs and private checksummed vector artifacts.
+- Recorded historical PR #8 reproducibility and documented the proposed live approval scope.
+
 ## M6 · Structure-aware chunking
 
 - Added offline token counting, deterministic heading-aware chunks, and
