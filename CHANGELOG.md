@@ -1,5 +1,11 @@
 # Changelog
 
+## M9 · Hybrid retrieval · UNMET
+
+- Added exact dense search, BM25 and reciprocal rank fusion over authorized M8 points.
+- Recorded a frozen offline LSA comparison and added cumulative `make gate-M09`.
+- [PostgreSQL regression remains unverified](BLOCKERS.md).
+
 ## M8 · Local indexing
 
 - Added disk-backed Qdrant staging, exact vector and provenance checks, and replay.

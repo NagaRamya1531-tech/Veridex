@@ -1,0 +1,1346 @@
+{
+  "version": "M09-lsa-v1",
+  "units": 18,
+  "excluded": [
+    "scan-august",
+    "scan-warranty",
+    "draft-warranty",
+    "baseline-ride",
+    "change-status",
+    "change-allocation"
+  ],
+  "summary": {
+    "dense": {
+      "p50_p95_ms": [
+        0.05052,
+        0.05959
+      ],
+      "means": {
+        "3": {
+          "recall": 0.6875,
+          "precision": 0.25,
+          "hit": 0.75,
+          "mrr": 0.66667,
+          "ndcg": 0.66332
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1125,
+          "hit": 1.0,
+          "mrr": 0.70729,
+          "ndcg": 0.77327
+        }
+      },
+      "incomplete_at_10": [],
+      "insufficient_with_hits": [
+        "missing-forecast",
+        "missing-resolved-risk",
+        "missing-signature"
+      ]
+    },
+    "bm25": {
+      "p50_p95_ms": [
+        0.05422,
+        0.06008
+      ],
+      "means": {
+        "3": {
+          "recall": 0.9375,
+          "precision": 0.33333,
+          "hit": 1.0,
+          "mrr": 0.85417,
+          "ndcg": 0.86086
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1125,
+          "hit": 1.0,
+          "mrr": 0.85417,
+          "ndcg": 0.8864
+        }
+      },
+      "incomplete_at_10": [],
+      "insufficient_with_hits": [
+        "missing-forecast",
+        "missing-resolved-risk",
+        "missing-signature"
+      ]
+    },
+    "hybrid": {
+      "p50_p95_ms": [
+        0.10708,
+        0.11867
+      ],
+      "means": {
+        "3": {
+          "recall": 0.8125,
+          "precision": 0.29167,
+          "hit": 0.875,
+          "mrr": 0.79167,
+          "ndcg": 0.76414
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1125,
+          "hit": 1.0,
+          "mrr": 0.8125,
+          "ndcg": 0.83285
+        }
+      },
+      "incomplete_at_10": [],
+      "insufficient_with_hits": [
+        "missing-forecast",
+        "missing-resolved-risk",
+        "missing-signature"
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.06029,
+      "keys": [
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:6",
+        "policy:4",
+        "horizon-report:2",
+        "q3-review:1",
+        "agreement:1",
+        "policy:2",
+        "agreement:2",
+        "change-review:1"
+      ],
+      "gold": [
+        "horizon-report:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.06354,
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:4",
+        "budget-revised:Budget",
+        "q3-review:1",
+        "agreement:1",
+        "agreement:2",
+        "policy:2",
+        "change-review:2"
+      ],
+      "gold": [
+        "horizon-report:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.12254,
+      "keys": [
+        "horizon-report:1",
+        "policy:6",
+        "horizon-report:2",
+        "policy:4",
+        "q3-review:1",
+        "agreement:1",
+        "budget-revised:Budget",
+        "agreement:2",
+        "policy:2",
+        "change-review:1"
+      ],
+      "gold": [
+        "horizon-report:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.05379,
+      "keys": [
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "policy:6",
+        "horizon-report:2",
+        "q3-review:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "change-review:2",
+        "policy:3"
+      ],
+      "gold": [
+        "horizon-report:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.05442,
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "q3-review:1",
+        "policy:4",
+        "policy:2",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "agreement:1",
+        "budget-revised:Budget"
+      ],
+      "gold": [
+        "horizon-report:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.11313,
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "policy:2",
+        "agreement:1",
+        "budget-revised:Budget"
+      ],
+      "gold": [
+        "horizon-report:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.05083,
+      "keys": [
+        "agreement:1",
+        "policy:2",
+        "policy:4",
+        "q3-review:1",
+        "change-review:1",
+        "horizon-report:3",
+        "agreement:2",
+        "budget-revised:Change Log",
+        "policy:1",
+        "policy:5"
+      ],
+      "gold": [
+        "agreement:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.05592,
+      "keys": [
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:3",
+        "agreement:2",
+        "budget-revised:Posted Spend",
+        "horizon-report:1",
+        "change-review:1",
+        "budget-revised:Change Log",
+        "q3-review:2"
+      ],
+      "gold": [
+        "agreement:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.11204,
+      "keys": [
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:3",
+        "agreement:2",
+        "change-review:1",
+        "policy:2",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "budget-revised:Budget"
+      ],
+      "gold": [
+        "agreement:1"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.05204,
+      "keys": [
+        "horizon-report:2",
+        "policy:4",
+        "agreement:1",
+        "change-review:1",
+        "q3-review:1",
+        "q3-review:2",
+        "policy:2",
+        "budget-revised:Budget",
+        "change-review:2",
+        "budget-revised:Change Log"
+      ],
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "scores": {
+        "3": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "hit": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 0.125,
+          "ndcg": 0.31546487678572877
+        }
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.05408,
+      "keys": [
+        "horizon-report:2",
+        "agreement:1",
+        "budget-revised:Budget",
+        "q3-review:2",
+        "change-review:1",
+        "change-review:2",
+        "horizon-report:1",
+        "policy:6",
+        "policy:4",
+        "policy:2"
+      ],
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 0.3333333333333333,
+          "ndcg": 0.5
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 0.3333333333333333,
+          "ndcg": 0.5
+        }
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.10754,
+      "keys": [
+        "horizon-report:2",
+        "agreement:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "budget-revised:Budget",
+        "change-review:2",
+        "policy:2",
+        "horizon-report:1",
+        "budget-revised:Change Log"
+      ],
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "scores": {
+        "3": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "hit": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 0.16666666666666666,
+          "ndcg": 0.3562071871080222
+        }
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.05129,
+      "keys": [
+        "q3-review:2",
+        "change-review:2",
+        "change-review:1",
+        "policy:6",
+        "policy:2",
+        "horizon-report:1",
+        "q3-review:1",
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "gold": [
+        "q3-review:2"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.05437,
+      "keys": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "agreement:1",
+        "change-review:1",
+        "policy:4",
+        "horizon-report:3",
+        "agreement:2"
+      ],
+      "gold": [
+        "q3-review:2"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.10662,
+      "keys": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "horizon-report:2",
+        "q3-review:1",
+        "policy:4",
+        "policy:2",
+        "agreement:1"
+      ],
+      "gold": [
+        "q3-review:2"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.05021,
+      "keys": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "change-review:1",
+        "policy:6",
+        "policy:2",
+        "q3-review:1",
+        "policy:4",
+        "policy:5"
+      ],
+      "gold": [
+        "q3-review:2"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.04921,
+      "keys": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "policy:4"
+      ],
+      "gold": [
+        "q3-review:2"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.10242,
+      "keys": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "gold": [
+        "q3-review:2"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.05537,
+      "keys": [
+        "policy:3",
+        "policy:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "change-review:2",
+        "policy:6",
+        "horizon-report:2",
+        "budget-revised:Posted Spend",
+        "q3-review:1",
+        "policy:4"
+      ],
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "scores": {
+        "3": {
+          "recall": 0.5,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 0.3333333333333333,
+          "ndcg": 0.3065735963827292
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.2,
+          "hit": 1.0,
+          "mrr": 0.3333333333333333,
+          "ndcg": 0.48381288316677695
+        }
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.05733,
+      "keys": [
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "change-review:2",
+        "policy:1",
+        "change-review:1",
+        "horizon-report:1",
+        "policy:4",
+        "horizon-report:3",
+        "policy:6",
+        "budget-revised:Posted Spend"
+      ],
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "scores": {
+        "3": {
+          "recall": 0.5,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 0.5,
+          "ndcg": 0.38685280723454163
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.2,
+          "hit": 1.0,
+          "mrr": 0.5,
+          "ndcg": 0.5912352048230277
+        }
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.11658,
+      "keys": [
+        "budget-revised:Change Log",
+        "policy:1",
+        "horizon-report:2",
+        "change-review:2",
+        "change-review:1",
+        "policy:6",
+        "horizon-report:1",
+        "policy:4",
+        "budget-revised:Posted Spend",
+        "horizon-report:3"
+      ],
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "scores": {
+        "3": {
+          "recall": 0.5,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 0.6131471927654584
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.2,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 0.8065735963827293
+        }
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "dense",
+      "ms": 0.05921,
+      "keys": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "policy:4",
+        "policy:6",
+        "budget-revised:Posted Spend",
+        "policy:3",
+        "q3-review:1",
+        "change-review:2",
+        "agreement:2",
+        "budget-revised:Change Log"
+      ],
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "scores": {
+        "3": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "hit": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 0.2,
+          "ndcg": 0.38685280723454163
+        }
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "bm25",
+      "ms": 0.05821,
+      "keys": [
+        "budget-revised:Posted Spend",
+        "horizon-report:1",
+        "horizon-report:2",
+        "change-review:2",
+        "policy:6",
+        "policy:4",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3"
+      ],
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0
+        }
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "mode": "hybrid",
+      "ms": 0.11429,
+      "keys": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "policy:6",
+        "change-review:2",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3",
+        "policy:3"
+      ],
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "scores": {
+        "3": {
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 0.3333333333333333,
+          "ndcg": 0.5
+        },
+        "10": {
+          "recall": 1.0,
+          "precision": 0.1,
+          "hit": 1.0,
+          "mrr": 0.3333333333333333,
+          "ndcg": 0.5
+        }
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "dense",
+      "ms": 0.04975,
+      "keys": [
+        "q3-review:1",
+        "budget-revised:Posted Spend",
+        "horizon-report:1",
+        "change-review:1",
+        "policy:6",
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "change-review:2",
+        "policy:2",
+        "horizon-report:2"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "bm25",
+      "ms": 0.05775,
+      "keys": [
+        "horizon-report:1",
+        "budget-revised:Budget",
+        "horizon-report:2",
+        "change-review:1",
+        "q3-review:1",
+        "agreement:1",
+        "change-review:2",
+        "policy:6",
+        "horizon-report:3",
+        "budget-revised:Change Log"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "hybrid",
+      "ms": 0.11054,
+      "keys": [
+        "horizon-report:1",
+        "q3-review:1",
+        "budget-revised:Budget",
+        "change-review:1",
+        "horizon-report:2",
+        "policy:6",
+        "change-review:2",
+        "budget-revised:Change Log",
+        "agreement:1",
+        "policy:2"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "dense",
+      "ms": 0.04704,
+      "keys": [
+        "q3-review:2",
+        "change-review:2",
+        "change-review:1",
+        "q3-review:1",
+        "policy:2",
+        "policy:6",
+        "budget-revised:Change Log",
+        "policy:1",
+        "horizon-report:1",
+        "horizon-report:2"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "bm25",
+      "ms": 0.04537,
+      "keys": [
+        "q3-review:2",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "horizon-report:2",
+        "q3-review:1",
+        "change-review:1",
+        "budget-revised:Budget",
+        "change-review:2",
+        "policy:2",
+        "horizon-report:3"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "hybrid",
+      "ms": 0.09754,
+      "keys": [
+        "q3-review:2",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "q3-review:1",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:2",
+        "budget-revised:Budget",
+        "horizon-report:3"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "dense",
+      "ms": 0.04796,
+      "keys": [
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "change-review:1",
+        "budget-revised:Change Log",
+        "policy:1",
+        "policy:2",
+        "policy:3",
+        "horizon-report:1",
+        "budget-revised:Posted Spend"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "bm25",
+      "ms": 0.05137,
+      "keys": [
+        "agreement:1",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "change-review:1",
+        "q3-review:2",
+        "budget-revised:Budget"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "mode": "hybrid",
+      "ms": 0.10421,
+      "keys": [
+        "agreement:1",
+        "budget-revised:Change Log",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:1",
+        "change-review:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:2",
+        "q3-review:2"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "dense",
+      "ms": 0.03571,
+      "keys": [
+        "policy:4",
+        "policy:6",
+        "q3-review:1",
+        "policy:5",
+        "change-review:1",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "bm25",
+      "ms": 0.03075,
+      "keys": [
+        "policy:4",
+        "q3-review:1",
+        "policy:6",
+        "change-review:1"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "hybrid",
+      "ms": 0.06537,
+      "keys": [
+        "policy:4",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "policy:5",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "dense",
+      "ms": 0.03733,
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "bm25",
+      "ms": 0.04129,
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "budget-revised:Posted Spend",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "hybrid",
+      "ms": 0.07688,
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "dense",
+      "ms": 0.02329,
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "bm25",
+      "ms": 0.02033,
+      "keys": [
+        "agreement:1"
+      ],
+      "gold": [],
+      "scores": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "mode": "hybrid",
+      "ms": 0.04154,
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "gold": [],
+      "scores": {}
+    }
+  ]
+}

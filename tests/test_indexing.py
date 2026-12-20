@@ -103,7 +103,7 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
     """Continue the real two-version pipeline in test_canonical_pipeline."""
     import psycopg
 
-    from veridex import indexing
+    from veridex import indexing, retrieval
     from veridex.indexing import authorized_ids, publish, reconcile
 
     doc = first.document_id
@@ -137,6 +137,13 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
         checksum = publish(operator, client, first.id, previous=None)
         assert publish(operator, client, first.id, previous=None) == checksum
         assert visible() == expected and not visible(uuid4())
+
+        def query(who=actor, corpus=first.corpus_id, mode="hybrid"):
+            return retrieval.search(reader, client, who, corpus, "Project", mode)
+
+        assert not query(uuid4()) and not query(corpus=uuid4())
+        assert query() and query(mode="dense")
+        assert {h.key for h in query()} <= {str(i) for i in expected}
         with operator.transaction(force_rollback=True):
             publish(operator, client, second, previous=first.id)
             with pytest.raises(psycopg.errors.LockNotAvailable):
@@ -162,6 +169,7 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
             )
 
         switch(previous)
+        assert not query()
         assert not visible()
         with pytest.raises(PermissionError):
             publish(operator, client, first.id, previous=first.id)
@@ -176,6 +184,23 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
             "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, other)
         )
         assert visible(other) == expected
+        original_rank = retrieval.rank
+
+        def revoke_after_rank(*args, **kwargs):
+            result = original_rank(*args, **kwargs)
+            assert result
+            admin.execute(
+                "DELETE FROM veridex.document_grants WHERE actor_id=%s", (other,)
+            )
+            return result
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(retrieval, "rank", revoke_after_rank)
+            assert not query(other)
+        assert not visible(other)
+        admin.execute(
+            "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, other)
+        )
         scroll = client.scroll
 
         def revoked(*args, **kwargs):

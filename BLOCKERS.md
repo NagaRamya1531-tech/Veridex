@@ -36,3 +36,14 @@ at initdb because the sandbox denied shmget. Host approval failed before
 execution. The controller must run `make gate-M08` on this revision with
 zero skips, including the two-connection publication assertions, offline
 evaluation and focused Qdrant suite. The diagnostic run skipped 25 tests.
+
+## M09 · PostgreSQL cumulative gate UNMET · 2026-12-19
+
+[Sandbox log](docs/milestones/evidence/M09-sandbox.txt) records make exit 2.
+PostgreSQL initdb failed at shmget (operation denied) before migrations.
+The host approval request failed before execution. No controller result for
+this revision is available here. Required clearance is a host run of
+`make gate-M09` with all database tests and zero skips, including M08 grant
+locking and M09 post-ranking revocation, followed by the inherited embedding
+evaluation, Qdrant checks and M09 evaluation. Separate diagnostics skipped
+25 tests. See [M09](docs/milestones/M9.md).
