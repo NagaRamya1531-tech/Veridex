@@ -1,0 +1,22 @@
+make gate-M11 | original log SHA-256 a34c3af4c45b73ea456432276bd774da080acfbb07ad1bbd897c97669aa7c4b3
+uv sync --locked --group dataset --group embeddings
+Resolved 69 packages in 3ms
+Checked 67 packages in 9ms
+uv run --locked --group dataset --group embeddings ruff check .
+All checks passed!
+uv run --locked --group dataset --group embeddings ruff format --check .
+106 files already formatted
+uv run --locked --group dataset --group embeddings mypy src scripts/m07_postgres.py
+Success: no issues found in 48 source files
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+Validated 20 manifest records and 30 questions
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json --root datasets/raw/v0.1.0 --release --inspect
+Validated 20 files and 30 questions
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+2026-12-19 23:36:55.600 EST [53261] FATAL:  could not create shared memory segment: No space left on device
+2026-12-19 23:36:55.600 EST [53261] DETAIL:  Failed system call was shmget(key=168152659, size=56, 03600).
+2026-12-19 23:36:55.600 EST [53261] HINT:  This error does *not* mean that you have run out of disk space.  It occurs either if all available shared memory IDs have been taken, in which case you need to raise the SHMMNI parameter in your kernel, or because the system's overall limit for shared memory has been reached.
+	The PostgreSQL documentation contains more information about shared memory configuration.
+child process exited with exit code 1
+M07 failed at initdb (exit 1)
+make: *** [regression-M07] Error 1

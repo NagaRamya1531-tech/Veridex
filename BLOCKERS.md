@@ -4,8 +4,7 @@
 
 The [sandbox gate](docs/milestones/evidence/M07-sandbox.txt) exited 2.
 PostgreSQL 14.18 could not allocate shared memory during `initdb`
-because the sandbox denied `shmget`. This still prevents a sandbox
-rerun. The [diagnostic suite](docs/milestones/evidence/M07-diagnostic.txt)
+because the sandbox denied `shmget`. The [diagnostic suite](docs/milestones/evidence/M07-diagnostic.txt)
 skipped 25 PostgreSQL cases and could not establish a pass.
 
 Controller run [M07-05](docs/milestones/evidence/M07-gate.txt) cleared
@@ -14,6 +13,10 @@ All 100 tests passed with zero skips. All three fixtures replayed exactly
 at both dimensions in a separate disposable database. See the
 [M07 report](docs/milestones/M7.md) for measurements and limitations.
 Live provider evaluation remains outside the approved scope.
+
+Controller M07-06 confirmed 100 passes in 6.34 s and six exact fake-provider
+replays. Original gate.log SHA-256
+`51d1c7ac1e0d012eebb49fa0550721593262c447399f1207ab34ae39768face1`.
 
 ## M08 · Initial sandbox blocker resolved on host · 2026-12-19
 
@@ -28,31 +31,77 @@ exactly and the five focused Qdrant tests passed again.
 [reconciliation rerun](docs/milestones/evidence/M08-recheck.txt). All 105 tests
 passed without skips, followed by six exact offline repeats and five focused tests.
 
-## M08 · Grant revocation regression UNMET · 2026-12-19
+The following M08–M10 entries describe historical sandbox failures.
+[Controller M11-02](docs/milestones/evidence/M11-02-host.txt) subsequently
+completed these inherited gates with zero skips.
+
+## M08 · Grant revocation regression resolved by M11-02 · 2026-12-19
 
 M08-02 predates the batch eligibility checks and migration 007 grant lock.
 [The revised gate](docs/milestones/evidence/M08-fence-sandbox.txt) exited 2
 at initdb because the sandbox denied shmget. Host approval failed before
-execution. The controller must run `make gate-M08` on this revision with
+execution. M11-02 subsequently ran the inherited M08 checks with
 zero skips, including the two-connection publication assertions, offline
 evaluation and focused Qdrant suite. The diagnostic run skipped 25 tests.
 
-## M09 · PostgreSQL cumulative gate UNMET · 2026-12-19
+## M09 · PostgreSQL cumulative gate resolved by M11-02 · 2026-12-19
 
 [Sandbox log](docs/milestones/evidence/M09-sandbox.txt) records make exit 2.
 PostgreSQL initdb failed at shmget (operation denied) before migrations.
-The host approval request failed before execution. No controller result for
-this revision is available here. Required clearance is a host run of
+The host approval request failed before execution. M11-02 subsequently ran
 `make gate-M09` with all database tests and zero skips, including M08 grant
 locking and M09 post-ranking revocation, followed by the inherited embedding
 evaluation, Qdrant checks and M09 evaluation. Separate diagnostics skipped
 25 tests. See [M09](docs/milestones/M9.md).
 
-## M10 · PostgreSQL cumulative gate UNMET · 2026-12-19
+## M10 · PostgreSQL cumulative gate resolved by M11-02 · 2026-12-19
 
 [make gate-M10](docs/milestones/evidence/M10-sandbox.txt) exited 2.
 The sandbox denied shmget during initdb before any migration or database
 test ran. Host approval failed before execution. Separate diagnostics
-skipped 25 tests. Clearance requires the controller host to run the full
+skipped 25 tests. M11-02 subsequently ran the full
 `make gate-M10` with zero skips, including migration 008, real revocation
 checks and all inherited evaluations. See [M10](docs/milestones/M10.md).
+
+## M11 · Initial sandbox blocker resolved by M11-01
+
+The [first sandbox run](docs/milestones/evidence/M11-sandbox.txt) stopped
+at initdb. [Controller M11-01](docs/milestones/evidence/M11-01-host.txt)
+subsequently passed the full cumulative gate with 137 tests and zero skips,
+including the inherited M08–M10 checks described above and M11 revocation.
+
+## M11 · Section binding resolved by M11-02
+
+[Controller M11-02](docs/milestones/evidence/M11-02-host.txt) supersedes
+the [section binding recheck](docs/milestones/evidence/M11-recheck.txt).
+All 150 tests passed with zero skips and both local PDFs passed.
+
+## M11 · Financial footer and competing contract resolved by M11-03
+
+[Controller M11-03](docs/milestones/evidence/M11-03-host.txt) supersedes
+the [footer recheck](docs/milestones/evidence/M11-tail-sandbox.txt).
+The cumulative gate passed 156 tests without skips, including inherited
+PostgreSQL checks. All six offline comparisons and both PDF checks passed.
+
+## M11 · M11-04 through M11-08 resolved by M11-09
+
+[Controller M11-09](docs/milestones/evidence/M11-09-host.txt) completed
+the cumulative gate with 163 passes and zero skips. It supersedes the
+previous initdb failures for that revision. See the [history](docs/milestones/M11.md).
+
+## M11 · Companion evidence resolved by M11-10
+
+[Controller M11-10](docs/milestones/evidence/M11-10-host.txt) supersedes
+the [sandbox failure](docs/milestones/evidence/M11-09-recheck.txt).
+All 176 tests passed without skips, including database revocation.
+All six offline comparisons replayed exactly and both PDF checks passed.
+
+## M11 · Numeric conflict validation · UNMET
+
+[Revised gate](docs/milestones/evidence/M11-10-recheck.txt) exited 2.
+The sandbox denied PostgreSQL initdb's 56-byte shmget request.
+Automatic approval failed before the host retry could start. Separate
+diagnostics skipped 25 tests. M11-10 predates the validator changes and
+12 additional cases. Clear with the unchanged host `make gate-M11`,
+including zero skips, PostgreSQL revocation, offline embedding replay,
+inherited evaluations and both local PDF checks.
