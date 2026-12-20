@@ -1,0 +1,4679 @@
+{
+  "version": "M15-v1",
+  "baseline": "M10-v1",
+  "release": "v0.1.0",
+  "summary": {
+    "3/512/hybrid": {
+      "n": 14,
+      "calls": 14,
+      "mean_tokens": 109.78571428571429,
+      "coverage": 0.5625,
+      "incomplete": [
+        "remaining",
+        "utilization",
+        "revised-ride",
+        "change-approver"
+      ],
+      "negatives": {
+        "missing-forecast": true,
+        "missing-resolved-risk": true,
+        "missing-signature": true,
+        "denied-finance": true,
+        "denied-legal": true,
+        "denied-project": true
+      },
+      "p50_p95_ms": [
+        0.20781,
+        1.26521
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.8125,
+          "precision": 0.29166666666666663,
+          "hit": 0.875,
+          "mrr": 0.7916666666666666,
+          "ndcg": 0.7641433990956823
+        },
+        "at10": {
+          "recall": 1.0,
+          "precision": 0.1125,
+          "hit": 1.0,
+          "mrr": 0.8125,
+          "ndcg": 0.8328475979363439
+        }
+      }
+    },
+    "3/512/rerank": {
+      "n": 14,
+      "calls": 14,
+      "mean_tokens": 122.78571428571429,
+      "coverage": 0.5625,
+      "incomplete": [
+        "remaining",
+        "utilization",
+        "revised-ride",
+        "change-approver"
+      ],
+      "negatives": {
+        "missing-forecast": true,
+        "missing-resolved-risk": true,
+        "missing-signature": true,
+        "denied-finance": true,
+        "denied-legal": true,
+        "denied-project": true
+      },
+      "p50_p95_ms": [
+        0.32746,
+        0.49575
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.9375,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 0.7708333333333334,
+          "ndcg": 0.7983566009043177
+        },
+        "at10": {
+          "recall": 1.0,
+          "precision": 0.1125,
+          "hit": 1.0,
+          "mrr": 0.7708333333333334,
+          "ndcg": 0.8225349013564766
+        }
+      }
+    },
+    "3/512/corrective": {
+      "n": 14,
+      "calls": 25,
+      "mean_tokens": 22.285714285714285,
+      "coverage": 0.25,
+      "incomplete": [
+        "remaining",
+        "utilization",
+        "revised-ride",
+        "safety-review",
+        "change-approver",
+        "q3-total"
+      ],
+      "negatives": {
+        "missing-forecast": false,
+        "missing-resolved-risk": false,
+        "missing-signature": false,
+        "denied-finance": false,
+        "denied-legal": false,
+        "denied-project": false
+      },
+      "p50_p95_ms": [
+        0.4723,
+        0.98586
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.375,
+          "precision": 0.125,
+          "hit": 0.375,
+          "mrr": 0.2916666666666667,
+          "ndcg": 0.3125
+        },
+        "at10": {
+          "recall": 0.375,
+          "precision": 0.037500000000000006,
+          "hit": 0.375,
+          "mrr": 0.2916666666666667,
+          "ndcg": 0.3125
+        }
+      }
+    },
+    "3/512/adaptive": {
+      "n": 14,
+      "calls": 14,
+      "mean_tokens": 22.285714285714285,
+      "coverage": 0.25,
+      "incomplete": [
+        "remaining",
+        "utilization",
+        "revised-ride",
+        "safety-review",
+        "change-approver",
+        "q3-total"
+      ],
+      "negatives": {
+        "missing-forecast": false,
+        "missing-resolved-risk": false,
+        "missing-signature": false,
+        "denied-finance": false,
+        "denied-legal": false,
+        "denied-project": false
+      },
+      "p50_p95_ms": [
+        0.32604,
+        0.48058
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.375,
+          "precision": 0.125,
+          "hit": 0.375,
+          "mrr": 0.2916666666666667,
+          "ndcg": 0.3125
+        },
+        "at10": {
+          "recall": 0.375,
+          "precision": 0.037500000000000006,
+          "hit": 0.375,
+          "mrr": 0.2916666666666667,
+          "ndcg": 0.3125
+        }
+      }
+    },
+    "5/1024/hybrid": {
+      "n": 14,
+      "calls": 14,
+      "mean_tokens": 503,
+      "coverage": 0.6875,
+      "incomplete": [
+        "revised-ride",
+        "change-approver",
+        "q3-total"
+      ],
+      "negatives": {
+        "missing-forecast": true,
+        "missing-resolved-risk": true,
+        "missing-signature": true,
+        "denied-finance": true,
+        "denied-legal": true,
+        "denied-project": true
+      },
+      "p50_p95_ms": [
+        0.2594,
+        0.50888
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.8125,
+          "precision": 0.29166666666666663,
+          "hit": 0.875,
+          "mrr": 0.7916666666666666,
+          "ndcg": 0.7641433990956823
+        },
+        "at10": {
+          "recall": 1.0,
+          "precision": 0.1125,
+          "hit": 1.0,
+          "mrr": 0.8125,
+          "ndcg": 0.8328475979363439
+        }
+      }
+    },
+    "5/1024/rerank": {
+      "n": 14,
+      "calls": 14,
+      "mean_tokens": 624,
+      "coverage": 0.625,
+      "incomplete": [
+        "revised-ride",
+        "change-approver",
+        "q3-total"
+      ],
+      "negatives": {
+        "missing-forecast": true,
+        "missing-resolved-risk": true,
+        "missing-signature": true,
+        "denied-finance": true,
+        "denied-legal": true,
+        "denied-project": true
+      },
+      "p50_p95_ms": [
+        0.51168,
+        0.66968
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.9375,
+          "precision": 0.3333333333333333,
+          "hit": 1.0,
+          "mrr": 0.7708333333333334,
+          "ndcg": 0.7983566009043177
+        },
+        "at10": {
+          "recall": 1.0,
+          "precision": 0.1125,
+          "hit": 1.0,
+          "mrr": 0.7708333333333334,
+          "ndcg": 0.8225349013564766
+        }
+      }
+    },
+    "5/1024/corrective": {
+      "n": 14,
+      "calls": 21,
+      "mean_tokens": 353.7857142857143,
+      "coverage": 0.375,
+      "incomplete": [
+        "utilization",
+        "revised-ride",
+        "safety-review",
+        "change-approver",
+        "q3-total"
+      ],
+      "negatives": {
+        "missing-forecast": true,
+        "missing-resolved-risk": false,
+        "missing-signature": false,
+        "denied-finance": false,
+        "denied-legal": true,
+        "denied-project": false
+      },
+      "p50_p95_ms": [
+        0.52354,
+        1.30231
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.625,
+          "precision": 0.20833333333333331,
+          "hit": 0.625,
+          "mrr": 0.4583333333333333,
+          "ndcg": 0.5
+        },
+        "at10": {
+          "recall": 0.625,
+          "precision": 0.0625,
+          "hit": 0.625,
+          "mrr": 0.4583333333333333,
+          "ndcg": 0.5
+        }
+      }
+    },
+    "5/1024/adaptive": {
+      "n": 14,
+      "calls": 14,
+      "mean_tokens": 353.7857142857143,
+      "coverage": 0.375,
+      "incomplete": [
+        "utilization",
+        "revised-ride",
+        "safety-review",
+        "change-approver",
+        "q3-total"
+      ],
+      "negatives": {
+        "missing-forecast": true,
+        "missing-resolved-risk": false,
+        "missing-signature": false,
+        "denied-finance": false,
+        "denied-legal": true,
+        "denied-project": false
+      },
+      "p50_p95_ms": [
+        0.42736,
+        0.64929
+      ],
+      "scores": {
+        "at3": {
+          "recall": 0.625,
+          "precision": 0.20833333333333331,
+          "hit": 0.625,
+          "mrr": 0.4583333333333333,
+          "ndcg": 0.5
+        },
+        "at10": {
+          "recall": 0.625,
+          "precision": 0.0625,
+          "hit": 0.625,
+          "mrr": 0.4583333333333333,
+          "ndcg": 0.5
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "policy:6",
+        "horizon-report:2",
+        "policy:4",
+        "q3-review:1",
+        "agreement:1",
+        "budget-revised:Budget",
+        "agreement:2",
+        "policy:2",
+        "change-review:1"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 2.38237,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "policy:2",
+        "agreement:1",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.37721,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:3",
+        "agreement:2",
+        "change-review:1",
+        "policy:2",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.18942,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "budget-revised:Budget",
+        "change-review:2",
+        "policy:2",
+        "horizon-report:1",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.35637,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.16666666666666666,
+        "ndcg": 0.3562071871080222
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "horizon-report:2",
+        "q3-review:1",
+        "policy:4",
+        "policy:2",
+        "agreement:1"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.16675,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.19808,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "budget-revised:Change Log",
+        "policy:1",
+        "horizon-report:2",
+        "change-review:2",
+        "change-review:1",
+        "policy:6",
+        "horizon-report:1",
+        "policy:4",
+        "budget-revised:Posted Spend",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.21754,
+      "coverage": 0.5,
+      "at3": {
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.8065735963827293
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "policy:6",
+        "change-review:2",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3",
+        "policy:3"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.66367,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "q3-review:1",
+        "budget-revised:Budget",
+        "change-review:1",
+        "horizon-report:2",
+        "policy:6",
+        "change-review:2",
+        "budget-revised:Change Log",
+        "agreement:1",
+        "policy:2"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.35462,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "q3-review:1",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:2",
+        "budget-revised:Budget",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.14667,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "budget-revised:Change Log",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:1",
+        "change-review:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:2",
+        "q3-review:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.18017,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "policy:4",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "policy:5",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.12579,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.36421,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.09508,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "agreement:1",
+        "policy:2",
+        "change-review:1",
+        "agreement:2"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.50758,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "policy:2",
+        "agreement:1",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.44654,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:3",
+        "agreement:2",
+        "horizon-report:1",
+        "change-review:1",
+        "policy:2",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.24667,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.44088,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "policy:6",
+        "horizon-report:2",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "policy:2",
+        "agreement:1"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.23887,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.24033,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "change-review:2",
+        "change-review:1",
+        "policy:1",
+        "horizon-report:1",
+        "policy:6",
+        "policy:4",
+        "budget-revised:Posted Spend",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.4635,
+      "coverage": 0.5,
+      "at3": {
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.5802792108518124
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "policy:6",
+        "change-review:2",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3",
+        "policy:3"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.47271,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "change-review:1",
+        "agreement:1",
+        "q3-review:1",
+        "policy:6",
+        "change-review:2",
+        "budget-revised:Change Log",
+        "policy:2"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.48938,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "q3-review:1",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Budget",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.23037,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "policy:4",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "policy:2",
+        "q3-review:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.25179,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "policy:4",
+        "q3-review:1",
+        "policy:6",
+        "change-review:1",
+        "policy:5",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.13275,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "ms": 0.40313,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.1055,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.969,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.90017,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.22796,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.44017,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.47217,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.24858,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.96871,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.96433,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 1.01717,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.44392,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.47242,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.28304,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.84325,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 3,
+      "budget": 512,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.14121,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.46417,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.47917,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "identifier",
+      "ranked": [
+        "agreement:1"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.16617,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.43808,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.17029,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "ms": 0.24308,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.40992,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.48321,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.43592,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.15742,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.17462,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.14671,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.409,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 3,
+      "budget": 512,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.04388,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "policy:6",
+        "horizon-report:2",
+        "policy:4",
+        "q3-review:1",
+        "agreement:1",
+        "budget-revised:Budget",
+        "agreement:2",
+        "policy:2",
+        "change-review:1"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 816,
+      "ms": 0.48667,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "policy:2",
+        "agreement:1",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 816,
+      "ms": 0.53342,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:3",
+        "agreement:2",
+        "change-review:1",
+        "policy:2",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 194,
+      "ms": 0.22733,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "budget-revised:Budget",
+        "change-review:2",
+        "policy:2",
+        "horizon-report:1",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 852,
+      "ms": 0.49567,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.16666666666666666,
+        "ndcg": 0.3562071871080222
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "horizon-report:2",
+        "q3-review:1",
+        "policy:4",
+        "policy:2",
+        "agreement:1"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 149,
+      "ms": 0.19483,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 815,
+      "ms": 0.34262,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "budget-revised:Change Log",
+        "policy:1",
+        "horizon-report:2",
+        "change-review:2",
+        "change-review:1",
+        "policy:6",
+        "horizon-report:1",
+        "policy:4",
+        "budget-revised:Posted Spend",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 240,
+      "ms": 0.25771,
+      "coverage": 0.5,
+      "at3": {
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.8065735963827293
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "policy:6",
+        "change-review:2",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3",
+        "policy:3"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.48679,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "q3-review:1",
+        "budget-revised:Budget",
+        "change-review:1",
+        "horizon-report:2",
+        "policy:6",
+        "change-review:2",
+        "budget-revised:Change Log",
+        "agreement:1",
+        "policy:2"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 816,
+      "ms": 0.47063,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "q3-review:1",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:2",
+        "budget-revised:Budget",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 248,
+      "ms": 0.20329,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "budget-revised:Change Log",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:1",
+        "change-review:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:2",
+        "q3-review:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2",
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 285,
+      "ms": 0.23067,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "policy:4",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "policy:5",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 149,
+      "ms": 0.14175,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "ms": 0.26108,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "hybrid",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.08821,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "agreement:1",
+        "policy:2",
+        "change-review:1",
+        "agreement:2"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 816,
+      "ms": 0.56067,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "policy:2",
+        "agreement:1",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 816,
+      "ms": 0.55779,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:3",
+        "agreement:2",
+        "horizon-report:1",
+        "change-review:1",
+        "policy:2",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 194,
+      "ms": 0.28046,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 852,
+      "ms": 0.66175,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "policy:6",
+        "horizon-report:2",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "policy:2",
+        "agreement:1"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 149,
+      "ms": 0.30587,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 815,
+      "ms": 0.60104,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "change-review:2",
+        "change-review:1",
+        "policy:1",
+        "horizon-report:1",
+        "policy:6",
+        "policy:4",
+        "budget-revised:Posted Spend",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.68442,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.5802792108518124
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "policy:6",
+        "change-review:2",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3",
+        "policy:3"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.63117,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "change-review:1",
+        "agreement:1",
+        "q3-review:1",
+        "policy:6",
+        "change-review:2",
+        "budget-revised:Change Log",
+        "policy:2"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.59854,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "q3-review:1",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Budget",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 815,
+      "ms": 0.43583,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "policy:4",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "policy:2",
+        "q3-review:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 852,
+      "ms": 0.46558,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "policy:4",
+        "q3-review:1",
+        "policy:6",
+        "change-review:1",
+        "policy:5",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 149,
+      "ms": 0.18013,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "ms": 0.38058,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "rerank",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.11646,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "agreement:1",
+        "policy:2",
+        "change-review:1",
+        "agreement:2"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 816,
+      "ms": 0.66454,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 1.31,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "agreement:1"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.24275,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 852,
+      "ms": 0.64504,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.55562,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 815,
+      "ms": 0.48396,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 1.29817,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "policy:6",
+        "change-review:2",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3",
+        "policy:3"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.64075,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "change-review:1",
+        "agreement:1",
+        "q3-review:1"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.67483,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.45046,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.49146,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.37425,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "ms": 0.41546,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "corrective",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 2,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.14992,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "remaining",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "calculation",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "agreement:1",
+        "change-review:2",
+        "policy:2",
+        "agreement:2"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 816,
+      "ms": 0.63896,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "utilization",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "horizon-report:1"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.64558,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "notice",
+      "category": "legal",
+      "outcome": "answerable",
+      "gold": [
+        "agreement:1"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "identifier",
+      "ranked": [
+        "agreement:1"
+      ],
+      "keys": [
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 116,
+      "ms": 0.17108,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "revised-ride",
+      "category": "table",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "agreement:1",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Change Log"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "agreement:1",
+        "agreement:2"
+      ],
+      "tokens": 852,
+      "ms": 0.64783,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "safety-review",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.21987,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "risk-severity",
+      "category": "slide",
+      "outcome": "answerable",
+      "gold": [
+        "q3-review:2"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-report:1",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4",
+        "change-review:2",
+        "policy:2",
+        "policy:5"
+      ],
+      "keys": [
+        "q3-review:1",
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 815,
+      "ms": 0.46742,
+      "coverage": 1.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "id": "change-approver",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.57258,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "id": "q3-total",
+      "category": "numerical",
+      "outcome": "answerable",
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "calculation",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "policy:6",
+        "change-review:2",
+        "budget-revised:Budget",
+        "policy:4",
+        "agreement:2",
+        "agreement:1",
+        "horizon-report:3"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.652,
+      "coverage": 0.0,
+      "at3": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    },
+    {
+      "id": "missing-forecast",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "identifier",
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "change-review:1",
+        "agreement:1",
+        "q3-review:1"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 808,
+      "ms": 0.60579,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-resolved-risk",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.15675,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "missing-signature",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.17646,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-finance",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.18642,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-legal",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "hybrid"
+      ],
+      "route": "hybrid",
+      "ranked": [
+        "horizon-report:2",
+        "horizon-report:1",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "keys": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "ms": 0.38729,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    },
+    {
+      "id": "denied-project",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "gold": [],
+      "policy": "adaptive",
+      "limit": 5,
+      "budget": 1024,
+      "calls": 1,
+      "modes": [
+        "bm25"
+      ],
+      "route": "no_answer",
+      "ranked": [],
+      "keys": [],
+      "tokens": 0,
+      "ms": 0.04475,
+      "coverage": null,
+      "at3": {},
+      "at10": {}
+    }
+  ]
+}

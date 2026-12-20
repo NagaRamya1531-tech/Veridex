@@ -68,3 +68,12 @@ operations-M14:
 container-M14:
 	docker compose config -q
 	sh ops/smoke.sh
+
+.PHONY: gate-M15 experiments-M15
+gate-M15: gate-M14
+	$(MAKE) experiments-M15
+
+experiments-M15:
+	$(M07_RUN) mypy src scripts/evaluate_advanced.py tests/test_advanced.py
+	$(M07_RUN) pytest -q tests/test_advanced.py
+	$(M07_RUN) python scripts/evaluate_advanced.py docs/milestones/evidence/M15-v1.json
