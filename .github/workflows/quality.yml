@@ -81,3 +81,12 @@ jobs:
       - run: make security-M14
       - run: make operations-M14
       - run: make container-M14
+      - name: Verify isolated demo, restart and browser flows
+        run: |
+          uv run --locked --group dataset --group embeddings mypy src scripts/demo*.py
+          uv run --locked --group dataset --group embeddings python scripts/demo.py gate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-screenshots
+          path: .veridex/*.png
+          if-no-files-found: error

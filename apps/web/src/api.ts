@@ -78,6 +78,8 @@ export function upload(
     );
     xhr.setRequestHeader("Authorization", "Bearer " + token);
     xhr.setRequestHeader("Idempotency-Key", key);
+    if (location.pathname === "/demo")
+      xhr.setRequestHeader("X-Demo-Synthetic", "confirmed");
     xhr.timeout = 120000;
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) progress(Math.floor((100 * e.loaded) / e.total));
