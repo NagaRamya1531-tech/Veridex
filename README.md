@@ -29,6 +29,12 @@ make demo-stop
 
 [Five-minute walkthrough](docs/DEMO_GUIDE.md) · [Architecture and interview notes](docs/ARCHITECTURE.md) · [Case study](docs/PORTFOLIO_CASE_STUDY.md) · [M16 evidence](docs/milestones/M16.md)
 
+### Browser walkthrough
+
+[Chromium run on cfda2d3](https://github.com/NagaRamya1531-tech/Veridex/actions/runs/50666511086) after the owner uploaded and approved a twelfth document. The [mobile jobs view](docs/images/m16/mobile.png) shows the original in quarantine alongside the indexed derivative.
+
+![Owner overview with twelve visible documents and no queued jobs](docs/images/m16/overview.png)
+
 ## Architecture
 
 ```mermaid

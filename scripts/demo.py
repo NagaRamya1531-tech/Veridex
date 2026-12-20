@@ -27,6 +27,7 @@ from psycopg_pool import ConnectionPool
 from pydantic import SecretStr
 from qdrant_client import QdrantClient
 
+from veridex.advanced import FINANCE
 from veridex.api.app import Services, create_app
 from veridex.api.settings import Settings
 from veridex.api.workspace import Question, Result
@@ -60,6 +61,16 @@ def benchmarks() -> dict[str, Any]:
     labels = {q["question_id"]: q["text"] for q in questions["questions"]}
     for row in data["results"]:
         row["question"] = labels[row["id"]]
+        expansion = ""
+        if row["route"] == "calculation":
+            expansion = " budget expenditure actual"
+        elif row["calls"] == 2:
+            expansion = (
+                " financial position budget actual expenditure"
+                if FINANCE.search(row["question"])
+                else " project status schedule agreement policy"
+            )
+        row["reformulation"] = row["question"] + expansion if expansion else "None"
     data["bm25"] = read("M09-lsa-v1")["summary"]["bm25"]
     data["evaluation"] = read("M12-v1")["summary"]
     return dict(data)

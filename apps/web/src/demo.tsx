@@ -138,6 +138,7 @@ type Score = {
 };
 type Trace = {
   question: string;
+  reformulation: string;
   id: string;
   policy: string;
   modes: string[];
@@ -153,7 +154,16 @@ type Trace = {
 type Metrics = {
   summary: Record<string, Score>;
   results: Trace[];
-  evaluation: unknown;
+  evaluation: Record<
+    string,
+    {
+      n: number;
+      answerable: number;
+      at10: { recall: number };
+      means: { coverage: number; correct: number; citation_coverage: number };
+      p50_p95_ms: number[];
+    }
+  >;
   bm25: unknown;
 };
 export function Panel({
@@ -277,12 +287,7 @@ export function Panel({
           {Object.entries({
             Route: row.route,
             Searches: row.calls + " · " + row.modes.join(" → "),
-            "Expansion rule":
-              row.route === "calculation"
-                ? "budget expenditure actual"
-                : row.calls === 2
-                  ? "Financial or project terms on retry"
-                  : "None",
+            "Reformulation from policy rules": row.reformulation,
             Scope:
               "Fixture snapshot rechecked before and after retrieval, ranking and packing",
             "Final ranking": row.ranked.join(" → ") || "No candidates retained",
@@ -360,7 +365,46 @@ export function Panel({
             <summary>
               M12 · 30 questions · signed hash and lexical controls · Dec 20
             </summary>
-            <pre>{JSON.stringify(metrics.evaluation, null, 2)}</pre>
+            <div className="scroll" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Split / policy",
+                      "Questions",
+                      "Answerable",
+                      "Recall@10",
+                      "Gold coverage",
+                      "Exact",
+                      "Citation coverage",
+                      "p50 / p95 ms",
+                    ].map((k) => (
+                      <th key={k}>{k}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(metrics.evaluation).map(([name, item]) => (
+                    <tr key={name}>
+                      <th>{name}</th>
+                      <td>{item.n}</td>
+                      <td>{item.answerable}</td>
+                      {[
+                        item.at10.recall,
+                        item.means.coverage,
+                        item.means.correct,
+                        item.means.citation_coverage,
+                      ].map((v, i) => (
+                        <td key={i}>
+                          {v == null ? "—" : (100 * v).toFixed(1) + "%"}
+                        </td>
+                      ))}
+                      <td>{item.p50_p95_ms.join(" / ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </details>
           <p>
             M14 local load test · 40 requests at concurrency four, zero

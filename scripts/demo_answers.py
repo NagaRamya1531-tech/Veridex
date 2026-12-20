@@ -61,7 +61,7 @@ def ask(services: Services, user: UUID, q: Question) -> Result:
     missing = Result(
         status="insufficient", text="Insufficient verified evidence", sources=[]
     )
-    if not sources:
+    if not sources or (not invoice and len({p.group for p in passages}) != 1):
         return missing
     if invoice:
         if len({p.text for p in passages}) < 2:

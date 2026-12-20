@@ -491,7 +491,10 @@ function Desk({
                       <div className="version" key={v.id}>
                         <strong>Version {v.ordinal}</strong>{" "}
                         {v.active && <span className="active">Current</span>}{" "}
-                        <span>{v.status}</span>
+                        <span>
+                          {page >= 0 ? "Original file · " : ""}
+                          {v.status}
+                        </span>
                         {page >= 0 && v.active && (
                           <span>Published · Chunked · Indexed</span>
                         )}
