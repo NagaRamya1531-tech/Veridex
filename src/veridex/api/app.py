@@ -17,14 +17,18 @@ import httpx
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg import Error as DatabaseError
 from psycopg_pool import ConnectionPool, PoolTimeout
 from pydantic import ValidationError
+from qdrant_client import QdrantClient
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData, UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.requests import ClientDisconnect
+from tiktoken import Encoding
 
+from veridex.chunking.tokenizer import VOCAB_PATH, load_tokenizer
 from veridex.ingestion.contracts import (
     Metadata,
     ObjectStore,
@@ -37,6 +41,7 @@ from veridex.ingestion.files import CHUNK
 from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore, SupabaseStore
 
+from . import workspace
 from .settings import Settings
 
 logger = logging.getLogger("veridex.api")
@@ -49,6 +54,8 @@ class Services:
     identity: Callable[[str], UUID]
     ready: Callable[[], None]
     destination: str
+    index: QdrantClient | None = None
+    encoder: Encoding | None = None
 
 
 def verify_identity(client: httpx.Client, token: str) -> UUID:
@@ -247,8 +254,20 @@ def create_app(
                 if config.mode == "managed":
                     managed_store.check_private()
 
+            index = None
+            encoder = None
+            if config.index_path:
+                encoder = load_tokenizer(VOCAB_PATH)
+                index = QdrantClient(path=str(config.index_path))
+                stack.callback(index.close)
             app.state.services = Services(
-                Registry(pool), store, identity, check_ready, destination
+                Registry(pool),
+                store,
+                identity,
+                check_ready,
+                destination,
+                index,
+                encoder,
             )
             yield
 
@@ -258,6 +277,8 @@ def create_app(
     async def trace(request: Request, call_next: Any) -> Response:
         request.state.trace_id = str(uuid4())
         response: Response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Trace-ID"] = request.state.trace_id
         logger.info(
             json.dumps(
@@ -405,4 +426,62 @@ def create_app(
     ) -> dict[str, Any]:
         return deps.registry.job_status(actor, job_id)
 
+    @app.get("/v1/workspace")
+    def dashboard(
+        request: Request, actor: Annotated[UUID, Depends(identity)]
+    ) -> dict[str, object]:
+        return workspace.workspace(
+            current_services(request).registry, actor, request.app.state.settings.mode
+        )
+
+    @app.post("/v1/jobs/{job_id}/retry")
+    def retry(
+        job_id: UUID, request: Request, actor: Annotated[UUID, Depends(identity)]
+    ) -> dict[str, str]:
+        registry = current_services(request).registry
+        with registry.pool.connection() as db, registry.transaction(db, actor):
+            if db.execute("SELECT veridex.retry_job(%s)", (job_id,)).fetchone() != (
+                True,
+            ):
+                if db.execute(
+                    """SELECT 1 FROM veridex.processing_jobs j
+                   JOIN veridex.documents d ON d.id=j.document_id
+                   WHERE j.id=%s AND d.owner_id=veridex.actor()""",
+                    (job_id,),
+                ).fetchone():
+                    raise Problem(409, "retry_unavailable")
+                raise Problem(404, "target_unavailable")
+        return {"status": "queued"}
+
+    @app.post("/v1/query")
+    def ask(
+        q: workspace.Question,
+        request: Request,
+        actor: Annotated[UUID, Depends(identity)],
+    ) -> workspace.Result:
+        deps = current_services(request)
+        if deps.index is None or deps.encoder is None:
+            raise Problem(503, "index_unavailable")
+        try:
+            return workspace.query(deps.registry, actor, q, deps.index, deps.encoder)
+        except (ValueError, RuntimeError, KeyError) as exc:
+            raise Problem(503, "index_unavailable") from exc
+
+    @app.get("/v1/sources/{doc}.{chunk}")
+    def source(
+        doc: UUID,
+        chunk: UUID,
+        request: Request,
+        actor: Annotated[UUID, Depends(identity)],
+    ) -> workspace.Preview:
+        registry = current_services(request).registry
+        with registry.pool.connection() as db, registry.transaction(db, actor):
+            try:
+                return workspace.preview(db, doc, chunk)
+            except ValueError as exc:
+                raise Problem(503, "index_unavailable") from exc
+
+    dist = Path("apps/web/dist")
+    if (dist / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=dist, html=True))
     return app

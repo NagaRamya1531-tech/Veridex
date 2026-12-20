@@ -13,7 +13,7 @@ import psycopg
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["test", "evaluate"])
+    parser.add_argument("mode", choices=["test", "evaluate", "browser"])
     mode = parser.parse_args().mode
     for key in list(os.environ):
         if key.startswith(("PG", "PYTEST_")) or key == "PYTHONOPTIMIZE":
@@ -74,11 +74,20 @@ def run_checks(directory: str, mode: str) -> None:
         subprocess.run([sys.executable, "scripts/evaluate_embeddings.py"], check=True)
         return
     report = directory + "/results.xml"
+    targets = []
+    marker = Path(directory) / "browser.ok"
+    if mode == "browser":
+        os.environ["VERIDEX_BROWSER_MARKER"] = str(marker)
+        targets = ["-s", "tests/test_extraction.py::test_canonical_pipeline"]
     subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-rs", "--junitxml", report], check=True
+        [sys.executable, "-m", "pytest", "-q", "-rs", "--junitxml", report, *targets],
+        check=True,
     )
     if ElementTree.parse(report).find(".//skipped") is not None:
         raise SystemExit("M07 requires the entire suite without skips")
+
+    if mode == "browser" and not marker.exists():
+        raise SystemExit("M13 requires browser execution")
 
 
 if __name__ == "__main__":

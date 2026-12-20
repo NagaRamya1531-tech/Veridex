@@ -1,5 +1,10 @@
 # Changelog
 
+## M13 · Enterprise workspace · UNMET
+
+- Added a React workspace, authenticated FastAPI query and preview, version history and bounded owner retry. [M13-01](docs/milestones/M13.md) passed 196 tests without skips and one Chromium journey.
+- Required fresh PostgreSQL snapshots for source previews. The new regression passed locally. The revised cumulative host gate remains open.
+
 ## M12 · Evaluation · UNMET
 
 - Added [frozen offline comparison](docs/milestones/M12.md) and cumulative `make gate-M12`. PostgreSQL host verification remains open.

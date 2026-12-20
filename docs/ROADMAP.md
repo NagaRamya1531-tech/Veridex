@@ -18,7 +18,7 @@ Each milestone requires explicit authorization before implementation.
 | M10 | Reranking and context | [Inherited checks passed on controller M11-10.](milestones/M10.md) |
 | M11 | Generation and citations · UNMET | [M11-10 passed before numeric conflict fixes. Revised diagnostics passed 88 focused tests. PostgreSQL host rerun pending.](milestones/M11.md) |
 | M12 | Evaluation · UNMET | [120 offline rows replayed. Cumulative PostgreSQL gate pending.](milestones/M12.md) |
-| M13 | Enterprise UI | Role-based query, upload, status, and source flows |
+| M13 | Enterprise UI · UNMET | [M13-01 passed 196 tests and one Chromium journey. Host rerun pending after preview isolation fix.](milestones/M13.md) |
 | M14 | Production readiness | Container build, CI, deployment design, and load, security, and restore tests |
 | M15 | Advanced RAG | Optional experiments measured against the conventional baseline |
 

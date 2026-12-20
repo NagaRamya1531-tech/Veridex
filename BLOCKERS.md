@@ -96,22 +96,38 @@ the [sandbox failure](docs/milestones/evidence/M11-09-recheck.txt).
 All 176 tests passed without skips, including database revocation.
 All six offline comparisons replayed exactly and both PDF checks passed.
 
-## M11 · Numeric conflict validation · UNMET
+## M11 · Numeric conflict validation · Resolved by M13-01
 
 [Revised gate](docs/milestones/evidence/M11-10-recheck.txt) exited 2.
 The sandbox denied PostgreSQL initdb's 56-byte shmget request.
 Automatic approval failed before the host retry could start. Separate
 diagnostics skipped 25 tests. M11-10 predates the validator changes and
-12 additional cases. Clear with the unchanged host `make gate-M11`,
+12 additional cases. M13-01 subsequently passed the inherited `make gate-M11`,
 including zero skips, PostgreSQL revocation, offline embedding replay,
 inherited evaluations and both local PDF checks.
 
-## M12 · Cumulative regression · UNMET
+## M12 · Cumulative regression · Resolved by M13-01
 
 [Sandbox make gate-M12](docs/milestones/evidence/M12-sandbox.txt)
 exited 2 in regression-M07. PostgreSQL initdb failed at shmget
 (size 56, operation not permitted). Automatic approval review rejected
 the host retry before execution. The standalone suite skipped 25 cases.
-Clear only with a successful unchanged host make gate-M12 including
-zero skips, all inherited evaluations and M12 replay. No M12 host result
-is available. See [M12](docs/milestones/M12.md).
+M13-01 subsequently passed the inherited make gate-M12 with
+zero skips, all inherited evaluations and M12 replay. See [M12](docs/milestones/M12.md).
+
+## M13 · Initial sandbox failure resolved by M13-01
+
+[Controller M13-01](docs/milestones/evidence/M13-01-host.txt) supersedes
+the [initial sandbox failure](docs/milestones/evidence/M13-sandbox.txt).
+The host passed 196 tests without skips, the inherited evaluations, one
+Chromium journey and its enclosing PostgreSQL pipeline. This also supplies
+the missing cumulative execution evidence for the M11 and M12 entries above.
+
+## M13 · Preview isolation recheck · UNMET
+
+The host run predates the READ COMMITTED guard and regression.
+[Revised make gate-M13](docs/milestones/evidence/M13-preview-recheck.txt)
+exited 2 during regression-M07. The sandbox denied initdb's 56-byte shmget.
+Automatic approval rejected the host retry before execution (“approval request failed”).
+Diagnostics skipped 26 tests. Clear with an unchanged host `make gate-M13`
+including zero skips, the inherited evaluations and Chromium on the revised code.

@@ -388,3 +388,52 @@ def test_worker_cli_performs_registered_handler_and_stops(setup):
     assert '"event": "job_claimed"' in diagnostics
     assert '"event": "job_finished"' in diagnostics
     assert '"event": "worker_stopped"' in diagnostics
+
+
+def test_workspace_retry_is_owner_only_and_bounded(setup):
+    from fastapi.testclient import TestClient
+
+    from veridex.api.app import Services, create_app
+    from veridex.api.settings import Settings
+
+    admin, pool, corpus, owner, submit, clear, registry, store = setup
+    receipt = submit()
+    clear(receipt)
+    queue = Queue(pool)
+    queue.maintain()
+    first = queue.claim(10)
+    assert first and queue.finish(first, "temporary_failure", 60000) == "queued"
+    reader = uuid4()
+    admin.execute(
+        "INSERT INTO veridex.corpus_grants VALUES (%s,%s,false)", (corpus, reader)
+    )
+    admin.execute(
+        "INSERT INTO veridex.document_grants VALUES (%s,%s,false)",
+        (receipt.document_id, reader),
+    )
+    services = Services(
+        registry,
+        store,
+        {"reader": reader, "owner": owner}.__getitem__,
+        lambda: None,
+        "local",
+    )
+    path = f"/v1/jobs/{receipt.job_id}/retry"
+    with TestClient(
+        create_app(Settings(database_url="unused", auth_mode="disabled"), services)
+    ) as http:
+        assert http.post(path).status_code == 401
+        assert (
+            http.post(path, headers={"Authorization": "Bearer reader"}).status_code
+            == 404
+        )
+        headers = {"Authorization": "Bearer owner"}
+        assert http.get("/v1/workspace", headers=headers).json()["documents"][0][
+            "versions"
+        ][0]["jobs"][0]["retry"]
+        assert http.post(path, headers=headers).status_code == 200
+        assert http.post(path, headers=headers).status_code == 409
+        second = queue.claim(10)
+        assert second and second.attempt == 2
+        assert queue.finish(second, "permanent_failure") == "dead_letter"
+        assert http.post(path, headers=headers).status_code == 409

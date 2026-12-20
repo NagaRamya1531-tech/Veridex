@@ -42,3 +42,9 @@ gate-M12: gate-M11
 	$(M07_RUN) mypy src scripts/evaluate_benchmark.py
 	$(M07_RUN) pytest -q tests/test_evaluation.py
 	$(M07_RUN) python scripts/evaluate_benchmark.py docs/milestones/evidence/M12-v1.json
+
+.PHONY: gate-M13
+gate-M13: gate-M12
+	npm --prefix apps/web --cache .veridex/npm ci
+	npm --prefix apps/web run build
+	$(M07_RUN) python scripts/m07_postgres.py browser
