@@ -62,3 +62,18 @@ def test_replay(demo):
     assert len(data["results"]) == 112
     assert data["summary"]["3/512/corrective"]["coverage"] == 0.25
     assert all(r["question"] and r["calls"] <= 2 for r in data["results"])
+
+    withheld = [
+        r
+        for r in data["results"]
+        if r["policy"] == "adaptive"
+        and r["route"] == "no_answer"
+        and r["reformulation"].endswith(" budget expenditure actual")
+    ]
+    assert len(withheld) == 6
+    assert {r["id"] for r in withheld} == {
+        "remaining",
+        "utilization",
+        "q3-total",
+        "denied-finance",
+    }

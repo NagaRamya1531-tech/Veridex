@@ -62,7 +62,12 @@ def benchmarks() -> dict[str, Any]:
     for row in data["results"]:
         row["question"] = labels[row["id"]]
         expansion = ""
-        if row["route"] == "calculation":
+        # Abstention replaces the final route with no_answer after search.
+        if (
+            row["policy"] == "adaptive"
+            and row["calls"] > 0
+            and FINANCE.search(row["question"])
+        ):
             expansion = " budget expenditure actual"
         elif row["calls"] == 2:
             expansion = (
