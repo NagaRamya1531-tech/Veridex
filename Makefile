@@ -24,3 +24,9 @@ gate-M09: gate-M08
 	$(M07_RUN) mypy src scripts/evaluate_retrieval.py
 	$(M07_RUN) pytest -q tests/test_retrieval.py
 	$(M07_RUN) python scripts/evaluate_retrieval.py
+
+.PHONY: gate-M10
+gate-M10: gate-M09
+	$(M07_RUN) mypy src scripts/evaluate_context.py
+	$(M07_RUN) pytest -q tests/test_context.py
+	$(M07_RUN) python scripts/evaluate_context.py

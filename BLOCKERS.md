@@ -47,3 +47,12 @@ this revision is available here. Required clearance is a host run of
 locking and M09 post-ranking revocation, followed by the inherited embedding
 evaluation, Qdrant checks and M09 evaluation. Separate diagnostics skipped
 25 tests. See [M09](docs/milestones/M9.md).
+
+## M10 · PostgreSQL cumulative gate UNMET · 2026-12-19
+
+[make gate-M10](docs/milestones/evidence/M10-sandbox.txt) exited 2.
+The sandbox denied shmget during initdb before any migration or database
+test ran. Host approval failed before execution. Separate diagnostics
+skipped 25 tests. Clearance requires the controller host to run the full
+`make gate-M10` with zero skips, including migration 008, real revocation
+checks and all inherited evaluations. See [M10](docs/milestones/M10.md).

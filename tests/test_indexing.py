@@ -103,7 +103,8 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
     """Continue the real two-version pipeline in test_canonical_pipeline."""
     import psycopg
 
-    from veridex import indexing, retrieval
+    from veridex import context, indexing, retrieval
+    from veridex.chunking.tokenizer import VOCAB_PATH, load_tokenizer
     from veridex.indexing import authorized_ids, publish, reconcile
 
     doc = first.document_id
@@ -144,6 +145,25 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
         assert not query(uuid4()) and not query(corpus=uuid4())
         assert query() and query(mode="dense")
         assert {h.key for h in query()} <= {str(i) for i in expected}
+        tokenizer = load_tokenizer(VOCAB_PATH)
+
+        def evidence(who=actor, corpus=first.corpus_id):
+            return context.assemble(
+                reader,
+                client,
+                who,
+                corpus,
+                "Project",
+                tokenizer,
+                budget=32000,
+                limit=100,
+                rerank=True,
+            ).items
+
+        assert evidence() and all(
+            item.anchor.version == first.version_id for item in evidence()
+        )
+        assert not evidence(uuid4()) and not evidence(corpus=uuid4())
         with operator.transaction(force_rollback=True):
             publish(operator, client, second, previous=first.id)
             with pytest.raises(psycopg.errors.LockNotAvailable):
@@ -169,6 +189,7 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
             )
 
         switch(previous)
+        assert not evidence()
         assert not query()
         assert not visible()
         with pytest.raises(PermissionError):
@@ -184,6 +205,24 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
             "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, other)
         )
         assert visible(other) == expected
+        assert evidence(other)
+        for phase in ("order", "pack"):
+            original = getattr(context, phase)
+
+            def revoke_context(*args, **kwargs):
+                result = original(*args, **kwargs)
+                admin.execute(
+                    "DELETE FROM veridex.document_grants WHERE actor_id=%s", (other,)
+                )
+                return result
+
+            with pytest.MonkeyPatch.context() as patch:
+                patch.setattr(context, phase, revoke_context)
+                assert not evidence(other)
+            assert not visible(other)
+            admin.execute(
+                "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, other)
+            )
         original_rank = retrieval.rank
 
         def revoke_after_rank(*args, **kwargs):
