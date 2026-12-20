@@ -6,8 +6,32 @@ test("published PDF, role boundaries, abstention and version history", async ({
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const signIn = async (token: string) => {
-    await page.getByLabel("Access token").fill(token);
+    const input = page.getByLabel("Access token");
+    await expect(button("Sign in")).toBeEnabled();
+    await input.fill(token);
+    await expect(input).toHaveValue(token);
+    const workspace = page.waitForResponse(
+      async (r) =>
+        r.url().endsWith("/v1/workspace") &&
+        (await r.request().headerValue("authorization")) === "Bearer " + token,
+    );
     await button("Sign in").click();
+    const response = await workspace;
+    expect(response.status()).toBe(token === "invalid" ? 401 : 200);
+    if (token !== "invalid") {
+      const state = await response.json();
+      if (token === "reader")
+        expect(state.documents).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              versions: expect.arrayContaining([
+                expect.objectContaining({ active: true }),
+              ]),
+            }),
+          ]),
+        );
+      await expect(button("Sign out")).toBeVisible();
+    }
   };
   await page.goto(process.env.WORKSPACE_URL!);
   await signIn("invalid");

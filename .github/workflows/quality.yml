@@ -81,3 +81,32 @@ jobs:
       - run: make security-M14
       - run: make operations-M14
       - run: make container-M14
+      - name: Verify isolated demo, restart and browser flows
+        run: |
+          uv run --locked --group dataset --group embeddings mypy src scripts/demo*.py
+          uv run --locked --group dataset --group embeddings python scripts/demo.py gate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-screenshots
+          include-hidden-files: true
+          path: |
+            .veridex/overview.png
+            .veridex/mobile.png
+          if-no-files-found: error
+      - name: Check the public Make commands on an isolated runner
+        run: |
+          make demo > "$RUNNER_TEMP/demo.log" 2>&1 &
+          launcher=$!
+          trap 'make demo-stop' EXIT
+          for attempt in {1..120}; do
+            kill -0 "$launcher" || exit 1
+            if grep -q '^http://127.0.0.1:8765/demo$' "$RUNNER_TEMP/demo.log"; then break; fi
+            sleep 1
+          done
+          make demo-status | grep -F 'Ready http://127.0.0.1:8765/demo'
+          make demo | grep -F "Ready http://127.0.0.1:8765/demo"
+          curl --fail --silent http://127.0.0.1:8765/demo | grep -q 'id="root"'
+          make demo-stop
+          wait "$launcher"
+          trap - EXIT
+          make demo-status | grep -Fx Stopped

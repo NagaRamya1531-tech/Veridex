@@ -1,0 +1,19 @@
+# Five minutes with Veridex
+
+Follow the [README setup](../README.md#interactive-portfolio-demo--m16-under-verification). Use a short checkout path without spaces, an ordinary user account and a trusted workstation. The launcher uses a private Unix socket and embedded Qdrant. It needs neither Docker nor a running system database. The separate [Docker rehearsal](release.md) still rejects logins.
+
+Run `make demo` and leave that terminal open. Visit http://127.0.0.1:8765/demo. Use `DEMO_PORT=8766 make demo` if needed. Port 8000 is reserved. Local demo roles are selectable identities, so never forward the port or use real records. The normal login screen at the root is separate.
+
+| Minute | Show | Explain |
+|---|---|---|
+| 1 | Open Overview and Document library as analyst | Counts reflect the current grants. CTR-044 has a superseded first version and a current revision. |
+| 2 | Open Ask Veridex and choose a Q3 question. Press Ask and open the citation | USD 5 million approved less USD 3.2 million spent leaves USD 1.8 million. Decimal division gives 64%. The October revision has a different scope. |
+| 3 | Ask for INV-072, then try the unsupported claim. Switch to outsider | Compare both totals. Missing evidence results in abstention. Switching roles discards the prior workspace. |
+| 4 | Select owner and upload a synthetic PDF under Processing and jobs | Confirm local processing, refresh after normalization, explicitly approve and refresh again. Only the owner may approve. Retry appears during an eligible transient failure backoff. Editors can upload and revise. |
+| 5 | Compare hybrid and corrective traces, evaluation results and health | More searches lost coverage. Recorded benchmark timings and live readiness have different scopes. |
+
+Search retrieves matching evidence. Chat recognizes the listed prompts and M11 contract questions. The version prompt targets CTR-044. The default uses exact extraction and code for arithmetic. If the pinned local M11 model and llama-completion already exist, start with `DEMO_GEMMA=1 make demo` to enable offline contract clause selection. One inference runs at a time. Missing or busy inference falls back to retrieval. Never download a model on startup.
+
+Use `make demo-status` and `make demo-stop` from the same checkout. Ctrl-C also requests shutdown. Restart preserves data. After stopping, `make demo-reset` requires typing RESET and removes the marked demo directory only. A surviving postmaster.pid requires operator inspection. Do not remove IPC segments or stop unrelated clusters.
+
+For release verification prepare the [release assets and Chromium](release.md), then run `make gate-M16` with the demo stopped. It exercises two sequential starts of a disposable cluster and then runs gate-M15, including Docker and security checks. Browser screenshots are generated under .veridex only after the workflow reaches the capture steps.

@@ -49,6 +49,7 @@ def workspace(registry: Registry, actor: UUID, mode: str) -> dict[str, object]:
             FROM veridex.corpora c JOIN veridex.corpus_grants g ON c.id=g.corpus_id WHERE c.storage_mode=%s),'[]'),
         coalesce((SELECT json_agg(json_build_object(
             'id',d.id,'title',d.title,'corpus_id',d.corpus_id,
+            'owner',d.owner_id=veridex.actor(),
             'write',d.owner_id=veridex.actor() OR coalesce(r.can_revise,false),
             'versions',coalesce((
                 SELECT json_agg(json_build_object(

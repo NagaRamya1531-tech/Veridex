@@ -1,0 +1,144 @@
+.portfolio {
+  display: grid;
+  grid-template-columns: 265px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.portfolio aside {
+  background: #102d37;
+  color: white;
+  padding: 2rem 1.1rem;
+}
+.portfolio aside small {
+  color: #94dbc6;
+  font-weight: 650;
+  font-size: 0.69rem;
+  margin: 0.6rem 0 2rem;
+}
+.portfolio aside label {
+  color: #d7ede8;
+}
+.portfolio aside select {
+  color: #143842;
+}
+.portfolio aside nav {
+  margin: 2rem 0;
+  width: 100%;
+  display: grid;
+  height: auto;
+  grid-template-columns: 1fr;
+}
+.portfolio nav button {
+  justify-content: flex-start;
+  background: transparent;
+  text-align: left;
+  color: #d7ede8;
+}
+.portfolio nav button:hover,
+.portfolio nav button[aria-current] {
+  background: #235360;
+  color: white;
+}
+.portfolio .desk {
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 4rem) 0;
+}
+.welcome small {
+  color: #c3f2e2;
+}
+.welcome + .stats,
+.portfolio .desk > .bar {
+  margin-bottom: 1rem;
+}
+.welcome + .stats {
+  margin-top: 1rem;
+}
+.portfolio .bar label {
+  width: min(100%, 310px);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.stats h2 {
+  font-size: 2rem;
+  margin-top: 0.5rem;
+  color: #116151;
+}
+.welcome {
+  background: linear-gradient(125deg, #164450, #156859);
+  color: white;
+  border-radius: 16px;
+  padding: clamp(1.3rem, 5vw, 4rem);
+}
+.welcome h2 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  margin: 0.8rem 0;
+}
+.welcome button {
+  background: white;
+  color: #164450;
+  margin-top: 2rem;
+}
+.portfolio .doc > * + *,
+.portfolio details {
+  margin-top: 1rem;
+}
+.portfolio .scroll {
+  overflow: auto;
+}
+.portfolio table {
+  font-size: 0.86rem;
+  white-space: nowrap;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.portfolio td,
+.portfolio th {
+  padding: 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.portfolio th {
+  background: #edf5f2;
+}
+.portfolio summary {
+  cursor: pointer;
+}
+.portfolio .prompts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.portfolio .prompts button {
+  text-align: left;
+  font-size: 0.82rem;
+}
+@media (max-width: 900px) {
+  .portfolio {
+    display: block;
+  }
+  .portfolio aside {
+    padding: 1rem;
+  }
+  .portfolio aside small {
+    margin-bottom: 0.5rem;
+  }
+  .portfolio aside nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+    margin: 0.7rem 0 0;
+    gap: 0.25rem;
+  }
+  .portfolio nav button {
+    flex: none;
+  }
+  .stats {
+    gap: 0.4rem;
+  }
+  .stats .doc {
+    padding: 0.75rem;
+    font-size: 0.8rem;
+  }
+}

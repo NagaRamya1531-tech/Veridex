@@ -77,3 +77,20 @@ experiments-M15:
 	$(M07_RUN) mypy src scripts/evaluate_advanced.py tests/test_advanced.py
 	$(M07_RUN) pytest -q tests/test_advanced.py
 	$(M07_RUN) python scripts/evaluate_advanced.py docs/milestones/evidence/M15-v1.json
+
+.PHONY: demo demo-build demo-stop demo-status demo-reset gate-M16
+demo-build:
+	@for tool in uv npm initdb pg_ctl; do command -v $$tool >/dev/null || exit 1; done
+	npm --prefix apps/web --cache .veridex/npm ci
+	npm --prefix apps/web run build
+
+demo: demo-build
+	$(M07_RUN) python scripts/demo.py start
+
+demo-stop demo-status demo-reset:
+	$(M07_RUN) python scripts/demo.py $(@:demo-%=%)
+
+gate-M16: demo-build
+	$(M07_RUN) mypy src scripts/demo*.py
+	$(M07_RUN) python scripts/demo.py gate
+	$(MAKE) gate-M15

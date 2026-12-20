@@ -17,6 +17,7 @@ export type RecordInfo = {
   title: string;
   corpus_id: string;
   write: boolean;
+  owner: boolean;
   versions: Version[];
 };
 export type Workspace = {
@@ -55,7 +56,7 @@ export async function request<T>(
     body: JSON.stringify(data),
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(path === "demo/ask" ? 90000 : 30000),
   });
   if (!response.ok) throw response.status;
   return response.status === 204 ? (undefined as T) : response.json();
@@ -78,6 +79,8 @@ export function upload(
     );
     xhr.setRequestHeader("Authorization", "Bearer " + token);
     xhr.setRequestHeader("Idempotency-Key", key);
+    if (location.pathname === "/demo")
+      xhr.setRequestHeader("X-Demo-Synthetic", "confirmed");
     xhr.timeout = 120000;
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) progress(Math.floor((100 * e.loaded) / e.total));

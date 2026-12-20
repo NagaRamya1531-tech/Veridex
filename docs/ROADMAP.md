@@ -16,11 +16,12 @@ Each milestone requires explicit authorization before implementation.
 | M8 | Local indexing | [Inherited checks passed on controller M11-10.](milestones/M8.md) |
 | M9 | Hybrid retrieval | [Inherited checks passed on controller M11-10.](milestones/M9.md) |
 | M10 | Reranking and context | [Inherited checks passed on controller M11-10.](milestones/M10.md) |
-| M11 | Generation and citations · UNMET | [M11-10 passed before numeric conflict fixes. Revised diagnostics passed 88 focused tests. PostgreSQL host rerun pending.](milestones/M11.md) |
-| M12 | Evaluation · UNMET | [120 offline rows replayed. Cumulative PostgreSQL gate pending.](milestones/M12.md) |
+| M11 | Generation and citations | [M16 passed the PostgreSQL suite and 74 focused generation tests after the numeric fixes.](milestones/M16.md) |
+| M12 | Evaluation | [M16 matched 120 replay rows excluding timing and passed the cumulative gate.](milestones/M16.md) |
 | M13 | Enterprise UI | [M14-01 passed the inherited gate including preview isolation and Chromium.](milestones/M13.md) |
-| M14 | Production readiness · Host gate passed | [M14-06 passed cumulative regression, security, load, registry restore and Compose recovery. Hosted CI pending. Cross-host recovery and production deployment unverified.](milestones/M14.md) |
+| M14 | Production readiness · Host gate passed | [M14-06 passed cumulative regression, security, load, registry restore and Compose recovery. Cross-host recovery and production deployment unverified.](milestones/M14.md) |
 | M15 | Advanced RAG | [M15-02 passed the cumulative host gate with 215 tests, zero skips and 112 matched replay rows. Both experiments reduced coverage. Retain the conventional baseline.](milestones/M15.md) |
+| M16 | Interactive portfolio demo | [Host gate passed with 218 tests, zero skips, citation revocation, restart and Chromium coverage.](milestones/M16.md) |
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
 contracts can support it. Use measured results and documented tradeoffs to

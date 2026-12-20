@@ -164,3 +164,12 @@ request failed”).
 All subsequent gates passed through the 17 focused M15 tests and 112-row
 replay excluding timing. This closes the local blocker without changing
 any gate. The cause of the earlier host exhaustion remains unconfirmed.
+
+## M16 · Resolved on the MacBook host · 2026-12-20
+
+Sandbox IPC restrictions prevented PostgreSQL initialization. The owner ran
+`make gate-M16` directly on the host with the full release. The
+[host report](docs/milestones/M16.md) records 218 tests with zero skips,
+both workspace browser runs, the demo, Compose and the final M15 replay.
+This clears the cumulative verification blocker. The sandbox restriction
+remains. GitHub Quality checks the PR separately without the full raw corpus.
