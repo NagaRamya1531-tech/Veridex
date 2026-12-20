@@ -109,6 +109,7 @@ def _request(
             time.sleep(delay)
         else:
             if type(result.tokens) is not int or result.tokens < 0:
+                usage.unconfirmed_tokens += tokens
                 raise ValueError("invalid provider usage")
             usage.reported_tokens += result.tokens
             return result
@@ -116,7 +117,10 @@ def _request(
 
 
 def _vector(values: tuple[float, ...], dimensions: int) -> bytes:
-    if len(values) != dimensions or not all(math.isfinite(value) for value in values):
+    if len(values) != dimensions or not all(
+        type(value) in (float, int) and abs(value) <= 3.4028234663852886e38
+        for value in values
+    ):
         raise ValueError("invalid provider vector")
     try:
         packed = struct.pack(f"<{dimensions}f", *values)
@@ -166,6 +170,8 @@ def build_embeddings(
     records = []
     for batch in batches(chunk_set.chunks, config):
         result = _request(batch, config, provider, deadline, authorize, usage)
+        if any(type(index) is not int for index, _ in result.vectors):
+            raise ValueError("invalid provider index")
         by_index = dict(result.vectors)
         if (
             result.model != config.model

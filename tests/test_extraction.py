@@ -775,6 +775,15 @@ def test_canonical_pipeline(digital, tmp_path):
                 ("succeeded",),
                 ("succeeded",),
             ]
+        with worker.connection() as db:
+            # Equivalent JSON is still a different serialized artifact.
+            assert db.execute(
+                commit_embeddings, (*params[:-2], body.decode() + " ", vectors)
+            ).fetchone() == ("stale",)
+            altered = bytes([vectors[0] ^ 1]) + vectors[1:]
+            assert db.execute(
+                commit_embeddings, (*params[:-1], altered)
+            ).fetchone() == ("stale",)
         assert (
             admin.execute(
                 "SELECT sha256,manifest,vectors FROM veridex.embedding_sets WHERE job_id=%s",

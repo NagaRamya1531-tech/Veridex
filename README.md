@@ -72,8 +72,8 @@ the local M5 worker command and approval workflow.
 - M6 development and held-out comparisons reconstructed all 114 eligible
   document/profile runs. The local PostgreSQL suite passed 70 tests.
 
-- M7 generated 60 validated fake vectors across two dimensions, with six
-  exact replay checks. The PostgreSQL-backed suite passed 83 tests.
+- The [M7 controller gate](docs/milestones/M7.md) passed 100 tests with
+  zero skips and reproduced all six offline artifacts across 60 fake vectors.
 
 M2 and M3 were verified against managed development infrastructure. M4
 extraction, M5 publishing, and M6 chunking were verified locally. The

@@ -1,0 +1,20 @@
+uv sync --locked --group dataset --group embeddings
+Resolved 61 packages in 20ms
+Checked 59 packages in 11ms
+uv run --locked --group dataset --group embeddings ruff check .
+All checks passed!
+uv run --locked --group dataset --group embeddings ruff format --check .
+86 files already formatted
+uv run --locked --group dataset --group embeddings mypy src scripts/m07_postgres.py
+Success: no issues found in 43 source files
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+Validated 20 manifest records and 30 questions
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json --root datasets/raw/v0.1.0 --release --inspect
+Validated 20 files and 30 questions
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+2026-12-19 22:27:34.670 EST [3513] FATAL:  could not create shared memory segment: Operation not permitted
+2026-12-19 22:27:34.670 EST [3513] DETAIL:  Failed system call was shmget(key=168038702, size=56, 03600).
+child process exited with exit code 1
+initdb: removing data directory "<temporary-cluster>/data"
+M07 failed at initdb (exit 1)
+make: *** [regression-M07] Error 1

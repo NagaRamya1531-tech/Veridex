@@ -93,6 +93,7 @@ BEGIN
     IF NOT FOUND THEN RETURN 'stale'; END IF;
     IF item.status='succeeded' AND EXISTS (
         SELECT 1 FROM veridex.embedding_sets e WHERE e.job_id=job AND e.id=artifact AND e.sha256=fingerprint
+          AND e.manifest=body AND e.vectors=packed
     ) THEN RETURN 'succeeded'; END IF;
     IF item.status<>'running' OR item.lease_expires_at<=clock_timestamp() THEN RETURN 'stale'; END IF;
     PERFORM pg_advisory_xact_lock(hashtextextended(item.document_id::text,49315));

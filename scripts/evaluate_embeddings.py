@@ -19,6 +19,7 @@ ASSETS = {"horizon-report", "budget-revised", "policy"}
 
 
 def evaluate(asset, receipt, upload, corpus, chunk_set, admin, worker, encoder):
+    verified: list[tuple[str, int]] = []
     queue = EmbeddingQueue(worker)
     queue.encoder = encoder
     for dimensions in (1536, 3072):
@@ -85,11 +86,16 @@ def evaluate(asset, receipt, upload, corpus, chunk_set, admin, worker, encoder):
                FROM veridex.embedding_sets WHERE job_id=%s""",
             (job,),
         ).fetchone()
+        assert manifest.encode() == stable_bytes(first)
         assert EmbeddingSet.model_validate_json(manifest) == first
         assert persisted == vectors and artifact_digest == digest(
             manifest.encode() + vectors
         )
         source = ChunkSet.model_validate_json(raw)
+        assert len(first.chunks) == len(source.chunks)
+        assert len(persisted) == len(source.chunks) * dimensions * 4
+        finite = sum(math.isfinite(v) for (v,) in struct.iter_unpack("<f", persisted))
+        assert finite == len(source.chunks) * dimensions
         print(
             json.dumps(
                 {
@@ -98,9 +104,7 @@ def evaluate(asset, receipt, upload, corpus, chunk_set, admin, worker, encoder):
                     "provider": "fake",
                     "dimensions": dimensions,
                     "vectors": len(first.chunks),
-                    "finite_values": sum(
-                        math.isfinite(v) for (v,) in struct.iter_unpack("<f", persisted)
-                    ),
+                    "finite_values": finite,
                     "input_tokens": sum(chunk.tokens for chunk in source.chunks),
                     "batches": usage.attempts,
                     "reported_tokens": usage.reported_tokens,
@@ -115,11 +119,21 @@ def evaluate(asset, receipt, upload, corpus, chunk_set, admin, worker, encoder):
             ),
             flush=True,
         )
+        verified.append((asset.asset_id, dimensions))
+    return verified
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("datasets/raw/v0.1.0"))
     args = parser.parse_args()
-    experiment(args.root, "development", selected=ASSETS, after_publish=evaluate)
+    completed: list[tuple[str, int]] = []
+
+    def measure(asset, *inputs):
+        completed.extend(evaluate(asset, *inputs))
+
+    experiment(args.root, "development", selected=ASSETS, after_publish=measure)
+    expected = {(asset, size) for asset in ASSETS for size in (1536, 3072)}
+    if set(completed) != expected or len(completed) != len(expected):
+        raise RuntimeError("incomplete M07 fixture coverage")
     print(json.dumps({"peak_rss_bytes": rss()}))

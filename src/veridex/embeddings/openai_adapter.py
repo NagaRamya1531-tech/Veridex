@@ -17,11 +17,25 @@ class OpenAIProvider:
         try:
             response = self.client.with_options(
                 max_retries=0, timeout=timeout
-            ).embeddings.create(
+            ).embeddings.with_raw_response.create(
                 model=model,
                 input=list(inputs),
                 dimensions=dimensions,
                 encoding_format="float",
+            )
+            # SDK model parsing can turn JSON true into 1.0. Preserve wire
+            # types for the engine's exact index, usage and float32 checks.
+            body = response.http_response.json()
+            data = body["data"]
+            if not isinstance(data, list) or any(
+                not isinstance(item["embedding"], list) for item in data
+            ):
+                raise ValueError("invalid embedding arrays")
+            return BatchResult(
+                body["model"],
+                tuple((item["index"], tuple(item["embedding"])) for item in data),
+                body["usage"]["prompt_tokens"],
+                response.headers.get("x-request-id"),
             )
         except APIConnectionError:
             raise ProviderError("connection_or_timeout", retryable=True) from None
@@ -43,9 +57,3 @@ class OpenAIProvider:
             ) from None
         except Exception:
             raise ProviderError("invalid_provider_response") from None
-        return BatchResult(
-            response.model,
-            tuple((item.index, tuple(item.embedding)) for item in response.data),
-            response.usage.prompt_tokens,
-            response._request_id,
-        )

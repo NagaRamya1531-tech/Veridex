@@ -97,6 +97,14 @@ def test_fake_reproducible_and_chunk_tokens_checked(source, encoder):
     [
         "shuffled",
         "duplicate",
+        "boolean_coordinate",
+        "string_coordinate",
+        "boolean_index",
+        "boolean_usage",
+        "string_vector",
+        "missing_usage",
+        "negative_usage",
+        "missing_data",
         "missing",
         "short",
         "nonfinite",
@@ -140,6 +148,14 @@ def test_sdk_mock(case, source, encoder):
             {"object": "embedding", "index": i, "embedding": [float(i)] * 1536}
             for i in reversed(range(4))
         ]
+        if case == "boolean_coordinate":
+            data[0]["embedding"][-1] = True
+        if case == "string_coordinate":
+            data[0]["embedding"][-1] = "1.0"
+        if case == "boolean_index":
+            data[-1]["index"] = False
+        if case == "string_vector":
+            data[0]["embedding"] = "1" * 1536
         if case == "duplicate":
             data[0]["index"] = 0
         if case == "missing":
@@ -152,9 +168,16 @@ def test_sdk_mock(case, source, encoder):
             200,
             json={
                 "object": "list",
-                "data": data,
+                "data": None if case == "missing_data" else data,
                 "model": model,
-                "usage": {"prompt_tokens": 8, "total_tokens": 8},
+                "usage": None
+                if case == "missing_usage"
+                else {
+                    "prompt_tokens": {"negative_usage": -1, "boolean_usage": True}.get(
+                        case, 8
+                    ),
+                    "total_tokens": 8,
+                },
             },
         )
 
@@ -181,7 +204,14 @@ def test_sdk_mock(case, source, encoder):
         if case in {"shuffled", "rate", "timeout"}:
             manifest, payload = run()
             assert payload[:6144] == b"\0" * 6144
-            assert manifest.chunks[3].ordinal == 3
+            for i, record in enumerate(manifest.chunks):
+                assert record.ordinal == i and record.offset == i * 6144
+                expected = (
+                    bytes.fromhex(("00000000", "0000803f", "00000040", "00004040")[i])
+                    * 1536
+                )
+                assert payload[record.offset : record.offset + 6144] == expected
+                assert record.vector_sha256 == digest(expected)
             assert usage.reported_tokens == 8
             assert usage.attempts == (1 if case == "shuffled" else 2)
         else:
@@ -189,6 +219,9 @@ def test_sdk_mock(case, source, encoder):
                 run()
             assert "untrusted payload" not in str(failure.value)
             assert len(calls) == 1
+            if case in {"missing_usage", "negative_usage", "boolean_usage"}:
+                assert usage.unconfirmed_tokens == usage.planned_tokens > 0
+                assert usage.reported_tokens == 0
 
 
 def test_cosine_evaluation_checks_norm_and_alignment():
@@ -233,3 +266,72 @@ def test_batching_enforces_aggregate_token_limit(source):
         21,
         19,
     ]
+
+
+@pytest.mark.parametrize(
+    "index,value",
+    [
+        (False, 1.0),
+        (0.0, 1.0),
+        (0, True),
+        (0, "1"),
+        (0, float("nan")),
+        (0, float("inf")),
+        (0, 10**500),
+    ],
+)
+def test_invalid_numeric_response(source, encoder, index, value):
+    from veridex.embeddings.provider import BatchResult
+
+    class InvalidProvider:
+        def embed(self, inputs, model, dimensions, timeout):
+            return BatchResult(model, ((index, (value,) * dimensions),), 0)
+
+    raw = stable_bytes(source)
+    with pytest.raises(ValueError, match="provider"):
+        build_embeddings(
+            raw,
+            digest(raw),
+            EmbeddingConfiguration(batch_items=1),
+            encoder,
+            InvalidProvider(),
+            deadline=time.monotonic() + 5,
+            authorize=lambda *_: True,
+            usage=Usage(),
+        )
+
+
+@pytest.mark.parametrize("revoke", [True, False])
+def test_retry_budget_and_clearance(source, encoder, revoke, monkeypatch):
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    usage = Usage()
+    checks = []
+
+    class Unavailable:
+        def embed(self, *args):
+            raise ProviderError("temporary", retryable=True)
+
+    def authorize(fingerprint, tokens):
+        checks.append((fingerprint, tokens))
+        return not revoke or len(checks) == 1
+
+    raw = stable_bytes(source)
+    with pytest.raises(PermissionError if revoke else ProviderError):
+        build_embeddings(
+            raw,
+            digest(raw),
+            EmbeddingConfiguration(),
+            encoder,
+            Unavailable(),
+            deadline=time.monotonic() + 5,
+            authorize=authorize,
+            usage=usage,
+        )
+    assert len(set(checks)) == 1
+    assert len(checks) == (2 if revoke else 3)
+    assert usage.attempts == (1 if revoke else 3)
+    assert (
+        usage.planned_tokens
+        == usage.unconfirmed_tokens
+        == usage.attempts * checks[0][1]
+    )

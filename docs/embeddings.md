@@ -19,7 +19,9 @@ align each vector to its chunk even when response order changes. Validate
 numeric values before and after packing as little-endian float32. Each
 vector has a checksum and byte offset in the private payload.
 
-The SDK adapter uses one attempt per call. The pipeline controls retries,
+The SDK adapter reads the original JSON arrays before SDK model conversion.
+The engine checks exact numeric types so Boolean values and numeric strings
+cannot become coordinates. The SDK adapter uses one attempt per call. The pipeline controls retries,
 timeouts and reauthorization, and records local planned tokens separately
 from reported and unconfirmed tokens. Its tests use an in-memory HTTP mock.
 
@@ -61,3 +63,20 @@ uv run --locked --group dataset --group embeddings python scripts/evaluate_embed
 Vector repeatability, payload size and worker time measured here describe
 the fake. Model evaluation will compare cosine similarity within each
 live model on frozen labeled examples after explicit authorization.
+
+## Cumulative M07 gate
+
+Run `make gate-M07` from the repository root with Python 3.11, uv,
+Tesseract with English, PostgreSQL server tools (`initdb` and `pg_ctl`)
+on PATH, and permission for a non-root user to create shared memory.
+Prepare the pinned M6 vocabulary at `.veridex/tokenizers/cl100k_base.tiktoken`
+and the [frozen local corpus](../datasets/README.md) first.
+
+The gate installs locked groups, runs Ruff and mypy, checks the manifest
+and inspects the raw release, then runs the full pytest suite with no
+skips allowed. It creates separate temporary PostgreSQL clusters for
+tests and offline evaluation. Each uses a private socket directory,
+disables TCP, applies migrations and sets up the CI roles. The runner
+overrides test DSNs and stops each cluster after use. Evaluation checks
+all three fixtures at both dimensions, finite coordinates and byte-for-byte
+reproduction by the worker.
