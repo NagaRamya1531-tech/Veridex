@@ -18,3 +18,9 @@ regression-M07:
 .PHONY: gate-M08
 gate-M08: gate-M07
 	$(M07_RUN) pytest -q tests/test_indexing.py
+
+.PHONY: gate-M09
+gate-M09: gate-M08
+	$(M07_RUN) mypy src scripts/evaluate_retrieval.py
+	$(M07_RUN) pytest -q tests/test_retrieval.py
+	$(M07_RUN) python scripts/evaluate_retrieval.py
