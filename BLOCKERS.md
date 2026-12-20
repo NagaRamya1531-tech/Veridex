@@ -123,11 +123,26 @@ The host passed 196 tests without skips, the inherited evaluations, one
 Chromium journey and its enclosing PostgreSQL pipeline. This also supplies
 the missing cumulative execution evidence for the M11 and M12 entries above.
 
-## M13 · Preview isolation recheck · UNMET
+## M13 · Preview isolation recheck resolved by M14-01
 
-The host run predates the READ COMMITTED guard and regression.
-[Revised make gate-M13](docs/milestones/evidence/M13-preview-recheck.txt)
-exited 2 during regression-M07. The sandbox denied initdb's 56-byte shmget.
-Automatic approval rejected the host retry before execution (“approval request failed”).
-Diagnostics skipped 26 tests. Clear with an unchanged host `make gate-M13`
-including zero skips, the inherited evaluations and Chromium on the revised code.
+[Controller M14-01](docs/milestones/evidence/M14-01-host.txt) completed the
+inherited gate including the preview regression and Chromium. It supersedes
+the [sandbox failure](docs/milestones/evidence/M13-preview-recheck.txt).
+
+## M14 · Cumulative verification resolved by M14-06
+
+[Controller M14-05](docs/milestones/evidence/M14-05-host.txt) passed the
+inherited gates, security checks, load and registry restore. Like M14-01
+through M14-04 it exited 2 at container-M14 with a missing Docker socket.
+[Local follow-up](docs/milestones/evidence/M14-sandbox.txt) resolved the
+container blocker and verified the migration permission fix and outage drill.
+The sandbox cumulative run stopped at PostgreSQL initdb (shmget denied,
+56 bytes). Automatic approval rejected the host retry before execution
+(“approval request failed”).
+
+[Controller M14-06](docs/milestones/evidence/M14-06-host.txt) completed
+`make gate-M14` on the corrected build. The suite passed 198 tests with
+zero skips. Security, load, restore and Compose outage checks then passed.
+This resolves the local gate blocker. Hosted Quality CI and required
+reviews remain pending before merge. See [M14](docs/milestones/M14.md)
+for the limits of the local recovery drill.

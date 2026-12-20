@@ -1,0 +1,80 @@
+Controller M14-06 | make gate-M14 | PASS
+Original gate.log SHA-256 1cecfe5f7a2b3c284c53e1729a408bd9c518f5012656b747c46ac6445599db75
+Selected lines in execution order, trimmed with disposable project ID replaced.
+Focused test counts overlap the full suite.
+
+uv sync --locked --group dataset --group embeddings
+uv run --locked --group dataset --group embeddings ruff check .
+All checks passed!
+uv run --locked --group dataset --group embeddings ruff format --check .
+122 files already formatted
+uv run --locked --group dataset --group embeddings mypy src scripts/m07_postgres.py
+Success: no issues found in 50 source files
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+Validated 20 manifest records and 30 questions
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json --root datasets/raw/v0.1.0 --release --inspect
+Validated 20 files and 30 questions
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+198 passed in 8.72s
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py evaluate
+uv run --locked --group dataset --group embeddings pytest -q tests/test_indexing.py
+6 passed in 0.78s
+uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_retrieval.py
+Success: no issues found in 50 source files
+uv run --locked --group dataset --group embeddings pytest -q tests/test_retrieval.py
+4 passed in 0.47s
+uv run --locked --group dataset --group embeddings python scripts/evaluate_retrieval.py
+uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_context.py
+Success: no issues found in 50 source files
+uv run --locked --group dataset --group embeddings pytest -q tests/test_context.py
+4 passed in 0.50s
+uv run --locked --group dataset --group embeddings python scripts/evaluate_context.py
+uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_generation.py
+Success: no issues found in 50 source files
+uv run --locked --group dataset --group embeddings pytest -q tests/test_generation.py
+74 passed in 0.50s
+uv run --locked --group dataset --group embeddings python scripts/evaluate_generation.py
+uv run --locked --group dataset --group embeddings mypy src scripts/evaluate_benchmark.py
+Success: no issues found in 50 source files
+uv run --locked --group dataset --group embeddings pytest -q tests/test_evaluation.py
+5 passed in 0.63s
+uv run --locked --group dataset --group embeddings python scripts/evaluate_benchmark.py docs/milestones/evidence/M12-v1.json
+M12 replay matched 120 rows excluding timing
+npm --prefix apps/web --cache .veridex/npm ci
+found 0 vulnerabilities
+npm --prefix apps/web run build
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py browser
+1 passed (4.8s)
+1 passed in 10.16s
+Found no known vulnerabilities and no adverse project statuses in 70 packages
+npm --prefix apps/web --cache .veridex/npm audit --audit-level=low
+found 0 vulnerabilities
+uv run --locked --group dataset --group embeddings python scripts/m14_scan.py
+Matched 66 reviewed findings
+uv run --locked --group dataset --group embeddings mypy src scripts/m14_scan.py tests/operations.py
+Success: no issues found in 51 source files
+uv run --locked --group dataset --group embeddings pytest -q tests/test_operations.py tests/test_indexing.py
+7 passed in 0.90s
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py operations
+{"requests": 40, "allowed": 30, "denied": 10, "concurrency": 4, "failures": 0, "allowed_p50_ms": 292.55, "allowed_p95_ms": 438.68, "requests_per_second": 14.53}
+{"registry_restore_seconds": 0.927}
+1 passed (2.7s)
+1 passed in 10.31s
+docker compose config -q
+sh ops/smoke.sh
+#26 [db database 3/4] RUN chmod 755 /migrations
+Image [project]-db Built
+Image [project]-api Built
+GET / returned 200 (expected 200)
+GET /healthz returned 200 (expected 200)
+GET /readyz returned 200 (expected 200)
+GET /v1/workspace returned 401 (expected 401)
+GET /healthz returned 200 (expected 200)
+GET /readyz returned 503 (expected 503)
+GET /readyz returned 200 (expected 200)
+Container [project]-api-1 Removed
+Container [project]-db-1 Removed
+Volume [project]_artifacts Removed
+Volume [project]_socket Removed
+Volume [project]_registry Removed
+Network [project]_default Removed

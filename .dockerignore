@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!uv.lock
+!README.md
+!src/veridex/**/*.py
+!apps/web/dist/index.html
+!apps/web/dist/assets/*.js
+!apps/web/dist/assets/*.css
+!.veridex/tokenizers/cl100k_base.tiktoken
+!ops/bootstrap.sh
+!migrations/*.sql

@@ -13,7 +13,7 @@ import psycopg
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["test", "evaluate", "browser"])
+    parser.add_argument("mode", choices=["test", "evaluate", "browser", "operations"])
     mode = parser.parse_args().mode
     for key in list(os.environ):
         if key.startswith(("PG", "PYTEST_")) or key == "PYTHONOPTIMIZE":
@@ -73,10 +73,13 @@ def run_checks(directory: str, mode: str) -> None:
     if mode == "evaluate":
         subprocess.run([sys.executable, "scripts/evaluate_embeddings.py"], check=True)
         return
+    os.environ.pop("VERIDEX_DRILL", None)
+    if mode == "operations":
+        os.environ["VERIDEX_DRILL"] = directory
     report = directory + "/results.xml"
     targets = []
     marker = Path(directory) / "browser.ok"
-    if mode == "browser":
+    if mode in {"browser", "operations"}:
         os.environ["VERIDEX_BROWSER_MARKER"] = str(marker)
         targets = ["-s", "tests/test_extraction.py::test_canonical_pipeline"]
     subprocess.run(
@@ -86,7 +89,9 @@ def run_checks(directory: str, mode: str) -> None:
     if ElementTree.parse(report).find(".//skipped") is not None:
         raise SystemExit("M07 requires the entire suite without skips")
 
-    if mode == "browser" and not marker.exists():
+    if mode == "operations" and not (Path(directory) / "drill.ok").exists():
+        raise SystemExit("M14 requires load and restore execution")
+    if mode in {"browser", "operations"} and not marker.exists():
         raise SystemExit("M13 requires browser execution")
 
 

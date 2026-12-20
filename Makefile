@@ -48,3 +48,23 @@ gate-M13: gate-M12
 	npm --prefix apps/web --cache .veridex/npm ci
 	npm --prefix apps/web run build
 	$(M07_RUN) python scripts/m07_postgres.py browser
+
+.PHONY: gate-M14 operations-M14 security-M14 container-M14
+gate-M14: gate-M13
+	$(MAKE) security-M14
+	$(MAKE) operations-M14
+	$(MAKE) container-M14
+
+security-M14:
+	uv audit --locked
+	npm --prefix apps/web --cache .veridex/npm audit --audit-level=low
+	$(M07_RUN) python scripts/m14_scan.py
+
+operations-M14:
+	$(M07_RUN) mypy src scripts/m14_scan.py tests/operations.py
+	$(M07_RUN) pytest -q tests/test_operations.py tests/test_indexing.py
+	$(M07_RUN) python scripts/m07_postgres.py operations
+
+container-M14:
+	docker compose config -q
+	sh ops/smoke.sh
