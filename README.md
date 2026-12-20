@@ -12,6 +12,23 @@ becomes current.
 [Architecture](#architecture) · [Quick start](#quick-start) ·
 [Verification](#verification) · [Engineering documentation](#engineering-documentation)
 
+## Interactive portfolio demo · M16 under verification
+
+On macOS or Linux install Python 3.11, uv, Node 22 with npm, PostgreSQL server tools and Tesseract English. Prepare the [pinned tokenizer](docs/chunking.md) once. From the repository root run
+
+```sh
+make demo
+```
+
+Open [Project Horizon](http://127.0.0.1:8765/demo). The launcher stays in the foreground and tries to open the browser on macOS. Select **Analyst · reader** and open **Ask Veridex**. Choose the remaining budget prompt, press **Ask**, then open the cited Word block. Compare the two invoice sources. Switch to **Restricted outsider** to see the effect of document grants. Only use synthetic files. Role selection is local simulation and anyone with local access can select owner.
+
+```sh
+make demo-status
+make demo-stop
+```
+
+[Five-minute walkthrough](docs/DEMO_GUIDE.md) · [Architecture and interview notes](docs/ARCHITECTURE.md) · [Case study](docs/PORTFOLIO_CASE_STUDY.md) · [M16 evidence](docs/milestones/M16.md)
+
 ## Architecture
 
 ```mermaid
@@ -31,6 +48,11 @@ flowchart LR
     Chunk --> ChunkSets[("Private versioned chunk sets")]
     ChunkSets --> Embed["Local fake embedding worker"]
     Embed --> Embeddings[("Private versioned vector artifacts")]
+    Embeddings --> Qdrant["Verified index publication"]
+    Qdrant --> Search["Scoped BM25 and reranking"]
+    Search --> Context["Bounded context"]
+    Context --> Answer["Validated answer or abstention"]
+    Answer --> Preview["Fresh source authorization"]
 ```
 
 The registry records immutable document versions. The extraction worker preserves
@@ -77,8 +99,7 @@ the local M5 worker command and approval workflow.
 
 M2 and M3 were verified against managed development infrastructure. M4
 extraction, M5 publishing, and M6 chunking were verified locally. The
-current scope includes private offline embedding artifacts. Live provider
-execution, vector indexing, search, and answer generation remain pending.
+M8–M15 implementation adds verified Qdrant indexing, BM25 and hybrid search, lexical reranking, validated answers, offline evaluation, a React workspace, local container rehearsal and experimental routing. The [M15 host run](docs/milestones/M15.md) passed 215 tests with zero skips. M12 BM25 Recall@10 was 95.24% across 14 answerable Meridian questions, but just two answers were exact. M15 corrective routing reduced 512-token gold coverage from 56.25% to 25%. The demo keeps experimental policies offline. Live provider quality, public deployment and commercial scale are unverified.
 
 ## Engineering documentation
 

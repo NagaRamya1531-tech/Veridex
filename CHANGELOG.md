@@ -1,5 +1,9 @@
 # Changelog
 
+## M16 · Interactive demo under verification
+
+- Added a local Meridian workspace, explicit synthetic upload consent, job and approval controls, evidence previews and recorded policy comparisons. See the [verification report](docs/milestones/M16.md).
+
 ## M15 · Offline advanced retrieval · Host gate passed
 
 - Added [paired experiments](docs/milestones/M15.md), revocation tests and cumulative gate-M15. Both policies reduced coverage. Serving defaults remain unchanged.

@@ -365,7 +365,9 @@ export function Panel({
           <p>
             M14 local load test · 40 requests at concurrency four, zero
             authorization mismatches. Reader p50 / p95 was 292.55 / 438.68 ms.
-            Live inference remains unverified.
+            M12 validated operand quotes and source support on 2 of 2 answered
+            Q3 questions. Citation coverage was 2 of 14 answerable cases. Live
+            provider behavior remains unverified.
           </p>
         </>
       )}

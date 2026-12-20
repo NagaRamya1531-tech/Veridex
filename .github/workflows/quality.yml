@@ -88,5 +88,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: demo-screenshots
-          path: .veridex/*.png
+          include-hidden-files: true
+          path: |
+            .veridex/overview.png
+            .veridex/mobile.png
           if-no-files-found: error

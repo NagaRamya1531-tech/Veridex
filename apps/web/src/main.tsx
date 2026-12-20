@@ -250,8 +250,8 @@ function Desk({
                 {page === 2 && (
                   <>
                     <p>
-                      Local retrieval only · BM25 with deterministic clause
-                      validation and Q3 calculations. No language model.
+                      BM25 retrieval · validated contract clauses and Q3
+                      calculations. Local inference is optional.
                     </p>
                     {mode === "chat" && (
                       <div className="prompts">
@@ -506,7 +506,7 @@ function Desk({
                           ) && (
                             <span>
                               Awaiting approval{" "}
-                              {doc.write && (
+                              {doc.owner && (
                                 <button
                                   disabled={busy}
                                   onClick={() =>

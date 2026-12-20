@@ -17,6 +17,7 @@ export type RecordInfo = {
   title: string;
   corpus_id: string;
   write: boolean;
+  owner: boolean;
   versions: Version[];
 };
 export type Workspace = {
@@ -55,7 +56,7 @@ export async function request<T>(
     body: JSON.stringify(data),
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(path === "demo/ask" ? 90000 : 30000),
   });
   if (!response.ok) throw response.status;
   return response.status === 204 ? (undefined as T) : response.json();

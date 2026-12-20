@@ -1,6 +1,7 @@
 """One disposable demo cluster at a time. Fail on missing browser or incomplete seed."""
 
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -8,7 +9,7 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
 
 import httpx
 import psycopg
@@ -41,13 +42,18 @@ def running(root: Path) -> Iterator[str]:
         raise TimeoutError("startup")
     finally:
         (root / "stop").touch()
-        if process.wait(timeout=90) != 0 or (root / "pg/postmaster.pid").exists():
+        try:
+            code = process.wait(timeout=90)
+        except subprocess.TimeoutExpired:
+            (root / "preserve").touch()
+            raise
+        if code != 0 or (root / "pg/postmaster.pid").exists():
             raise RuntimeError("unclean shutdown")
 
 
 def gate() -> None:
-    with TemporaryDirectory(prefix="m16-", dir="/tmp") as tmp:
-        root = Path(tmp)
+    root = Path(mkdtemp(prefix="m16-", dir="/tmp"))
+    try:
         with running(root) as url:
             with httpx.Client(
                 base_url=url,
@@ -94,3 +100,10 @@ def gate() -> None:
                 check=True,
                 timeout=180,
             )
+
+    finally:
+        if (
+            not (root / "preserve").exists()
+            and not (root / "pg/postmaster.pid").exists()
+        ):
+            shutil.rmtree(root)

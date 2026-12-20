@@ -344,6 +344,8 @@ def main() -> None:
         if ROOT.exists() and (not marker.is_file() or marker.read_text() != "M16"):
             raise SystemExit("Unrecognized directory")
         if action == "reset":
+            if (ROOT / "pg/postmaster.pid").exists():
+                raise SystemExit("Inspect the demo cluster before reset")
             if (
                 ROOT.exists()
                 and input("Type RESET to remove only local demo data: ") == "RESET"

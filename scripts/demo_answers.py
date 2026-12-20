@@ -1,5 +1,7 @@
 """Narrow, deterministic questions over current RLS-visible evidence."""
 
+import os
+from threading import Lock
 from uuid import UUID
 
 from demo_pipeline import BUDGET, CONTRACT
@@ -8,7 +10,9 @@ from veridex import context, generation
 from veridex.api.app import Services
 from veridex.api.workspace import Question, Result, extract, preview, query
 from veridex.ingestion.contracts import Problem
+from veridex.local_generation import gemma
 
+MODEL_LOCK = Lock()
 CEILING = "What is the contract ceiling for CTR-044?"
 VERSION = "Which document version is currently approved?"
 INVOICE = "What is the total for invoice INV-072?"
@@ -78,10 +82,31 @@ def ask(services: Services, user: UUID, q: Question) -> Result:
         def load() -> context.Context:
             return context.Context(tuple(passages), "", 0)
 
-        answer = generation.answer(question, load, extract)
+        label = (
+            "Verified calculation"
+            if question == generation.BUDGET
+            else "Retrieval only · exact clause"
+        )
+        if (
+            question in generation.FIELDS
+            and os.getenv("DEMO_GEMMA") == "1"
+            and MODEL_LOCK.acquire(blocking=False)
+        ):
+            try:
+                answer = generation.answer(question, load, gemma)
+                label = "Local Gemma · validated clause"
+                if answer.status == "retrieval_only":
+                    label = "Retrieval only · local model unavailable"
+                    answer = generation.answer(question, load, extract)
+            finally:
+                MODEL_LOCK.release()
+        else:
+            answer = generation.answer(question, load, extract)
         result = Result(
             status=answer.status,
-            text=answer.answer or " ".join(answer.limitations),
+            text=(answer.answer + " · " + label)
+            if answer.answer
+            else " ".join(answer.limitations),
             sources=[
                 s for s, p in zip(sources, passages, strict=True) if p in answer.sources
             ],
