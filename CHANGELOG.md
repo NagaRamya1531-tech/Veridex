@@ -1,5 +1,11 @@
 # Changelog
 
+## M10 · Reranking and context · UNMET
+
+- Added optional local reranking, source anchors and token-bounded context.
+- Recorded [paired results](docs/milestones/M10.md) and added cumulative
+  `make gate-M10`. PostgreSQL host verification remains pending.
+
 ## M9 · Hybrid retrieval · UNMET
 
 - Added exact dense search, BM25 and reciprocal rank fusion over authorized M8 points.
