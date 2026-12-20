@@ -1,5 +1,15 @@
 # Changelog
 
+## M8 · Local indexing
+
+- Added disk-backed Qdrant staging, exact vector and provenance checks, and replay.
+- Added migration 007, publication and revocation tests, and cumulative `make gate-M08`.
+- Verified 105 tests on the M08-01 host, including publication and access revocation.
+- Rejected cleanup inside open transactions and committed pointer removals before
+  collection deletion. M08-02 passed 105 tests including the rollback regression.
+- Recheck eligibility before each batch and lock the grant when replacing a pointer.
+  [Database verification of these changes remains blocked](BLOCKERS.md).
+
 ## M7 · Offline embedding generation
 
 - Added the cumulative M07 gate and strict provider and replay checks.

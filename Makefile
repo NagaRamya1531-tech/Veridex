@@ -14,3 +14,7 @@ regression-M07:
 	$(M07_VALIDATE)
 	$(M07_VALIDATE) --root datasets/raw/v0.1.0 --release --inspect
 	$(M07_RUN) python scripts/m07_postgres.py test
+
+.PHONY: gate-M08
+gate-M08: gate-M07
+	$(M07_RUN) pytest -q tests/test_indexing.py
