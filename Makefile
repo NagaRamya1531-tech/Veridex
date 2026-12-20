@@ -36,3 +36,9 @@ gate-M11: gate-M10
 	$(M07_RUN) mypy src scripts/evaluate_generation.py
 	$(M07_RUN) pytest -q tests/test_generation.py
 	$(M07_RUN) python scripts/evaluate_generation.py
+
+.PHONY: gate-M12
+gate-M12: gate-M11
+	$(M07_RUN) mypy src scripts/evaluate_benchmark.py
+	$(M07_RUN) pytest -q tests/test_evaluation.py
+	$(M07_RUN) python scripts/evaluate_benchmark.py docs/milestones/evidence/M12-v1.json
