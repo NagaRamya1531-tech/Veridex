@@ -12,7 +12,7 @@ becomes current.
 [Architecture](#architecture) · [Quick start](#quick-start) ·
 [Verification](#verification) · [Engineering documentation](#engineering-documentation)
 
-## Interactive portfolio demo · M16 under verification
+## Interactive portfolio demo · M16
 
 On macOS or Linux install Python 3.11, uv, Node 22 with npm, PostgreSQL server tools and Tesseract English. Prepare the [pinned tokenizer](docs/chunking.md) once. From the repository root run
 
@@ -105,7 +105,7 @@ the local M5 worker command and approval workflow.
 
 M2 and M3 were verified against managed development infrastructure. M4
 extraction, M5 publishing, and M6 chunking were verified locally. The
-M8–M15 implementation adds verified Qdrant indexing, BM25 and hybrid search, lexical reranking, validated answers, offline evaluation, a React workspace, local container rehearsal and experimental routing. The [M15 host run](docs/milestones/M15.md) passed 215 tests with zero skips. M12 BM25 Recall@10 was 95.24% across 14 answerable Meridian questions, but just two answers were exact. M15 corrective routing reduced 512-token gold coverage from 56.25% to 25%. The demo keeps experimental policies offline. Live provider quality, public deployment and commercial scale are unverified.
+M8–M15 implementation adds verified Qdrant indexing, BM25 and hybrid search, lexical reranking, validated answers, offline evaluation, a React workspace, local container rehearsal and experimental routing. The [M16 host run](docs/milestones/M16.md) passed the cumulative gate, including 218 tests with PostgreSQL enabled and zero skips. M12 BM25 Recall@10 was 95.24% across 14 answerable Meridian questions, but just two answers were exact. M15 corrective routing reduced 512-token gold coverage from 56.25% to 25%. The demo keeps experimental policies offline. Live provider quality, public deployment and commercial scale are unverified.
 
 ## Engineering documentation
 

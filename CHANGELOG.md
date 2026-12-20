@@ -1,8 +1,9 @@
 # Changelog
 
-## M16 · Interactive demo under verification
+## M16 · Interactive demo · Host gate passed
 
-- Added a local Meridian workspace, explicit synthetic upload consent, job and approval controls, evidence previews and recorded policy comparisons. See the [verification report](docs/milestones/M16.md).
+- Added a local Meridian workspace, explicit synthetic upload consent, job and approval controls, evidence previews and recorded policy comparisons.
+- The MacBook completed `make gate-M16` with 218 tests, zero skips, browser and Compose checks, and 120 M12 and 112 M15 replay rows matching outside timing. See the [verification report](docs/milestones/M16.md).
 
 ## M15 · Offline advanced retrieval · Host gate passed
 
@@ -11,18 +12,18 @@
 
 ## M14 · Local release rehearsal · Host gate passed
 
-- Added [release procedures](docs/release.md), Compose, readiness and trace checks, locked secret scanning and cumulative load, recovery and build gates. Fixed migration directory permissions and verified Compose outage recovery. [M14-06](docs/milestones/M14.md) passed the cumulative gate with 198 tests and zero skips. Hosted Quality CI remains pending.
+- Added [release procedures](docs/release.md), Compose, readiness and trace checks, locked secret scanning and cumulative load, recovery and build gates. Fixed migration directory permissions and verified Compose outage recovery. [M14-06](docs/milestones/M14.md) passed the cumulative gate with 198 tests and zero skips.
 
 ## M13 · Enterprise workspace · Host gate passed in M14-01
 
 - Added a React workspace, authenticated FastAPI query and preview, version history and bounded owner retry. [M13-01](docs/milestones/M13.md) passed 196 tests without skips and one Chromium journey.
 - Required fresh PostgreSQL snapshots for source previews. The new regression passed locally. Controller M14-01 passed the revised inherited gate.
 
-## M12 · Evaluation · UNMET
+## M12 · Evaluation · Verified in M16
 
-- Added [frozen offline comparison](docs/milestones/M12.md) and cumulative `make gate-M12`. PostgreSQL host verification remains open.
+- Added [frozen offline comparison](docs/milestones/M12.md) and cumulative `make gate-M12`.
 
-## M11 · Generation and citations · UNMET
+## M11 · Generation and citations · Verified in M16
 
 - Added constrained local clause selection, fresh source checks, retrieval
   fallback and deterministic Horizon calculations.
@@ -34,20 +35,18 @@
 - Reject unverified companion passages and unsupported CTR-044 supplier
   text. Controller M11-10 passed 176 tests without skips.
 - Compare validated USD values and utilization numerically, preserve exact
-  quotes and reconcile repeated tables. The host gate for these changes
-  remains outstanding.
+  quotes and reconcile repeated tables.
 
-## M10 · Reranking and context · UNMET
+## M10 · Reranking and context · Verified in M16
 
 - Added optional local reranking, source anchors and token-bounded context.
 - Recorded [paired results](docs/milestones/M10.md) and added cumulative
-  `make gate-M10`. PostgreSQL host verification remains pending.
+  `make gate-M10`.
 
-## M9 · Hybrid retrieval · UNMET
+## M9 · Hybrid retrieval · Verified in M16
 
 - Added exact dense search, BM25 and reciprocal rank fusion over authorized M8 points.
 - Recorded a frozen offline LSA comparison and added cumulative `make gate-M09`.
-- [PostgreSQL regression remains unverified](BLOCKERS.md).
 
 ## M8 · Local indexing
 
@@ -57,7 +56,7 @@
 - Rejected cleanup inside open transactions and committed pointer removals before
   collection deletion. M08-02 passed 105 tests including the rollback regression.
 - Recheck eligibility before each batch and lock the grant when replacing a pointer.
-  [Database verification of these changes remains blocked](BLOCKERS.md).
+  [M16 passed the inherited database checks](docs/milestones/M16.md).
 
 ## M7 · Offline embedding generation
 
