@@ -1,0 +1,5725 @@
+{
+  "version": "M12-v1",
+  "manifest": "89ae5a98c525c52d1d4db33ab47345eb0d336b9913943f238e3022dbfbd538cd",
+  "questions": "ed14deefd64f560436951bfd1e672e95fb62e10785ce0c2bfb97c68498bae6e0",
+  "units": {
+    "disney": 127,
+    "marriott": 82,
+    "hgv": 136,
+    "chase-affiliate": 12,
+    "cybergy-affiliate": 16,
+    "digital-cinema": 37,
+    "steelvault-affiliate": 4,
+    "union-dental": 3,
+    "pesa-1": 16,
+    "pesa-2": 5,
+    "horizon-report": 3,
+    "agreement": 2,
+    "budget-q3": 3,
+    "budget-revised": 3,
+    "draft-amendment": 1,
+    "q3-review": 2,
+    "change-review": 2,
+    "policy": 6,
+    "horizon-scan": 3,
+    "agreement-scan": 2
+  },
+  "results": [
+    {
+      "id": "disney-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 6.66362,
+      "ranked": [
+        "disney:1",
+        "hgv:6",
+        "disney:128",
+        "disney:126",
+        "disney:36",
+        "disney:17",
+        "disney:107",
+        "disney:89",
+        "disney:91",
+        "disney:88"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "disney:3"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "disney-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 4.88163,
+      "ranked": [
+        "disney:17",
+        "disney:88",
+        "disney:86",
+        "hgv:116",
+        "disney:36",
+        "disney:9",
+        "disney:57",
+        "disney:44",
+        "disney:124",
+        "disney:18"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "disney:3"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "disney-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 11.09421,
+      "ranked": [
+        "disney:17",
+        "disney:36",
+        "disney:88",
+        "disney:86",
+        "disney:124",
+        "disney:57",
+        "disney:9",
+        "disney:1",
+        "hgv:6",
+        "disney:128"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "disney:3"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "disney-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 11.72929,
+      "ranked": [
+        "disney:17",
+        "disney:86",
+        "disney:36",
+        "disney:57",
+        "disney:9",
+        "disney:88",
+        "disney:124",
+        "hgv:6",
+        "disney:1",
+        "disney:128"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "disney:3"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "marriott-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 6.78121,
+      "ranked": [
+        "disney:1",
+        "hgv:6",
+        "marriott:3",
+        "disney:126",
+        "marriott:83",
+        "disney:107",
+        "disney:89",
+        "disney:91",
+        "disney:36",
+        "disney:88"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "marriott:7"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "marriott-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 4.66779,
+      "ranked": [
+        "marriott:4",
+        "marriott:3",
+        "disney:88",
+        "marriott:82",
+        "hgv:116",
+        "marriott:5",
+        "disney:110",
+        "chase-affiliate:9",
+        "disney:17",
+        "disney:57"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "marriott:7"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "marriott-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 11.48442,
+      "ranked": [
+        "marriott:3",
+        "marriott:4",
+        "disney:88",
+        "marriott:5",
+        "marriott:82",
+        "disney:17",
+        "disney:124",
+        "disney:1",
+        "hgv:6",
+        "disney:126"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "marriott:7"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "marriott-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 11.97804,
+      "ranked": [
+        "marriott:3",
+        "marriott:4",
+        "marriott:82",
+        "disney:17",
+        "disney:88",
+        "marriott:5",
+        "disney:124",
+        "hgv:6",
+        "disney:126",
+        "disney:1"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "marriott:7"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "hgv-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 6.88371,
+      "ranked": [
+        "disney:1",
+        "hgv:6",
+        "disney:126",
+        "hgv:127",
+        "disney:17",
+        "hgv:131",
+        "disney:91",
+        "hgv:132",
+        "disney:89",
+        "disney:107"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "hgv:5"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "hgv-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 4.95425,
+      "ranked": [
+        "hgv:85",
+        "hgv:10",
+        "disney:17",
+        "hgv:127",
+        "hgv:132",
+        "hgv:129",
+        "hgv:131",
+        "hgv:130",
+        "hgv:133",
+        "hgv:128"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "hgv:5"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "hgv-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 11.82721,
+      "ranked": [
+        "disney:17",
+        "hgv:127",
+        "hgv:132",
+        "hgv:131",
+        "hgv:129",
+        "hgv:130",
+        "hgv:128",
+        "hgv:74",
+        "disney:1",
+        "hgv:85"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "hgv:5"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "hgv-year",
+      "split": "development",
+      "category": "direct",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 12.77596,
+      "ranked": [
+        "disney:17",
+        "hgv:85",
+        "hgv:127",
+        "hgv:132",
+        "hgv:131",
+        "hgv:129",
+        "hgv:130",
+        "hgv:128",
+        "hgv:74",
+        "disney:1"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "hgv:5"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "chase-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 7.03471,
+      "ranked": [
+        "chase-affiliate:6",
+        "chase-affiliate:1",
+        "digital-cinema:5",
+        "digital-cinema:16",
+        "chase-affiliate:2",
+        "digital-cinema:10",
+        "steelvault-affiliate:2",
+        "digital-cinema:11",
+        "digital-cinema:7",
+        "digital-cinema:14"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "chase-affiliate:6"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "chase-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 5.54796,
+      "ranked": [
+        "chase-affiliate:6",
+        "chase-affiliate:1",
+        "chase-affiliate:7",
+        "digital-cinema:17",
+        "chase-affiliate:5",
+        "chase-affiliate:4",
+        "steelvault-affiliate:4",
+        "digital-cinema:16",
+        "chase-affiliate:2",
+        "hgv:125"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "chase-affiliate:6"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "chase-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 12.59704,
+      "ranked": [
+        "chase-affiliate:6",
+        "chase-affiliate:1",
+        "digital-cinema:16",
+        "chase-affiliate:2",
+        "digital-cinema:10",
+        "steelvault-affiliate:2",
+        "chase-affiliate:5",
+        "chase-affiliate:7",
+        "digital-cinema:5",
+        "digital-cinema:17"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "chase-affiliate:6"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "chase-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 14.3795,
+      "ranked": [
+        "chase-affiliate:6",
+        "chase-affiliate:7",
+        "chase-affiliate:1",
+        "digital-cinema:17",
+        "chase-affiliate:2",
+        "chase-affiliate:5",
+        "digital-cinema:16",
+        "digital-cinema:10",
+        "steelvault-affiliate:2",
+        "digital-cinema:5"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "chase-affiliate:6"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "cybergy-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 7.11437,
+      "ranked": [
+        "hgv:6",
+        "digital-cinema:17",
+        "chase-affiliate:1",
+        "digital-cinema:15",
+        "digital-cinema:16",
+        "digital-cinema:5",
+        "digital-cinema:1",
+        "digital-cinema:26",
+        "digital-cinema:31",
+        "steelvault-affiliate:1"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "cybergy-affiliate:1"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "cybergy-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 5.12708,
+      "ranked": [
+        "cybergy-affiliate:2",
+        "cybergy-affiliate:15",
+        "digital-cinema:12",
+        "steelvault-affiliate:1",
+        "cybergy-affiliate:13",
+        "digital-cinema:31",
+        "steelvault-affiliate:2",
+        "hgv:21",
+        "disney:68",
+        "cybergy-affiliate:1"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "cybergy-affiliate:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.1,
+        "ndcg": 0.2890648263178879
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "cybergy-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 12.09679,
+      "ranked": [
+        "digital-cinema:17",
+        "steelvault-affiliate:1",
+        "digital-cinema:31",
+        "digital-cinema:16",
+        "chase-affiliate:1",
+        "cybergy-affiliate:2",
+        "hgv:6",
+        "cybergy-affiliate:15",
+        "digital-cinema:12",
+        "digital-cinema:15"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "cybergy-affiliate:1"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "cybergy-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 12.83996,
+      "ranked": [
+        "steelvault-affiliate:1",
+        "cybergy-affiliate:2",
+        "cybergy-affiliate:15",
+        "digital-cinema:16",
+        "chase-affiliate:1",
+        "digital-cinema:12",
+        "digital-cinema:17",
+        "hgv:6",
+        "digital-cinema:31",
+        "digital-cinema:15"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "cybergy-affiliate:1"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "digital-cinema-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 6.86196,
+      "ranked": [
+        "digital-cinema:36",
+        "digital-cinema:11",
+        "digital-cinema:15",
+        "digital-cinema:14",
+        "digital-cinema:1",
+        "chase-affiliate:1",
+        "digital-cinema:31",
+        "digital-cinema:33",
+        "digital-cinema:17",
+        "digital-cinema:5"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "digital-cinema:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.38685280723454163
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "digital-cinema-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 4.69854,
+      "ranked": [
+        "digital-cinema:1",
+        "digital-cinema:19",
+        "digital-cinema:29",
+        "digital-cinema:14",
+        "digital-cinema:2",
+        "digital-cinema:11",
+        "digital-cinema:8",
+        "digital-cinema:4",
+        "digital-cinema:26",
+        "digital-cinema:31"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "digital-cinema:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "digital-cinema-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 11.46113,
+      "ranked": [
+        "digital-cinema:1",
+        "digital-cinema:11",
+        "digital-cinema:14",
+        "digital-cinema:15",
+        "digital-cinema:19",
+        "digital-cinema:31",
+        "digital-cinema:33",
+        "digital-cinema:26",
+        "digital-cinema:5",
+        "digital-cinema:4"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "digital-cinema:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "digital-cinema-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 12.138,
+      "ranked": [
+        "digital-cinema:1",
+        "digital-cinema:19",
+        "digital-cinema:14",
+        "digital-cinema:26",
+        "digital-cinema:4",
+        "digital-cinema:11",
+        "digital-cinema:33",
+        "digital-cinema:5",
+        "digital-cinema:15",
+        "digital-cinema:31"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "digital-cinema:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "steelvault-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 6.85729,
+      "ranked": [
+        "steelvault-affiliate:3",
+        "steelvault-affiliate:2",
+        "disney:125",
+        "steelvault-affiliate:1",
+        "digital-cinema:15",
+        "chase-affiliate:3",
+        "chase-affiliate:6",
+        "chase-affiliate:5",
+        "digital-cinema:16",
+        "chase-affiliate:1"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "steelvault-affiliate:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "steelvault-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 4.82396,
+      "ranked": [
+        "steelvault-affiliate:1",
+        "steelvault-affiliate:2",
+        "steelvault-affiliate:4",
+        "steelvault-affiliate:3",
+        "cybergy-affiliate:2",
+        "digital-cinema:8",
+        "digital-cinema:19",
+        "digital-cinema:7",
+        "digital-cinema:17",
+        "digital-cinema:20"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "steelvault-affiliate:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "steelvault-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 11.64104,
+      "ranked": [
+        "steelvault-affiliate:2",
+        "steelvault-affiliate:1",
+        "steelvault-affiliate:3",
+        "digital-cinema:16",
+        "chase-affiliate:6",
+        "digital-cinema:8",
+        "chase-affiliate:1",
+        "disney:125",
+        "steelvault-affiliate:4",
+        "cybergy-affiliate:2"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "steelvault-affiliate:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "steelvault-affiliate-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 12.52117,
+      "ranked": [
+        "steelvault-affiliate:1",
+        "steelvault-affiliate:2",
+        "cybergy-affiliate:2",
+        "steelvault-affiliate:4",
+        "digital-cinema:8",
+        "steelvault-affiliate:3",
+        "digital-cinema:16",
+        "chase-affiliate:6",
+        "chase-affiliate:1",
+        "disney:125"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "steelvault-affiliate:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "union-dental-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 8.36288,
+      "ranked": [
+        "digital-cinema:25",
+        "chase-affiliate:6",
+        "steelvault-affiliate:2",
+        "digital-cinema:15",
+        "steelvault-affiliate:3",
+        "disney:125",
+        "chase-affiliate:5",
+        "digital-cinema:16",
+        "union-dental:2",
+        "digital-cinema:7"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "union-dental:1"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "union-dental-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 6.05117,
+      "ranked": [
+        "union-dental:1",
+        "union-dental:2",
+        "union-dental:3",
+        "steelvault-affiliate:2",
+        "steelvault-affiliate:1",
+        "cybergy-affiliate:2",
+        "digital-cinema:8",
+        "digital-cinema:19",
+        "digital-cinema:7",
+        "digital-cinema:21"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "union-dental:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "union-dental-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 12.97671,
+      "ranked": [
+        "steelvault-affiliate:2",
+        "union-dental:2",
+        "union-dental:1",
+        "union-dental:3",
+        "chase-affiliate:6",
+        "digital-cinema:7",
+        "digital-cinema:8",
+        "digital-cinema:20",
+        "digital-cinema:25",
+        "digital-cinema:15"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "union-dental:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "union-dental-clause",
+      "split": "development",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 13.97008,
+      "ranked": [
+        "union-dental:2",
+        "union-dental:1",
+        "digital-cinema:20",
+        "steelvault-affiliate:2",
+        "union-dental:3",
+        "digital-cinema:8",
+        "digital-cinema:7",
+        "chase-affiliate:6",
+        "digital-cinema:25",
+        "digital-cinema:15"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "union-dental:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-del",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 7.24429,
+      "ranked": [
+        "pesa-1:Table_1_2",
+        "pesa-1:Table_1_10",
+        "pesa-1:Table_1_12",
+        "pesa-2:Table_2_1_(c)_",
+        "pesa-1:Table_1_1",
+        "pesa-1:Table_1_9",
+        "hgv:111",
+        "pesa-1:Table_1_11",
+        "disney:114",
+        "pesa-1:Table_1_3"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-1:Table_1_2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-del",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 5.61992,
+      "ranked": [
+        "pesa-1:Table_1_2",
+        "pesa-1:Table_1_10",
+        "pesa-1:Table_1_4",
+        "pesa-1:Table_1_12",
+        "pesa-1:Table_1_1",
+        "pesa-1:Table_1_9",
+        "pesa-1:Table_1_3",
+        "pesa-1:Table_1_14",
+        "pesa-1:Table_1_11",
+        "pesa-1:Table_1_13_(a)"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-1:Table_1_2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-del",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 12.86592,
+      "ranked": [
+        "pesa-1:Table_1_2",
+        "pesa-1:Table_1_10",
+        "pesa-1:Table_1_12",
+        "pesa-1:Table_1_1",
+        "pesa-1:Table_1_9",
+        "pesa-1:Table_1_4",
+        "pesa-1:Table_1_3",
+        "pesa-1:Table_1_11",
+        "pesa-2:Table_2_1_(c)_",
+        "pesa-1:Table_1_14"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-1:Table_1_2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-del",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 13.78688,
+      "ranked": [
+        "pesa-1:Table_1_2",
+        "pesa-1:Table_1_4",
+        "pesa-1:Table_1_10",
+        "pesa-1:Table_1_12",
+        "pesa-1:Table_1_1",
+        "pesa-1:Table_1_3",
+        "pesa-1:Table_1_9",
+        "pesa-1:Table_1_11",
+        "pesa-2:Table_2_1_(c)_",
+        "pesa-1:Table_1_14"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-1:Table_1_2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-staff",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 7.319,
+      "ranked": [
+        "pesa-2:Table_2_1_(c)_",
+        "disney:109",
+        "disney:99",
+        "disney:35",
+        "disney:46",
+        "hgv:64",
+        "disney:90",
+        "disney:52",
+        "pesa-1:Table_1_13_(c)_",
+        "pesa-1:Table_1_2"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-2:Table_2_1_(b)"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-staff",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 5.66175,
+      "ranked": [
+        "pesa-2:Table_2_1_(a)",
+        "pesa-1:Table_1_4",
+        "pesa-1:Table_1_10",
+        "pesa-1:Table_1_12",
+        "pesa-1:Table_1_3",
+        "pesa-1:Table_1_9",
+        "pesa-1:Table_1_2",
+        "pesa-1:Table_1_11",
+        "pesa-2:Table_2_1_(b)",
+        "pesa-1:Table_1_13_(a)"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-2:Table_2_1_(b)"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.1111111111111111,
+        "ndcg": 0.3010299956639812
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-staff",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 12.86038,
+      "ranked": [
+        "disney:109",
+        "pesa-1:Table_1_2",
+        "disney:90",
+        "pesa-1:Table_1_12",
+        "pesa-1:Table_1_13_(c)_",
+        "pesa-2:Table_2_1_(a)",
+        "pesa-2:Table_2_1_(c)_",
+        "pesa-1:Table_1_4",
+        "disney:99",
+        "pesa-1:Table_1_10"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-2:Table_2_1_(b)"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "pesa-staff",
+      "split": "development",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 13.88767,
+      "ranked": [
+        "pesa-1:Table_1_4",
+        "pesa-1:Table_1_12",
+        "pesa-1:Table_1_13_(c)_",
+        "pesa-2:Table_2_1_(a)",
+        "pesa-1:Table_1_10",
+        "disney:109",
+        "disney:90",
+        "pesa-1:Table_1_2",
+        "pesa-2:Table_2_1_(c)_",
+        "disney:99"
+      ],
+      "context": [],
+      "tokens": 0,
+      "gold": [
+        "pesa-2:Table_2_1_(b)"
+      ],
+      "at10": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      "status": "insufficient",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": true,
+      "withheld": true
+    },
+    {
+      "id": "remaining",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 2.28637,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:4",
+        "change-review:1",
+        "agreement-scan:2",
+        "agreement:2",
+        "horizon-report:3"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "remaining",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.32604,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "policy:4",
+        "budget-revised:Budget",
+        "q3-review:1",
+        "agreement-scan:1",
+        "agreement:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "remaining",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.63479,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "policy:6",
+        "horizon-scan:2",
+        "policy:4",
+        "change-review:1",
+        "agreement-scan:1",
+        "agreement-scan:2",
+        "agreement:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "remaining",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.75825,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "policy:4",
+        "change-review:1",
+        "agreement-scan:1",
+        "agreement:1",
+        "agreement-scan:2"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "utilization",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.53879,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "q3-review:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:1",
+        "policy:2",
+        "budget-revised:Change Log",
+        "change-review:2"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "utilization",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.28233,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "q3-review:1",
+        "policy:4",
+        "policy:2",
+        "budget-revised:Change Log",
+        "change-review:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "utilization",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.61517,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "policy:6",
+        "horizon-scan:2",
+        "q3-review:1",
+        "policy:2",
+        "change-review:1",
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "utilization",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.73329,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "q3-review:1",
+        "policy:2",
+        "change-review:1",
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-report:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "answered",
+      "answer": "PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00%",
+      "claims": [
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Approved baseline budget $5,000,000"
+        },
+        {
+          "evidence_id": "horizon-report:1",
+          "quote": "Cumulative expenditure through Q3 $3,200,000"
+        }
+      ],
+      "correct": true,
+      "quote_match": true,
+      "supported": true,
+      "citation_coverage": 1.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": false
+    },
+    {
+      "id": "scan-august",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.51288,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "q3-review:1",
+        "budget-revised:Posted Spend",
+        "policy:6",
+        "q3-review:2",
+        "policy:4",
+        "budget-revised:Change Log"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "scan-august",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.27,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "q3-review:1",
+        "policy:4",
+        "policy:6"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "scan-august",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.59029,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Posted Spend",
+        "q3-review:1",
+        "policy:6",
+        "horizon-report:3",
+        "policy:4",
+        "horizon-scan:3"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "scan-august",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.71421,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "budget-revised:Posted Spend",
+        "q3-review:1",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "policy:6",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "horizon-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "notice",
+      "split": "held_out",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.36658,
+      "ranked": [
+        "q3-review:1",
+        "agreement-scan:1",
+        "agreement:1",
+        "change-review:2",
+        "change-review:1",
+        "budget-revised:Change Log",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "policy:2",
+        "horizon-report:1"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "agreement:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "notice",
+      "split": "held_out",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.12246,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "policy:4",
+        "q3-review:1",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "budget-revised:Posted Spend",
+        "agreement-scan:2",
+        "agreement:2",
+        "horizon-report:1"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [
+        "agreement:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "notice",
+      "split": "held_out",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.44342,
+      "ranked": [
+        "agreement-scan:1",
+        "q3-review:1",
+        "agreement:1",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "change-review:1",
+        "budget-revised:Posted Spend",
+        "change-review:2",
+        "budget-revised:Change Log",
+        "horizon-report:1"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [
+        "agreement:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "notice",
+      "split": "held_out",
+      "category": "legal",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.51817,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "q3-review:1",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "budget-revised:Posted Spend",
+        "horizon-report:1",
+        "change-review:1",
+        "change-review:2",
+        "budget-revised:Change Log"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [
+        "agreement:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "scan-warranty",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.50462,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:2",
+        "agreement-scan:2",
+        "agreement:2",
+        "policy:4",
+        "budget-revised:Change Log"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "agreement-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.14285714285714285,
+        "ndcg": 0.3333333333333333
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "scan-warranty",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.24512,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "agreement-scan:2",
+        "agreement:2",
+        "agreement-scan:1",
+        "agreement:1",
+        "policy:6",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "agreement-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.38685280723454163
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "scan-warranty",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.58612,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-scan:1",
+        "horizon-scan:2",
+        "policy:6",
+        "agreement-scan:2",
+        "agreement:2",
+        "policy:2",
+        "agreement-scan:1",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "agreement-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.16666666666666666,
+        "ndcg": 0.3562071871080222
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "scan-warranty",
+      "split": "held_out",
+      "category": "scanned",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.69167,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "agreement-scan:1",
+        "policy:6",
+        "agreement-scan:2",
+        "agreement:2",
+        "policy:2",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "agreement-scan:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.14285714285714285,
+        "ndcg": 0.3333333333333333
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "draft-warranty",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.44033,
+      "ranked": [
+        "draft-amendment:1",
+        "policy:6",
+        "budget-revised:Change Log",
+        "policy:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "budget-q3:Change Log",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:1"
+      ],
+      "context": [
+        "draft-amendment:1",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 125,
+      "gold": [
+        "agreement:2",
+        "draft-amendment:1"
+      ],
+      "at10": {
+        "recall": 0.5,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "draft-warranty",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.14008,
+      "ranked": [
+        "draft-amendment:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "agreement-scan:2",
+        "agreement:2",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:1"
+      ],
+      "context": [
+        "draft-amendment:1",
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 173,
+      "gold": [
+        "agreement:2",
+        "draft-amendment:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.8503449055347546
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "draft-warranty",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.51208,
+      "ranked": [
+        "draft-amendment:1",
+        "budget-revised:Change Log",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "horizon-report:1",
+        "policy:1",
+        "horizon-scan:1",
+        "agreement-scan:2",
+        "change-review:1"
+      ],
+      "context": [
+        "draft-amendment:1",
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 173,
+      "gold": [
+        "agreement:2",
+        "draft-amendment:1"
+      ],
+      "at10": {
+        "recall": 0.5,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "draft-warranty",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.626,
+      "ranked": [
+        "draft-amendment:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "policy:6",
+        "policy:1",
+        "agreement-scan:2"
+      ],
+      "context": [
+        "draft-amendment:1",
+        "change-review:1",
+        "change-review:2"
+      ],
+      "tokens": 125,
+      "gold": [
+        "agreement:2",
+        "draft-amendment:1"
+      ],
+      "at10": {
+        "recall": 0.5,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "baseline-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.54754,
+      "ranked": [
+        "policy:6",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:2",
+        "agreement-scan:1",
+        "agreement:1",
+        "budget-q3:Budget",
+        "budget-revised:Budget",
+        "q3-review:2",
+        "q3-review:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.14285714285714285,
+        "ndcg": 0.3333333333333333
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "baseline-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.25567,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "change-review:2",
+        "policy:6",
+        "budget-q3:Budget",
+        "budget-revised:Budget",
+        "agreement-scan:1",
+        "agreement:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.14285714285714285,
+        "ndcg": 0.3333333333333333
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "baseline-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.635,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "change-review:2",
+        "horizon-report:1",
+        "agreement-scan:1",
+        "budget-q3:Budget",
+        "horizon-scan:1",
+        "agreement:1",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.14285714285714285,
+        "ndcg": 0.3333333333333333
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "baseline-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.76733,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-q3:Budget",
+        "budget-revised:Budget",
+        "change-review:2",
+        "agreement-scan:1",
+        "agreement:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "revised-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.36587,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "policy:6",
+        "budget-revised:Budget",
+        "change-review:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "q3-review:2",
+        "policy:2",
+        "horizon-report:1"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "revised-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.24533,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "agreement-scan:1",
+        "agreement:1",
+        "budget-revised:Budget",
+        "q3-review:2",
+        "change-review:2",
+        "change-review:1",
+        "horizon-report:1",
+        "horizon-scan:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.38685280723454163
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "revised-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.44054,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Budget",
+        "change-review:1",
+        "policy:6",
+        "q3-review:2",
+        "horizon-report:1",
+        "change-review:2"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.38685280723454163
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "revised-ride",
+      "split": "held_out",
+      "category": "table",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.69154,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "agreement-scan:1",
+        "agreement:1",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "change-review:1",
+        "q3-review:2",
+        "policy:6",
+        "change-review:2"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-revised:Budget"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.38685280723454163
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-status",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.44921,
+      "ranked": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "change-review:2",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "q3-review:1",
+        "policy:6",
+        "draft-amendment:1",
+        "horizon-report:1"
+      ],
+      "context": [
+        "budget-q3:Budget",
+        "budget-q3:Change Log",
+        "budget-q3:Posted Spend"
+      ],
+      "tokens": 164,
+      "gold": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-status",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.13933,
+      "ranked": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:1",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "q3-review:1"
+      ],
+      "context": [
+        "budget-q3:Budget",
+        "budget-q3:Change Log",
+        "budget-q3:Posted Spend"
+      ],
+      "tokens": 164,
+      "gold": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-status",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.5375,
+      "ranked": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "horizon-report:2",
+        "change-review:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "q3-review:1",
+        "policy:6",
+        "horizon-scan:1"
+      ],
+      "context": [
+        "budget-q3:Budget",
+        "budget-q3:Change Log",
+        "budget-q3:Posted Spend"
+      ],
+      "tokens": 164,
+      "gold": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-status",
+      "split": "held_out",
+      "category": "version",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.79804,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-q3:Change Log",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "change-review:2",
+        "horizon-report:1",
+        "policy:6",
+        "horizon-scan:1",
+        "q3-review:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.5706417189553201
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "safety-review",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.36587,
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "change-review:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "q3-review:1",
+        "budget-revised:Change Log"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "safety-review",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.10354,
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "policy:6",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "agreement-scan:1",
+        "agreement:1",
+        "change-review:1"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "safety-review",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.44804,
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "horizon-scan:1",
+        "horizon-scan:2",
+        "change-review:1",
+        "agreement-scan:1",
+        "horizon-report:3"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "safety-review",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.57508,
+      "ranked": [
+        "q3-review:2",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-report:2",
+        "policy:6",
+        "horizon-scan:1",
+        "horizon-scan:2",
+        "change-review:1",
+        "horizon-report:3",
+        "agreement-scan:1"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "risk-severity",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.35033,
+      "ranked": [
+        "policy:6",
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "change-review:1",
+        "policy:4",
+        "agreement-scan:2",
+        "agreement:2"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "risk-severity",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.09454,
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "change-review:1",
+        "q3-review:1",
+        "policy:4"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "risk-severity",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.41958,
+      "ranked": [
+        "q3-review:2",
+        "policy:6",
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-scan:1",
+        "horizon-scan:2",
+        "change-review:1",
+        "policy:4",
+        "q3-review:1",
+        "agreement-scan:2"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "risk-severity",
+      "split": "held_out",
+      "category": "slide",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.54683,
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "change-review:1",
+        "policy:4",
+        "q3-review:1",
+        "agreement-scan:2"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [
+        "q3-review:2"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-approver",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.39421,
+      "ranked": [
+        "budget-revised:Change Log",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:2",
+        "policy:6",
+        "change-review:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:1",
+        "q3-review:2"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "at10": {
+        "recall": 0.5,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.5,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-approver",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.24479,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Change Log",
+        "change-review:2",
+        "policy:1",
+        "change-review:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:4",
+        "horizon-report:3"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.4911492931622974
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-approver",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.60388,
+      "ranked": [
+        "horizon-report:2",
+        "budget-revised:Change Log",
+        "horizon-scan:2",
+        "change-review:2",
+        "change-review:1",
+        "policy:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.5640920940185894
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-approver",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.71971,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Change Log",
+        "change-review:2",
+        "change-review:1",
+        "policy:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "policy:4"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-revised:Change Log",
+        "policy:4"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.48381288316677695
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-allocation",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.45521,
+      "ranked": [
+        "budget-q3:Change Log",
+        "budget-revised:Change Log",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "budget-revised:Budget",
+        "change-review:2",
+        "budget-q3:Budget"
+      ],
+      "context": [
+        "budget-q3:Budget",
+        "budget-q3:Change Log",
+        "budget-q3:Posted Spend"
+      ],
+      "tokens": 164,
+      "gold": [
+        "budget-q3:Budget",
+        "budget-revised:Budget",
+        "change-review:1"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.3,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.4652347214527331
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.3333333333333333,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-allocation",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.27379,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "budget-q3:Change Log",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "policy:4",
+        "change-review:2",
+        "agreement-scan:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Budget",
+        "budget-revised:Budget",
+        "change-review:1"
+      ],
+      "at10": {
+        "recall": 0.3333333333333333,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.14285714285714285,
+        "ndcg": 0.15642624200758548
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-allocation",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.6625,
+      "ranked": [
+        "horizon-report:2",
+        "budget-q3:Change Log",
+        "horizon-scan:2",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "change-review:1",
+        "change-review:2",
+        "policy:4",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Budget",
+        "budget-revised:Budget",
+        "change-review:1"
+      ],
+      "at10": {
+        "recall": 0.6666666666666666,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.14285714285714285,
+        "ndcg": 0.2920782154400332
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "change-allocation",
+      "split": "held_out",
+      "category": "multi-document",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.79492,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-q3:Change Log",
+        "budget-revised:Change Log",
+        "change-review:1",
+        "change-review:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:4",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-q3:Budget",
+        "budget-revised:Budget",
+        "change-review:1"
+      ],
+      "at10": {
+        "recall": 0.6666666666666666,
+        "precision": 0.2,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.3171937659698004
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "q3-total",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "dense",
+      "ms": 0.39308,
+      "ranked": [
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "change-review:2",
+        "agreement-scan:1",
+        "agreement:1"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "q3-total",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "bm25",
+      "ms": 0.13046,
+      "ranked": [
+        "budget-revised:Posted Spend",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "change-review:2",
+        "policy:6",
+        "policy:4",
+        "agreement-scan:2",
+        "agreement:2"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "q3-total",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "hybrid",
+      "ms": 0.47496,
+      "ranked": [
+        "budget-revised:Posted Spend",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "policy:4",
+        "horizon-scan:1",
+        "change-review:2",
+        "policy:6",
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 1.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "q3-total",
+      "split": "held_out",
+      "category": "numerical",
+      "outcome": "answerable",
+      "config": "rerank",
+      "ms": 0.72154,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "budget-revised:Posted Spend",
+        "policy:4",
+        "change-review:2",
+        "policy:6",
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [
+        "budget-revised:Posted Spend"
+      ],
+      "at10": {
+        "recall": 1.0,
+        "precision": 0.1,
+        "hit": 1.0,
+        "mrr": 0.2,
+        "ndcg": 0.38685280723454163
+      },
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": false,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": 0.0,
+      "coverage": 0.0,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-forecast",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "dense",
+      "ms": 0.38154,
+      "ranked": [
+        "q3-review:1",
+        "change-review:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "change-review:2",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:2"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-forecast",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "bm25",
+      "ms": 0.24421,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Budget",
+        "change-review:1",
+        "agreement-scan:1",
+        "agreement:1",
+        "q3-review:1",
+        "change-review:2"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-forecast",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "hybrid",
+      "ms": 0.59725,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "change-review:1",
+        "q3-review:1",
+        "budget-revised:Budget",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:2",
+        "budget-revised:Change Log",
+        "agreement-scan:1"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-forecast",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "rerank",
+      "ms": 0.72629,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:1",
+        "budget-revised:Budget",
+        "agreement-scan:1",
+        "q3-review:1",
+        "change-review:2",
+        "budget-revised:Change Log"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-resolved-risk",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "dense",
+      "ms": 0.38271,
+      "ranked": [
+        "budget-revised:Change Log",
+        "q3-review:2",
+        "q3-review:1",
+        "change-review:1",
+        "change-review:2",
+        "policy:2",
+        "budget-revised:Budget",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-resolved-risk",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "bm25",
+      "ms": 0.09075,
+      "ranked": [
+        "q3-review:2",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "change-review:1",
+        "q3-review:1",
+        "budget-revised:Budget",
+        "change-review:2"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-resolved-risk",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "hybrid",
+      "ms": 0.45292,
+      "ranked": [
+        "budget-revised:Change Log",
+        "q3-review:2",
+        "horizon-report:1",
+        "q3-review:1",
+        "change-review:1",
+        "horizon-scan:1",
+        "change-review:2",
+        "horizon-report:2",
+        "budget-revised:Budget",
+        "horizon-scan:2"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-resolved-risk",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "rerank",
+      "ms": 0.55758,
+      "ranked": [
+        "q3-review:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Change Log",
+        "q3-review:1",
+        "change-review:1",
+        "change-review:2",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-signature",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "dense",
+      "ms": 0.389,
+      "ranked": [
+        "budget-revised:Change Log",
+        "q3-review:1",
+        "change-review:1",
+        "policy:6",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "change-review:2",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:2"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-signature",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "bm25",
+      "ms": 0.10879,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "policy:6",
+        "policy:4",
+        "change-review:1"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-signature",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "hybrid",
+      "ms": 0.46079,
+      "ranked": [
+        "budget-revised:Change Log",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "agreement-scan:1",
+        "horizon-report:2",
+        "agreement:1",
+        "horizon-scan:2"
+      ],
+      "context": [
+        "budget-revised:Budget",
+        "budget-revised:Change Log",
+        "budget-revised:Posted Spend"
+      ],
+      "tokens": 171,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "missing-signature",
+      "split": "held_out",
+      "category": "abstention",
+      "outcome": "insufficient_evidence",
+      "config": "rerank",
+      "ms": 0.57504,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Change Log",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-finance",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "dense",
+      "ms": 0.18338,
+      "ranked": [
+        "policy:6",
+        "policy:4",
+        "q3-review:1",
+        "change-review:1",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3",
+        "policy:5"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-finance",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "bm25",
+      "ms": 0.05254,
+      "ranked": [
+        "policy:4",
+        "q3-review:1",
+        "policy:6",
+        "change-review:1"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-finance",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "hybrid",
+      "ms": 0.21075,
+      "ranked": [
+        "policy:4",
+        "policy:6",
+        "q3-review:1",
+        "change-review:1",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3",
+        "policy:5"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-finance",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "rerank",
+      "ms": 0.2325,
+      "ranked": [
+        "policy:4",
+        "q3-review:1",
+        "policy:6",
+        "change-review:1",
+        "q3-review:2",
+        "change-review:2",
+        "policy:1",
+        "policy:2",
+        "policy:3",
+        "policy:5"
+      ],
+      "context": [
+        "q3-review:1",
+        "q3-review:2"
+      ],
+      "tokens": 80,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-legal",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "dense",
+      "ms": 0.31675,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "budget-revised:Posted Spend",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-legal",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "bm25",
+      "ms": 0.21754,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:3",
+        "horizon-scan:3",
+        "budget-revised:Posted Spend",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-legal",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "hybrid",
+      "ms": 0.36733,
+      "ranked": [
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:3",
+        "budget-revised:Posted Spend",
+        "horizon-scan:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-legal",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "rerank",
+      "ms": 0.49921,
+      "ranked": [
+        "horizon-report:2",
+        "horizon-scan:2",
+        "horizon-report:1",
+        "horizon-scan:1",
+        "horizon-report:3",
+        "budget-revised:Posted Spend",
+        "horizon-scan:3",
+        "budget-revised:Change Log",
+        "budget-revised:Budget"
+      ],
+      "context": [
+        "horizon-report:1",
+        "horizon-report:2",
+        "horizon-report:3"
+      ],
+      "tokens": 738,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-project",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "dense",
+      "ms": 0.12004,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "agreement-scan:2",
+        "agreement:2"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-project",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "bm25",
+      "ms": 0.05708,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-project",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "hybrid",
+      "ms": 0.14362,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "agreement-scan:2",
+        "agreement:2"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    },
+    {
+      "id": "denied-project",
+      "split": "held_out",
+      "category": "authorization",
+      "outcome": "access_denied",
+      "config": "rerank",
+      "ms": 0.16429,
+      "ranked": [
+        "agreement-scan:1",
+        "agreement:1",
+        "agreement-scan:2",
+        "agreement:2"
+      ],
+      "context": [
+        "agreement-scan:1",
+        "agreement-scan:2"
+      ],
+      "tokens": 120,
+      "gold": [],
+      "at10": {},
+      "status": "retrieval_only",
+      "answer": "",
+      "claims": [],
+      "correct": null,
+      "quote_match": null,
+      "supported": null,
+      "citation_coverage": null,
+      "coverage": null,
+      "abstained": false,
+      "withheld": true
+    }
+  ],
+  "summary": {
+    "development/dense": {
+      "n": 10,
+      "answerable": 10,
+      "at10": {
+        "recall": 0.4,
+        "precision": 0.04,
+        "hit": 0.4,
+        "mrr": 0.245,
+        "ndcg": 0.2817529365307935
+      },
+      "means": {
+        "coverage": 0.0,
+        "correct": 0,
+        "quote_match": null,
+        "supported": null,
+        "citation_coverage": 0.0
+      },
+      "failures": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year",
+        "chase-affiliate-clause",
+        "cybergy-affiliate-clause",
+        "digital-cinema-clause",
+        "steelvault-affiliate-clause",
+        "union-dental-clause",
+        "pesa-del",
+        "pesa-staff"
+      ],
+      "missing_at10": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year",
+        "cybergy-affiliate-clause",
+        "union-dental-clause",
+        "pesa-staff"
+      ],
+      "negatives": {
+        "insufficient_evidence": [],
+        "access_denied": []
+      },
+      "tokens": 0,
+      "p50_p95_ms": [
+        6.95921,
+        7.89313
+      ],
+      "qps": 140.601
+    },
+    "development/bm25": {
+      "n": 10,
+      "answerable": 10,
+      "at10": {
+        "recall": 0.7,
+        "precision": 0.07,
+        "hit": 0.7,
+        "mrr": 0.5211111111111111,
+        "ndcg": 0.5590094821981869
+      },
+      "means": {
+        "coverage": 0.0,
+        "correct": 0,
+        "quote_match": null,
+        "supported": null,
+        "citation_coverage": 0.0
+      },
+      "failures": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year",
+        "chase-affiliate-clause",
+        "cybergy-affiliate-clause",
+        "digital-cinema-clause",
+        "steelvault-affiliate-clause",
+        "union-dental-clause",
+        "pesa-del",
+        "pesa-staff"
+      ],
+      "missing_at10": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year"
+      ],
+      "negatives": {
+        "insufficient_evidence": [],
+        "access_denied": []
+      },
+      "tokens": 0,
+      "p50_p95_ms": [
+        5.04067,
+        5.87593
+      ],
+      "qps": 192.182
+    },
+    "development/hybrid": {
+      "n": 10,
+      "answerable": 10,
+      "at10": {
+        "recall": 0.5,
+        "precision": 0.05,
+        "hit": 0.5,
+        "mrr": 0.3833333333333333,
+        "ndcg": 0.41309297535714573
+      },
+      "means": {
+        "coverage": 0.0,
+        "correct": 0,
+        "quote_match": null,
+        "supported": null,
+        "citation_coverage": 0.0
+      },
+      "failures": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year",
+        "chase-affiliate-clause",
+        "cybergy-affiliate-clause",
+        "digital-cinema-clause",
+        "steelvault-affiliate-clause",
+        "union-dental-clause",
+        "pesa-del",
+        "pesa-staff"
+      ],
+      "missing_at10": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year",
+        "cybergy-affiliate-clause",
+        "pesa-staff"
+      ],
+      "negatives": {
+        "insufficient_evidence": [],
+        "access_denied": []
+      },
+      "tokens": 0,
+      "p50_p95_ms": [
+        11.962,
+        12.92685
+      ],
+      "qps": 82.71
+    },
+    "development/rerank": {
+      "n": 10,
+      "answerable": 10,
+      "at10": {
+        "recall": 0.5,
+        "precision": 0.05,
+        "hit": 0.5,
+        "mrr": 0.45,
+        "ndcg": 0.4630929753571458
+      },
+      "means": {
+        "coverage": 0.0,
+        "correct": 0,
+        "quote_match": null,
+        "supported": null,
+        "citation_coverage": 0.0
+      },
+      "failures": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year",
+        "chase-affiliate-clause",
+        "cybergy-affiliate-clause",
+        "digital-cinema-clause",
+        "steelvault-affiliate-clause",
+        "union-dental-clause",
+        "pesa-del",
+        "pesa-staff"
+      ],
+      "missing_at10": [
+        "disney-year",
+        "marriott-year",
+        "hgv-year",
+        "cybergy-affiliate-clause",
+        "pesa-staff"
+      ],
+      "negatives": {
+        "insufficient_evidence": [],
+        "access_denied": []
+      },
+      "tokens": 0,
+      "p50_p95_ms": [
+        12.80796,
+        14.19526
+      ],
+      "qps": 76.919
+    },
+    "held_out/dense": {
+      "n": 20,
+      "answerable": 14,
+      "at10": {
+        "recall": 0.9285714285714286,
+        "precision": 0.12142857142857143,
+        "hit": 1.0,
+        "mrr": 0.6299319727891156,
+        "ndcg": 0.6678913316691829
+      },
+      "means": {
+        "coverage": 0.4880952380952381,
+        "correct": 0.14285714285714285,
+        "quote_match": 1,
+        "supported": 1,
+        "citation_coverage": 0.14285714285714285
+      },
+      "failures": [
+        "scan-august",
+        "notice",
+        "scan-warranty",
+        "draft-warranty",
+        "baseline-ride",
+        "revised-ride",
+        "change-status",
+        "safety-review",
+        "risk-severity",
+        "change-approver",
+        "change-allocation",
+        "q3-total"
+      ],
+      "missing_at10": [
+        "draft-warranty",
+        "change-approver"
+      ],
+      "negatives": {
+        "insufficient_evidence": [
+          {
+            "id": "missing-forecast",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-resolved-risk",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-signature",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ],
+        "access_denied": [
+          {
+            "id": "denied-finance",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-legal",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-project",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ]
+      },
+      "tokens": 6205,
+      "p50_p95_ms": [
+        0.39104,
+        0.63448
+      ],
+      "qps": 2052.48
+    },
+    "held_out/bm25": {
+      "n": 20,
+      "answerable": 14,
+      "at10": {
+        "recall": 0.9523809523809523,
+        "precision": 0.12142857142857144,
+        "hit": 1.0,
+        "mrr": 0.626360544217687,
+        "ndcg": 0.6904689785822788
+      },
+      "means": {
+        "coverage": 0.42857142857142855,
+        "correct": 0.14285714285714285,
+        "quote_match": 1,
+        "supported": 1,
+        "citation_coverage": 0.14285714285714285
+      },
+      "failures": [
+        "scan-august",
+        "notice",
+        "scan-warranty",
+        "draft-warranty",
+        "baseline-ride",
+        "revised-ride",
+        "change-status",
+        "safety-review",
+        "risk-severity",
+        "change-approver",
+        "change-allocation",
+        "q3-total"
+      ],
+      "missing_at10": [
+        "change-allocation"
+      ],
+      "negatives": {
+        "insufficient_evidence": [
+          {
+            "id": "missing-forecast",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-resolved-risk",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-signature",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ],
+        "access_denied": [
+          {
+            "id": "denied-finance",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-legal",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-project",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ]
+      },
+      "tokens": 8568,
+      "p50_p95_ms": [
+        0.17881,
+        0.28452
+      ],
+      "qps": 5487.887
+    },
+    "held_out/hybrid": {
+      "n": 20,
+      "answerable": 14,
+      "at10": {
+        "recall": 0.9404761904761905,
+        "precision": 0.12142857142857144,
+        "hit": 1.0,
+        "mrr": 0.6239795918367347,
+        "ndcg": 0.6768848134266694
+      },
+      "means": {
+        "coverage": 0.42857142857142855,
+        "correct": 0.14285714285714285,
+        "quote_match": 1,
+        "supported": 1,
+        "citation_coverage": 0.14285714285714285
+      },
+      "failures": [
+        "scan-august",
+        "notice",
+        "scan-warranty",
+        "draft-warranty",
+        "baseline-ride",
+        "revised-ride",
+        "change-status",
+        "safety-review",
+        "risk-severity",
+        "change-approver",
+        "change-allocation",
+        "q3-total"
+      ],
+      "missing_at10": [
+        "draft-warranty",
+        "change-allocation"
+      ],
+      "negatives": {
+        "insufficient_evidence": [
+          {
+            "id": "missing-forecast",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-resolved-risk",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-signature",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ],
+        "access_denied": [
+          {
+            "id": "denied-finance",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-legal",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-project",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ]
+      },
+      "tokens": 8092,
+      "p50_p95_ms": [
+        0.49352,
+        0.63638
+      ],
+      "qps": 2033.237
+    },
+    "held_out/rerank": {
+      "n": 20,
+      "answerable": 14,
+      "at10": {
+        "recall": 0.9404761904761905,
+        "precision": 0.12142857142857144,
+        "hit": 1.0,
+        "mrr": 0.5530612244897959,
+        "ndcg": 0.6324067154144777
+      },
+      "means": {
+        "coverage": 0.32142857142857145,
+        "correct": 0.14285714285714285,
+        "quote_match": 1,
+        "supported": 1,
+        "citation_coverage": 0.14285714285714285
+      },
+      "failures": [
+        "scan-august",
+        "notice",
+        "scan-warranty",
+        "draft-warranty",
+        "baseline-ride",
+        "revised-ride",
+        "change-status",
+        "safety-review",
+        "risk-severity",
+        "change-approver",
+        "change-allocation",
+        "q3-total"
+      ],
+      "missing_at10": [
+        "draft-warranty",
+        "change-allocation"
+      ],
+      "negatives": {
+        "insufficient_evidence": [
+          {
+            "id": "missing-forecast",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-resolved-risk",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "missing-signature",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ],
+        "access_denied": [
+          {
+            "id": "denied-finance",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-legal",
+            "status": "retrieval_only",
+            "withheld": true
+          },
+          {
+            "id": "denied-project",
+            "status": "retrieval_only",
+            "withheld": true
+          }
+        ]
+      },
+      "tokens": 9661,
+      "p50_p95_ms": [
+        0.6916,
+        0.79508
+      ],
+      "qps": 1611.41
+    }
+  }
+}

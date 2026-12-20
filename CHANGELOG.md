@@ -1,5 +1,9 @@
 # Changelog
 
+## M12 · Evaluation · UNMET
+
+- Added [frozen offline comparison](docs/milestones/M12.md) and cumulative `make gate-M12`. PostgreSQL host verification remains open.
+
 ## M11 · Generation and citations · UNMET
 
 - Added constrained local clause selection, fresh source checks, retrieval

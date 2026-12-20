@@ -105,3 +105,13 @@ diagnostics skipped 25 tests. M11-10 predates the validator changes and
 12 additional cases. Clear with the unchanged host `make gate-M11`,
 including zero skips, PostgreSQL revocation, offline embedding replay,
 inherited evaluations and both local PDF checks.
+
+## M12 · Cumulative regression · UNMET
+
+[Sandbox make gate-M12](docs/milestones/evidence/M12-sandbox.txt)
+exited 2 in regression-M07. PostgreSQL initdb failed at shmget
+(size 56, operation not permitted). Automatic approval review rejected
+the host retry before execution. The standalone suite skipped 25 cases.
+Clear only with a successful unchanged host make gate-M12 including
+zero skips, all inherited evaluations and M12 replay. No M12 host result
+is available. See [M12](docs/milestones/M12.md).
