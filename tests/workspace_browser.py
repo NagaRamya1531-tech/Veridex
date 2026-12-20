@@ -1,0 +1,133 @@
+"""Exercise the real two-version pipeline with loopback-only test identities."""
+
+import os
+import socket
+import subprocess
+import time
+from pathlib import Path
+from threading import Thread
+from uuid import uuid4
+
+import uvicorn
+from fastapi.testclient import TestClient
+from psycopg_pool import ConnectionPool
+
+from veridex.api.app import Services, create_app
+from veridex.api.settings import Settings
+from veridex.ingestion.contracts import Problem
+from veridex.ingestion.registry import Registry
+from veridex.ingestion.storage import LocalStore
+
+
+def check_workspace(admin, actor, first, index, encoder, tmp_path):
+    reader, outsider = uuid4(), uuid4()
+    corpus, doc = first.corpus_id, first.document_id
+    admin.execute(
+        "INSERT INTO veridex.corpus_grants VALUES (%s,%s,false),(%s,%s,false)",
+        (corpus, reader, corpus, outsider),
+    )
+    admin.execute(
+        "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, reader)
+    )
+
+    def identify(label):
+        try:
+            return {"editor": actor, "reader": reader, "outsider": outsider}[label]
+        except KeyError:
+            raise Problem(401, "invalid_identity") from None
+
+    with ConnectionPool(
+        os.environ["VERIDEX_TEST_APP_DSN"],
+        min_size=0,
+        max_size=2,
+        kwargs={"autocommit": True},
+    ) as pool:
+        services = Services(
+            Registry(pool),
+            LocalStore(tmp_path / "originals"),
+            identify,
+            lambda: None,
+            "local",
+            index,
+            encoder,
+        )
+        app = create_app(
+            Settings(database_url="unused", auth_mode="disabled"), services
+        )
+        headers = {"Authorization": "Bearer reader"}
+        with TestClient(app) as http:
+            body = {"corpus_id": str(corpus), "question": "budget", "mode": "search"}
+            assert (
+                http.post(
+                    "/v1/query", headers=headers, json=body | {"actor": str(actor)}
+                ).status_code
+                == 422
+            )
+            answer = http.post("/v1/query", headers=headers, json=body)
+            assert (
+                answer.status_code == 200
+                and answer.headers["cache-control"] == "no-store"
+            )
+            path = "/v1/sources/" + answer.json()["sources"][0]["id"]
+            assert http.get(path, headers=headers).status_code == 200
+            admin.execute(
+                "DELETE FROM veridex.document_grants WHERE actor_id=%s", (reader,)
+            )
+            assert http.get(path, headers=headers).status_code == 404
+            assert (
+                http.post("/v1/query", headers=headers, json=body).json()["sources"]
+                == []
+            )
+            admin.execute(
+                "INSERT INTO veridex.document_grants VALUES (%s,%s,false)",
+                (doc, reader),
+            )
+        marker = os.getenv("VERIDEX_BROWSER_MARKER")
+        if not marker:
+            return
+        # Only in the dedicated fresh browser cluster. Exercise a real worker failure.
+        admin.execute(
+            """INSERT INTO veridex.development_clearances
+            (asset_id,sha256,stage,execution_scope,approval_reference)
+            SELECT asset_id,sha256,stage,'local_metadata','synthetic browser fixture'
+            FROM veridex.processing_jobs WHERE version_id=%s AND stage='verify_registration'""",
+            (first.version_id,),
+        )
+        admin.execute("SELECT veridex.maintain_jobs()")
+        worker = uuid4()
+        job, claim = admin.execute(
+            "SELECT job_id,token FROM veridex.claim_job(%s,30)", (worker,)
+        ).fetchone()
+        assert admin.execute(
+            "SELECT veridex.finish_job(%s,%s,%s,'temporary_failure',60000)",
+            (job, worker, claim),
+        ).fetchone() == ("queued",)
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            server = uvicorn.Server(
+                uvicorn.Config(app, access_log=False, log_level="warning")
+            )
+            thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+            thread.start()
+            try:
+                for _ in range(100):
+                    if server.started:
+                        break
+                    time.sleep(0.05)
+                assert server.started
+                subprocess.run(
+                    ["npm", "test", "--", "--workers=1", "workspace.spec.ts"],
+                    cwd="apps/web",
+                    env={
+                        **os.environ,
+                        "WORKSPACE_URL": f"http://127.0.0.1:{sock.getsockname()[1]}",
+                        "FIXTURE_PDF": str(tmp_path / "table.pdf"),
+                    },
+                    check=True,
+                    timeout=100,
+                )
+                Path(marker).touch()
+            finally:
+                server.should_exit = True
+                thread.join(10)
+                assert not thread.is_alive()

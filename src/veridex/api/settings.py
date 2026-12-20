@@ -12,6 +12,7 @@ class Settings(BaseModel):
     mode: Mode = "local"
     database_url: SecretStr
     local_root: Path = Path(".veridex/originals")
+    index_path: Path | None = None
     supabase_url: str | None = None
     publishable_key: SecretStr | None = None
     storage_secret: SecretStr | None = None

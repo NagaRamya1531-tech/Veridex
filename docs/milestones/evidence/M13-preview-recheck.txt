@@ -1,0 +1,23 @@
+After preview isolation fix, sandbox, 2026-12-20
+make gate-M13 (exit 2, selected output)
+All checks passed!
+116 files already formatted
+Success: no issues found in 50 source files
+Validated 20 manifest records and 30 questions
+Validated 20 files and 30 questions
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+FATAL:  could not create shared memory segment: Operation not permitted
+DETAIL:  Failed system call was shmget(key=168301973, size=56, 03600).
+M07 failed at initdb (exit 1)
+make: *** [regression-M07] Error 1
+
+Host retry rejected before execution ("approval request failed").
+Standalone diagnostics
+.venv/bin/pytest -q tests/test_workspace.py
+3 passed in 0.59s
+.venv/bin/pytest -q
+171 passed, 26 skipped in 3.47s
+npm --prefix apps/web run build
+tsc --noEmit and vite build passed with two lucide-react directive warnings.
+.venv/bin/python scripts/evaluate_benchmark.py docs/milestones/evidence/M12-v1.json
+M12 replay matched 120 rows excluding timing

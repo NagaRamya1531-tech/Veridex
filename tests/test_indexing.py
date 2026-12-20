@@ -164,6 +164,9 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
             item.anchor.version == first.version_id for item in evidence()
         )
         assert not evidence(uuid4()) and not evidence(corpus=uuid4())
+        from .workspace_browser import check_workspace
+
+        check_workspace(admin, actor, first, client, tokenizer, tmp_path)
         with operator.transaction(force_rollback=True):
             publish(operator, client, second, previous=first.id)
             with pytest.raises(psycopg.errors.LockNotAvailable):

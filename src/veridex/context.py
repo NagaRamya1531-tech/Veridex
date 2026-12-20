@@ -13,7 +13,7 @@ from tiktoken import Encoding
 
 from veridex.chunking.contracts import ChunkSet, EvidenceSpan, stable_bytes
 from veridex.indexing import _require_fresh_reads
-from veridex.retrieval import search
+from veridex.retrieval import Mode, search
 
 
 @dataclass(frozen=True)
@@ -129,6 +129,7 @@ def assemble(
     limit: int = 5,
     depth: int = 20,
     rerank: bool = False,
+    mode: Mode = "hybrid",
 ) -> Context:
     """Trusted actor, app connection. Discard the entire request on scope drift."""
     with db.transaction():
@@ -139,7 +140,9 @@ def assemble(
                  FROM veridex.index_publications i JOIN veridex.documents d ON d.id=i.document_id
                  WHERE d.corpus_id=%s ORDER BY i.document_id"""
         scope = db.execute(sql, (corpus,)).fetchall()
-        hits = search(db, client, actor, corpus, query, depth=depth, limit=depth)
+        hits = search(
+            db, client, actor, corpus, query, mode=mode, depth=depth, limit=depth
+        )
         empty = Context((), "", 0)
         if not hits:
             return empty
