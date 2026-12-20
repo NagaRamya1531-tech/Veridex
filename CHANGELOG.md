@@ -1,9 +1,13 @@
 # Changelog
 
-## M13 · Enterprise workspace · UNMET
+## M14 · Local release rehearsal · Host gate passed
+
+- Added [release procedures](docs/release.md), Compose, readiness and trace checks, locked secret scanning and cumulative load, recovery and build gates. Fixed migration directory permissions and verified Compose outage recovery. [M14-06](docs/milestones/M14.md) passed the cumulative gate with 198 tests and zero skips. Hosted Quality CI remains pending.
+
+## M13 · Enterprise workspace · Host gate passed in M14-01
 
 - Added a React workspace, authenticated FastAPI query and preview, version history and bounded owner retry. [M13-01](docs/milestones/M13.md) passed 196 tests without skips and one Chromium journey.
-- Required fresh PostgreSQL snapshots for source previews. The new regression passed locally. The revised cumulative host gate remains open.
+- Required fresh PostgreSQL snapshots for source previews. The new regression passed locally. Controller M14-01 passed the revised inherited gate.
 
 ## M12 · Evaluation · UNMET
 

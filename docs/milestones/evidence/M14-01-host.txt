@@ -1,0 +1,38 @@
+Controller M14-01 | make gate-M14 | UNMET
+Original gate.log SHA-256 310221c61d1f063fe3963c8ae31a4b95e7ca1d9c9e7b8eb2cdcf2e50c7155834
+Selected lines in execution order. Focused test counts overlap.
+
+uv sync --locked --group dataset --group embeddings
+All checks passed!
+Success: no issues found in 50 source files
+Validated 20 manifest records and 30 questions
+Validated 20 files and 30 questions
+198 passed in 8.36s
+6 passed in 0.55s
+Success: no issues found in 50 source files
+4 passed in 0.40s
+Success: no issues found in 50 source files
+4 passed in 0.43s
+Success: no issues found in 50 source files
+74 passed in 0.38s
+Success: no issues found in 50 source files
+5 passed in 0.51s
+M12 replay matched 120 rows excluding timing
+found 0 vulnerabilities
+  1 passed (2.8s)
+1 passed in 6.60s
+Found no known vulnerabilities and no adverse project statuses in 70 packages
+found 0 vulnerabilities
+Matched 66 reviewed findings
+Success: no issues found in 51 source files
+7 passed in 0.75s
+{"requests": 40, "allowed": 30, "denied": 10, "concurrency": 4, "failures": 0, "allowed_p50_ms": 295.76, "allowed_p95_ms": 374.76, "requests_per_second": 16.44}
+{"registry_restore_seconds": 1.243}
+  1 passed (2.7s)
+1 passed in 10.00s
+docker compose config -q
+sh ops/smoke.sh
+make[1]: *** [container-M14] Error 1
+make: *** [gate-M14] Error 2
+
+Redacted Docker error summary: local daemon socket missing during Compose startup and cleanup.

@@ -1,0 +1,45 @@
+services:
+  db:
+    build:
+      context: .
+      target: database
+    command: ["postgres", "-c", "listen_addresses=", "-c", "log_min_error_statement=panic"]
+    environment:
+      POSTGRES_INITDB_ARGS: "--auth-local=peer --auth-host=reject"
+      POSTGRES_PASSWORD_FILE: /proc/sys/kernel/random/uuid
+      POSTGRES_HOST_AUTH_METHOD: reject
+    volumes:
+      - registry:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(cat /proc/1/comm)\" = postgres && gosu postgres psql -X -U postgres -c 'SELECT 1 FROM veridex.index_publications LIMIT 0'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      VERIDEX_DATABASE_URL: "host=/var/run/postgresql user=local_api dbname=postgres"
+      VERIDEX_LOCAL_ROOT: /data/originals
+      VERIDEX_INDEX_PATH: /data/index
+      VERIDEX_AUTH_MODE: disabled
+    volumes:
+      - socket:/var/run/postgresql:ro
+      - artifacts:/data
+    read_only: true
+    tmpfs: ["/tmp:size=128m,noexec,nosuid,nodev"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz',timeout=4)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+volumes:
+  registry:
+  socket:
+  artifacts:

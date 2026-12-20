@@ -115,6 +115,19 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
                         break
                     time.sleep(0.05)
                 assert server.started
+                if directory := os.getenv("VERIDEX_DRILL"):
+                    from .operations import drill
+
+                    drill(
+                        f"http://127.0.0.1:{sock.getsockname()[1]}",
+                        body,
+                        path.split("/")[-1],
+                        reader,
+                        outsider,
+                        index,
+                        encoder,
+                        Path(directory),
+                    )
                 subprocess.run(
                     ["npm", "test", "--", "--workers=1", "workspace.spec.ts"],
                     cwd="apps/web",

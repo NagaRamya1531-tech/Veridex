@@ -69,3 +69,15 @@ jobs:
           VERIDEX_TEST_APP_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=m2_api dbname=postgres
           VERIDEX_TEST_WORKER_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=m3_worker dbname=postgres
         run: uv run --locked --group dataset --group embeddings pytest
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.0'
+      - name: Prepare M14 synthetic operations checks
+        run: |
+          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+          npm --prefix apps/web ci
+          npm --prefix apps/web run build
+          apps/web/node_modules/.bin/playwright install --with-deps chromium
+      - run: make security-M14
+      - run: make operations-M14
+      - run: make container-M14

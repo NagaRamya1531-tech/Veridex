@@ -1,0 +1,125 @@
+M14 · local sandbox · 2026-12-20 · baseline 17490bd · UNMET
+Selected command output and outcome summaries. No controller run claimed.
+
+make gate-M14  [exit 2]
+uv sync --locked --group dataset --group embeddings
+Resolved 71 packages
+Ruff check and format passed
+mypy src scripts/m07_postgres.py passed
+Validated 20 manifest records and 30 questions
+Validated 20 files and 30 questions
+FATAL: could not create shared memory segment: Operation not permitted
+DETAIL: shmget size=56
+M07 failed at initdb (exit 1)
+make: *** [regression-M07] Error 1
+
+make operations-M14  [exit 2]
+mypy src scripts/m14_scan.py tests/operations.py
+Success: no issues found in 51 source files
+pytest -q tests/test_operations.py tests/test_indexing.py
+7 passed in 1.42s
+python scripts/m07_postgres.py operations
+Same initdb denial before HTTP load, dump, restore or Chromium.
+
+.venv/bin/pytest -q -rs  [diagnostic only]
+172 passed, 26 skipped in 4.28s
+Skipped cases require disposable PostgreSQL.
+
+make security-M14  [exit 0]
+uv audit --locked (experimental)
+Found no known vulnerabilities and no adverse project statuses in 70 packages
+npm --prefix apps/web --cache .veridex/npm audit --audit-level=low
+found 0 vulnerabilities
+python scripts/m14_scan.py
+Matched 66 reviewed findings
+
+npm --prefix apps/web --cache .veridex/npm ci  [passed]
+npm --prefix apps/web run build  [TypeScript and Vite passed with directive warnings]
+uv sync --locked --no-dev --no-editable  [isolated environment passed]
+python -I -c 'from veridex.api.app import create_app; create_app()'  [passed]
+docker compose config -q  [passed]
+sh -n ops/bootstrap.sh and sh -n ops/smoke.sh  [passed]
+docker info  [daemon socket missing]
+docker compose build api  [exit 1, Buildx activity write denied]
+Automatic approval review rejected host retries for docker compose build api
+and make gate-M14 before execution with "approval request failed".
+GitHub Actions and final image execution remain unverified.
+
+After M14-01 host log review, 2026-12-20
+make gate-M14 exited 2 at the same initdb shmget denial after dataset validation.
+.venv/bin/pytest -q reported 172 passed, 26 skipped in 4.11s.
+docker compose config -q and sh -n on both ops scripts passed.
+make container-M14 failed at sh ops/smoke.sh with missing daemon socket.
+Automatic approval review rejected docker desktop start --detach and the
+host make gate-M14 retry before execution ("approval request failed").
+
+After M14-02 host log review, 2026-12-20
+make gate-M14 exited 2 at regression-M07 after successful locked sync,
+Ruff, mypy and 20-file / 30-question validation. initdb failed at shmget
+(size 56, Operation not permitted). The host completed this stage.
+.venv/bin/pytest -q reported 172 passed, 26 skipped in 5.65s.
+Both sh -n checks passed. make container-M14 passed docker compose config -q
+then failed during smoke startup and cleanup with the daemon socket missing.
+Automatic approval review rejected docker desktop start --timeout 90 and
+the host make gate-M14 retry before execution ("approval request failed").
+make security-M14 passed after evidence updates. uv reported no known
+vulnerabilities in 70 packages, npm reported zero and the secret scan
+matched all 66 reviewed findings.
+
+After M14-03 host log review, 2026-12-20
+make gate-M14 exited 2 after locked sync, lint, formatting, type and
+dataset checks. initdb failed at shmget (56 bytes, Operation not permitted).
+.venv/bin/pytest -q reported 172 passed, 26 skipped in 3.47s.
+sh -n ops/bootstrap.sh and sh -n ops/smoke.sh passed.
+make container-M14 passed docker compose config -q and failed at startup
+and cleanup with the Docker socket missing. Automatic approval rejected
+docker desktop start --timeout 90 and the host make gate-M14 retry
+before execution ("approval request failed").
+
+After M14-04 host log review, 2026-12-20
+make gate-M14 exited 2 at initdb (shmget size 56, operation not permitted)
+after sync, Ruff checks, mypy and both dataset validations passed.
+.venv/bin/pytest -q reported 172 passed, 26 skipped in 5.57s.
+docker compose config -q and sh -n on both ops scripts passed.
+docker info reported a missing Docker socket. Automatic approval rejected
+open -g -a Docker and the host make gate-M14 retry before execution
+("approval request failed").
+In an isolated temporary UV_PROJECT_ENVIRONMENT, uv sync --locked --no-dev
+--no-editable --offline followed by the environment's python -I -c
+'from veridex.api.app import create_app; create_app()' succeeded.
+This checks local package imports only. Image build and startup remain open.
+make security-M14 passed both dependency audits and matched 66 reviewed findings.
+.venv/bin/pytest -q tests/test_operations.py tests/test_indexing.py
+reported 7 passed in 1.57s.
+After splitting project name assignment from export, PATH stubs for python3
+(exit 17) and docker (record invocation) confirmed sh ops/smoke.sh exited
+17 without invoking Docker. Shell syntax and Compose validation passed again.
+
+After controller M14-05 · 2026-12-20 · local sandbox
+make gate-M14 exited 2 at regression-M07 after locked sync, Ruff, mypy
+and both dataset checks passed. Native initdb failed at shmget (56 bytes,
+operation not permitted). Automatic approval rejected the host make gate-M14
+and make container-M14 retries before execution ("approval request failed").
+.venv/bin/pytest -q reported 172 passed, 26 skipped in 3.74s.
+make security-M14 passed. uv found no known vulnerabilities in 70 packages,
+npm reported zero and the offline scan matched 66 reviewed findings.
+
+docker info reported server 29.7.2. make container-M14 passed Compose
+validation but Buildx could not write its activity file. Used a temporary
+Buildx configuration directory for subsequent local runs.
+export BUILDX_CONFIG=$(mktemp -d)
+make container-M14 initially failed at database startup.
+docker compose up --build --wait db and docker compose logs db in a
+separate disposable project isolated the failure. Selected diagnostic
+psql: error: /migrations/001_ingestion.sql: Permission denied
+
+After chmod 755 /migrations in the database build stage, make container-M14
+passed twice, including fresh volumes, both image builds and cleanup.
+Second run added safe HTTP status output to ops/smoke.sh. Selected output
+GET / returned 200 (expected 200)
+GET /healthz returned 200 (expected 200)
+GET /readyz returned 200 (expected 200)
+GET /v1/workspace returned 401 (expected 401)
+GET /healthz returned 200 (expected 200)
+GET /readyz returned 503 (expected 503)
+GET /readyz returned 200 (expected 200)

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import monotonic
 from typing import Annotated, Any
 from uuid import UUID, uuid4
 
@@ -208,6 +209,13 @@ def create_app(
                     with db.transaction():
                         db.execute("SET LOCAL ROLE veridex_app")
                         db.execute("SELECT id FROM veridex.corpora LIMIT 1")
+                        db.execute(
+                            "SELECT document_id FROM veridex.index_publications LIMIT 0"
+                        )
+                        if db.execute(
+                            "SELECT has_function_privilege('veridex.retry_job(uuid)', 'execute')"
+                        ).fetchone() != (True,):
+                            raise Problem(503, "schema_unavailable")
 
             identity = disabled_identity
             project_url = (config.supabase_url or "").rstrip("/")
@@ -251,6 +259,11 @@ def create_app(
                 ready()
                 if local_root is not None and not local_root.is_dir():
                     raise Problem(503, "storage_unavailable")
+                if index is not None:
+                    try:
+                        index.get_collections()
+                    except (ValueError, RuntimeError) as exc:
+                        raise Problem(503, "index_unavailable") from exc
                 if config.mode == "managed":
                     managed_store.check_private()
 
@@ -276,6 +289,7 @@ def create_app(
     @app.middleware("http")
     async def trace(request: Request, call_next: Any) -> Response:
         request.state.trace_id = str(uuid4())
+        started = monotonic()
         response: Response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -285,7 +299,10 @@ def create_app(
                 {
                     "event": "request_finished",
                     "trace_id": request.state.trace_id,
-                    "method": request.method,
+                    "duration_ms": round((monotonic() - started) * 1000, 2),
+                    "method": request.method
+                    if request.method in {"GET", "POST", "HEAD", "OPTIONS"}
+                    else "OTHER",
                     "status": response.status_code,
                 }
             )
@@ -485,3 +502,11 @@ def create_app(
     if (dist / "index.html").is_file():
         app.mount("/", StaticFiles(directory=dist, html=True))
     return app
+
+
+def local_server() -> FastAPI:
+    """Container entry point. Emit only the API's structured request events."""
+    logger.handlers = [logging.StreamHandler()]
+    logger.propagate = False
+    logger.setLevel(logging.INFO)
+    return create_app()
