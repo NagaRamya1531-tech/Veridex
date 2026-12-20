@@ -30,3 +30,9 @@ gate-M10: gate-M09
 	$(M07_RUN) mypy src scripts/evaluate_context.py
 	$(M07_RUN) pytest -q tests/test_context.py
 	$(M07_RUN) python scripts/evaluate_context.py
+
+.PHONY: gate-M11
+gate-M11: gate-M10
+	$(M07_RUN) mypy src scripts/evaluate_generation.py
+	$(M07_RUN) pytest -q tests/test_generation.py
+	$(M07_RUN) python scripts/evaluate_generation.py

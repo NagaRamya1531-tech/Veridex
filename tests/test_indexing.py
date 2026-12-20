@@ -206,6 +206,40 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
         )
         assert visible(other) == expected
         assert evidence(other)
+        from veridex import generation
+
+        def respond():
+            return generation.query(
+                reader,
+                client,
+                other,
+                first.corpus_id,
+                "Project",
+                tokenizer,
+                budget=32000,
+                limit=100,
+            )
+
+        assert respond().sources
+        reads = 0
+        assemble = context.assemble
+
+        def revoke_before_release(*args, **kwargs):
+            nonlocal reads
+            reads += 1
+            if reads == 3:
+                admin.execute(
+                    "DELETE FROM veridex.document_grants WHERE actor_id=%s", (other,)
+                )
+            return assemble(*args, **kwargs)
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(context, "assemble", revoke_before_release)
+            assert respond() == generation.MISSING
+        assert reads == 3 and not visible(other)
+        admin.execute(
+            "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, other)
+        )
         for phase in ("order", "pack"):
             original = getattr(context, phase)
 

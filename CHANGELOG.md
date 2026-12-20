@@ -1,5 +1,20 @@
 # Changelog
 
+## M11 · Generation and citations · UNMET
+
+- Added constrained local clause selection, fresh source checks, retrieval
+  fallback and deterministic Horizon calculations.
+- Added cumulative `make gate-M11` and [PDF evidence](docs/milestones/M11.md).
+  Controller M11-03 passed 156 tests without skips, including inherited
+  M08–M10 checks, financial footers and unsupported competing contracts.
+- Abstain on embedded contract corrections and unverified provider
+  conflicts. Controller M11-09 passed 163 tests without skips.
+- Reject unverified companion passages and unsupported CTR-044 supplier
+  text. Controller M11-10 passed 176 tests without skips.
+- Compare validated USD values and utilization numerically, preserve exact
+  quotes and reconcile repeated tables. The host gate for these changes
+  remains outstanding.
+
 ## M10 · Reranking and context · UNMET
 
 - Added optional local reranking, source anchors and token-bounded context.

@@ -1,0 +1,36 @@
+make gate-M11 (sandbox, exit 2)
+uv sync --locked --group dataset --group embeddings
+Resolved 69 packages in 18ms
+Checked 67 packages in 12ms
+uv run --locked --group dataset --group embeddings ruff check .
+All checks passed!
+uv run --locked --group dataset --group embeddings ruff format --check .
+106 files already formatted
+uv run --locked --group dataset --group embeddings mypy src scripts/m07_postgres.py
+Success: no issues found in 48 source files
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+Validated 20 manifest records and 30 questions
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json --root datasets/raw/v0.1.0 --release --inspect
+Validated 20 files and 30 questions
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+2026-12-20 00:06:13.156 EST [10344] FATAL:  could not create shared memory segment: Operation not permitted
+2026-12-20 00:06:13.156 EST [10344] DETAIL:  Failed system call was shmget(key=168231443, size=56, 03600).
+child process exited with exit code 1
+M07 failed at initdb (exit 1)
+make: *** [regression-M07] Error 1
+
+Host escalation for make gate-M11 failed before execution (approval request failed).
+Separate sandbox diagnostics, overlapping counts
+.venv/bin/pytest -q
+151 passed, 25 skipped in 5.56s
+.venv/bin/mypy src scripts/evaluate_{retrieval,context,generation}.py
+Success: no issues found in 50 source files
+.venv/bin/pytest -q tests/test_{indexing,retrieval,context,generation}.py
+76 passed in 1.58s
+.venv/bin/pytest -q tests/test_generation.py
+62 passed in 0.92s
+.venv/bin/python scripts/evaluate_retrieval.py (exit 0)
+.venv/bin/python scripts/evaluate_context.py (exit 0)
+.venv/bin/python scripts/evaluate_generation.py (exit 0)
+Gemma 2B supplier-agreement.pdf:page:1 2. Contract ceiling: USD 900,000.00 13.863 s
+Decimal Meridian_Project_Horizon_Q3_2026_Financial_Report.pdf:page:1 PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00% 0.033 s

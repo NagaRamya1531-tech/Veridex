@@ -1,0 +1,46 @@
+make gate-M11 | original log SHA-256 e972fc7a5db7e0c10df9e7fb7187bff471aebf3134c2f3cc33756d05463ab1f4
+uv sync --locked --group dataset --group embeddings
+Resolved 69 packages in 13ms
+Checked 67 packages in 17ms
+uv run --locked --group dataset --group embeddings ruff check .
+All checks passed!
+uv run --locked --group dataset --group embeddings ruff format --check .
+106 files already formatted
+uv run --locked --group dataset --group embeddings mypy src scripts/m07_postgres.py
+Success: no issues found in 48 source files
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json
+Validated 20 manifest records and 30 questions
+uv run --locked --group dataset --group embeddings python -m veridex.datasets validate --manifest datasets/releases/v0.1.0/manifest.json --questions datasets/releases/v0.1.0/questions.json --root datasets/raw/v0.1.0 --release --inspect
+Validated 20 files and 30 questions
+uv run --locked --group dataset --group embeddings python scripts/m07_postgres.py test
+2026-12-19 23:45:25.498 EST [55707] FATAL:  could not create shared memory segment: No space left on device
+2026-12-19 23:45:25.498 EST [55707] DETAIL:  Failed system call was shmget(key=168156878, size=56, 03600).
+2026-12-19 23:45:25.498 EST [55707] HINT:  This error does *not* mean that you have run out of disk space.  It occurs either if all available shared memory IDs have been taken, in which case you need to raise the SHMMNI parameter in your kernel, or because the system's overall limit for shared memory has been reached.
+	The PostgreSQL documentation contains more information about shared memory configuration.
+child process exited with exit code 1
+M07 failed at initdb (exit 1)
+make: *** [regression-M07] Error 1
+
+Separate sandbox diagnostics (selected lines, all commands exited 0)
+.venv/bin/pytest -q -rs
+138 passed, 25 skipped in 3.33s
+.venv/bin/pytest -q tests/test_indexing.py
+6 passed in 0.64s
+.venv/bin/pytest -q tests/test_retrieval.py
+4 passed in 0.47s
+.venv/bin/pytest -q tests/test_context.py
+4 passed in 0.41s
+.venv/bin/pytest -q tests/test_generation.py
+49 passed in 0.37s
+.venv/bin/mypy src scripts/evaluate_retrieval.py
+Success: no issues found in 48 source files
+.venv/bin/python scripts/evaluate_retrieval.py
+.venv/bin/mypy src scripts/evaluate_context.py
+Success: no issues found in 48 source files
+.venv/bin/python scripts/evaluate_context.py
+.venv/bin/mypy src scripts/evaluate_generation.py
+Success: no issues found in 48 source files
+.venv/bin/python scripts/evaluate_generation.py
+Gemma 2B supplier-agreement.pdf:page:1 2. Contract ceiling: USD 900,000.00 11.358 s
+Decimal Meridian_Project_Horizon_Q3_2026_Financial_Report.pdf:page:1 PRJ-001 2026-Q3 remaining USD 1800000.00, utilization 64.00% 0.021 s
+git diff --check
