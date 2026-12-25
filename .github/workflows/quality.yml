@@ -133,3 +133,5 @@ jobs:
           apps/web/node_modules/.bin/prettier --check apps/web/src/api.ts
       - name: Verify candidate cloud image and managed migration contract
         run: make cloud-M21
+      - name: Verify M22 bounded batched query and reliability contracts
+        run: make reliability-M22

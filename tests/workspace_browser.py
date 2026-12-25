@@ -8,10 +8,13 @@ from pathlib import Path
 from threading import Thread
 from uuid import uuid4
 
+import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
+from veridex import context, retrieval
+from veridex.api import cloud_query, workspace
 from veridex.api.app import Services, create_app
 from veridex.api.settings import Settings
 from veridex.ingestion.contracts import Problem
@@ -82,6 +85,59 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
                 "INSERT INTO veridex.document_grants VALUES (%s,%s,false)",
                 (doc, reader),
             )
+        # M22: compare the batched cloud path with the reference path under
+        # actual PostgreSQL RLS, including production principal admission.
+        admin.execute(
+            "INSERT INTO veridex.production_principals VALUES (%s,true),(%s,true)",
+            (reader, outsider),
+        )
+        registry = Registry(pool, production=True)
+        request = workspace.Question.model_validate(body)
+
+        def hosted(who=reader):
+            return cloud_query.query(registry, who, request, index, encoder, uuid4())
+
+        reference = workspace.query(registry, reader, request, index, encoder)
+        assert reference.sources and hosted() == reference
+        assert hosted(outsider).sources == []
+        rank = retrieval.rank
+
+        def revoke_during_rank(*args, **kwargs):
+            result = rank(*args, **kwargs)
+            admin.execute(
+                "DELETE FROM veridex.document_grants WHERE actor_id=%s", (reader,)
+            )
+            return result
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(retrieval, "rank", revoke_during_rank)
+            with pytest.raises(Problem, match="target_unavailable"):
+                hosted()
+        assert hosted().sources == []
+        admin.execute(
+            "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, reader)
+        )
+        pack = context.pack
+
+        def disable_before_release(*args, **kwargs):
+            result = pack(*args, **kwargs)
+            admin.execute(
+                "UPDATE veridex.production_principals SET enabled=false WHERE actor_id=%s",
+                (reader,),
+            )
+            return result
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(context, "pack", disable_before_release)
+            with pytest.raises(Problem, match="target_unavailable"):
+                hosted()
+        with pytest.raises(Problem, match="identity_not_admitted"):
+            hosted()
+        admin.execute(
+            "UPDATE veridex.production_principals SET enabled=true WHERE actor_id=%s",
+            (reader,),
+        )
+        assert hosted() == reference
         marker = os.getenv("VERIDEX_BROWSER_MARKER")
         if not marker:
             return
