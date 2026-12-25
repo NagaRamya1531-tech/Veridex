@@ -3,11 +3,15 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Database,
   FileText,
+  GitBranch,
   Layers,
   Mail,
+  Menu,
   Search,
   ShieldCheck,
   Table2,
@@ -21,29 +25,33 @@ type Overview = {
   passage_count: number;
 };
 
+type Source = Result["sources"][number];
+
 const scenarios = [
   {
     label: "Finance",
     title: "Verify a budget change",
-    detail: "Find an approved amount in a workbook.",
+    detail: "Trace an approved amount in a workbook.",
     question: "CR-017 Approved Amount USD October 28",
     Icon: Table2,
   },
   {
     label: "Operations",
     title: "Trace an email attachment",
-    detail: "Find an inspection note inside an email.",
+    detail: "Inspect a note attached to an email.",
     question: "LANTERN-905 inspection note",
     Icon: Mail,
   },
   {
     label: "Legal",
     title: "Find the current contract",
-    detail: "Inspect the current supplier agreement.",
+    detail: "Review the latest supplier agreement.",
     question: "CTR-044 supplier agreement",
     Icon: FileText,
   },
 ];
+
+const compactQuery = "(max-width: 1099px)";
 
 async function request<T>(path = "", question?: string): Promise<T> {
   const response = await fetch("/v1/showcase" + path, {
@@ -71,52 +79,151 @@ function message(error: unknown): string {
   return "The live service is temporarily unavailable. Please try again.";
 }
 
+function useViewport(query: string) {
+  const [compact, setCompact] = useState(
+    () => window.matchMedia(query).matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const change = () => setCompact(media.matches);
+    media.addEventListener("change", change);
+    change();
+    return () => media.removeEventListener("change", change);
+  }, [query]);
+  return compact;
+}
+
+function SourceIcon({ source }: { source: Source }) {
+  const text = (source.title + " " + source.locator).toLowerCase();
+  const Icon = /email|mime/.test(text)
+    ? Mail
+    : /sheet|workbook|budget|ledger/.test(text)
+      ? Table2
+      : FileText;
+  return <Icon aria-hidden="true" />;
+}
+
 export function Showcase() {
   const [overview, setOverview] = useState<Overview>();
   const [overviewError, setOverviewError] = useState("");
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overviewAttempt, setOverviewAttempt] = useState(0);
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<Result>();
   const [searched, setSearched] = useState("");
   const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [selected, setSelected] = useState<Source>();
   const [preview, setPreview] = useState<Preview>();
   const [previewError, setPreviewError] = useState("");
   const [previewBusy, setPreviewBusy] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [library, setLibrary] = useState(false);
+  const [libraryFilter, setLibraryFilter] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
+  const [engineering, setEngineering] = useState(false);
+  const compact = useViewport(compactQuery);
+  const mobile = useViewport("(max-width: 760px)");
   const dialog = useRef<HTMLDialogElement>(null);
   const previewEpoch = useRef(0);
+  // Synchronous admission avoids duplicate form/citation requests before React paints.
+  const inFlight = useRef(false);
+  const questionInput = useRef<HTMLInputElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeMenuButton = useRef<HTMLButtonElement>(null);
+  const navigationWasOpen = useRef(false);
 
   useEffect(() => {
     let active = true;
     request<Overview>().then(
       (value) => {
-        if (active) setOverview(value);
+        if (active) {
+          setOverview(value);
+          setOverviewLoading(false);
+        }
       },
       (reason) => {
-        if (active) setOverviewError(message(reason));
+        if (active) {
+          setOverviewError(message(reason));
+          setOverviewLoading(false);
+        }
       },
     );
     return () => {
       active = false;
     };
-  }, []);
+  }, [overviewAttempt]);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (compact && selected && element && !element.open) element.showModal();
+  }, [compact, selected]);
+
+  useEffect(() => {
+    if (!mobile) {
+      setNavOpen(false);
+      navigationWasOpen.current = false;
+      return;
+    }
+    if (!navOpen) {
+      if (navigationWasOpen.current) menuButton.current?.focus();
+      navigationWasOpen.current = false;
+      return;
+    }
+    navigationWasOpen.current = true;
+    closeMenuButton.current?.focus();
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNavOpen(false);
+      if (event.key === "Tab") {
+        const nav = closeMenuButton.current?.closest("aside");
+        const focusable = nav?.querySelectorAll<HTMLElement>(
+          "a[href],button:not([disabled]),input:not([disabled])",
+        );
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [mobile, navOpen]);
+
+  function resetPreview() {
+    ++previewEpoch.current;
+    setSelected(undefined);
+    setPreview(undefined);
+    setPreviewError("");
+  }
+
+  function closePreview() {
+    if (dialog.current?.open) dialog.current.close();
+    resetPreview();
+  }
 
   function choose(value: string) {
     setQuestion(value);
-    setResult(undefined);
-    setError("");
   }
 
   async function search(value: string) {
-    if (!value.trim() || busy || !overview) return;
+    if (!value.trim() || inFlight.current || !overview || value.length > 512)
+      return;
+    inFlight.current = true;
+    closePreview();
     setQuestion(value);
     setSearched(value.trim());
     setResult(undefined);
     setError("");
     setExpanded(false);
     setBusy(true);
+    setNavOpen(false);
     const started = performance.now();
     try {
       setResult(await request<Result>("/query", value.trim()));
@@ -124,16 +231,19 @@ export function Showcase() {
     } catch (reason) {
       setError(message(reason));
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
 
-  async function openSource(source: Result["sources"][number]) {
+  async function openSource(source: Source) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     const epoch = ++previewEpoch.current;
+    setSelected(source);
     setPreview(undefined);
     setPreviewError("");
     setPreviewBusy(true);
-    dialog.current?.showModal();
     try {
       const value = await request<Preview>(
         "/sources/" + encodeURIComponent(source.id),
@@ -142,309 +252,547 @@ export function Showcase() {
     } catch (reason) {
       if (epoch === previewEpoch.current) setPreviewError(message(reason));
     } finally {
-      if (epoch === previewEpoch.current) setPreviewBusy(false);
+      inFlight.current = false;
+      setPreviewBusy(false);
     }
+  }
+
+  function retryOverview() {
+    if (overviewLoading) return;
+    setOverviewError("");
+    setOverviewLoading(true);
+    setOverviewAttempt((attempt) => attempt + 1);
+  }
+
+  const disabled = busy || previewBusy || !overview;
+  const documents = overview?.documents.filter((doc) =>
+    doc.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
+  );
+
+  function investigations() {
+    return (
+      <section className="showcase-examples" aria-label="Guided investigations">
+        <h2>Try an investigation</h2>
+        <div className="showcase-scenarios">
+          {scenarios.map(({ label, title, detail, question: value, Icon }) => (
+            <button
+              key={label}
+              type="button"
+              disabled={disabled}
+              className="showcase-scenario"
+              onClick={() => void search(value)}
+            >
+              <div className="showcase-scenario-top">
+                <span className="showcase-scenario-icon">
+                  <Icon aria-hidden="true" />
+                </span>
+                <ArrowUpRight aria-hidden="true" />
+              </div>
+              <small>{label}</small>
+              <strong>{title}</strong>
+              <span>{detail}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  function inspector() {
+    return (
+      <>
+        <div className="showcase-dialog-head">
+          <div className="showcase-inspector-label">
+            <BookOpen aria-hidden="true" />
+            <span>Source inspector</span>
+          </div>
+          {selected && (
+            <button
+              type="button"
+              className="showcase-icon-button"
+              onClick={closePreview}
+              aria-label="Close preview"
+            >
+              <X aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {!selected && (
+          <div className="showcase-inspector-empty">
+            <div className="showcase-empty-icon">
+              <FileText aria-hidden="true" />
+            </div>
+            <h3>Evidence, in context.</h3>
+            <p>Select a search result to inspect the exact source passage.</p>
+          </div>
+        )}
+        {selected && (
+          <div className="showcase-inspector-body">
+            <span className="showcase-source-chip">
+              <SourceIcon source={selected} /> Source passage
+            </span>
+            <h3>{preview?.title ?? selected.title}</h3>
+            <p className="showcase-locator">
+              {preview?.locator ?? selected.locator}
+            </p>
+            {previewBusy && (
+              <div className="showcase-loading" role="status">
+                <span className="showcase-spinner" /> Loading source…
+              </div>
+            )}
+            {previewError && (
+              <div className="showcase-alert" role="alert">
+                {previewError}
+                <button
+                  type="button"
+                  className="showcase-subtle-button"
+                  onClick={() => void openSource(selected)}
+                >
+                  Retry source <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            {preview && (
+              <>
+                <div className="showcase-verified">
+                  <CheckCircle2 aria-hidden="true" /> Verified current source
+                </div>
+                <pre>{preview.text}</pre>
+                <p className="showcase-inspector-note">
+                  Exact source excerpt · Authorization rechecked on access
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      </>
+    );
   }
 
   return (
     <div className="public-showcase">
-      <header className="showcase-top">
-        <a className="showcase-brand" href="/showcase">
-          <span>
-            <Layers />
-          </span>
-          Veridex
-        </a>
-        <span className="showcase-divider" />
-        <span className="showcase-top-label">Evidence workspace</span>
-        <div className="showcase-top-end">
-          <span className="showcase-live">
-            <i className={overview ? "online" : ""} />
-            {overview ? "Live demo" : "Demo"}
-          </span>
-          <a href="/" className="showcase-signin">
-            Private workspace <ArrowUpRight />
-          </a>
-        </div>
-      </header>
-      <main className="showcase-main">
-        <section className="showcase-intro">
-          <div>
-            <span className="showcase-kicker">
-              <ShieldCheck /> Read-only · Synthetic data
-            </span>
-            <h1>
-              Find the evidence.
-              <br />
-              <span>Verify the source.</span>
-            </h1>
-            <p>
-              Explore a live enterprise document intelligence pipeline. Search
-              approved versions of contracts, financial records, spreadsheets
-              and email attachments.
-            </p>
+      <div className="showcase-app">
+        <aside
+          className={"showcase-sidebar" + (navOpen ? " is-open" : "")}
+          aria-label="Workspace navigation"
+          role={mobile && navOpen ? "dialog" : undefined}
+          aria-modal={mobile && navOpen ? true : undefined}
+        >
+          <div className="showcase-sidebar-header">
+            <a className="showcase-brand" href="/showcase">
+              <span className="showcase-brand-symbol">
+                <Layers aria-hidden="true" />
+              </span>
+              <span>
+                veridex<span className="showcase-brand-dot">.</span>
+              </span>
+            </a>
+            <button
+              className="showcase-icon-button showcase-mobile-close"
+              type="button"
+              ref={closeMenuButton}
+              aria-label="Close navigation"
+              onClick={() => setNavOpen(false)}
+            >
+              <X aria-hidden="true" />
+            </button>
           </div>
-          <aside className="showcase-snapshot" aria-label="Live corpus">
+
+          <div className="showcase-corpus" aria-label="Live corpus">
+            <div className="showcase-corpus-icon">
+              <Database aria-hidden="true" />
+            </div>
             <div>
-              <Database /> <strong>Meridian / Project Horizon</strong>
+              <strong>Project Horizon</strong>
+              <small>Meridian · Synthetic</small>
             </div>
-            <small>Fictional enterprise knowledge base</small>
-            <div className="showcase-counts">
-              <div>
-                <strong>{overview?.documents.length ?? "—"}</strong>
-                <span>Current documents</span>
-              </div>
-              <div>
-                <strong>{overview?.passage_count ?? "—"}</strong>
-                <span>Indexed passages</span>
-              </div>
-            </div>
-            <span className="showcase-snapshot-foot">
-              <ShieldCheck /> Version-aware, access-scoped retrieval
-            </span>
-          </aside>
-        </section>
-        {overviewError && (
-          <p className="showcase-alert" role="alert">
-            {overviewError}
-          </p>
-        )}
-        <div className="showcase-layout">
-          <section className="showcase-work">
-            <h2>
-              <Search /> Search the knowledge base
-            </h2>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                void search(question);
+          </div>
+
+          <nav className="showcase-nav" aria-label="Workspace">
+            <button
+              className="showcase-nav-item is-active"
+              type="button"
+              onClick={() => {
+                setNavOpen(false);
+                questionInput.current?.focus();
               }}
-              className="showcase-search"
             >
-              <label htmlFor="showcase-question">Question or keywords</label>
-              <div>
-                <input
-                  id="showcase-question"
-                  value={question}
-                  maxLength={512}
-                  required
-                  disabled={busy}
-                  placeholder="e.g. CTR-044 supplier agreement"
-                  onChange={(event) => choose(event.target.value)}
+              <Search aria-hidden="true" /> Evidence search
+              <ChevronRight aria-hidden="true" />
+            </button>
+            <div className="showcase-library">
+              <button
+                type="button"
+                className="showcase-nav-item"
+                aria-expanded={library}
+                onClick={() => setLibrary(!library)}
+                disabled={!overview}
+                aria-label={
+                  library
+                    ? "Hide documents"
+                    : "View " + (overview?.documents.length ?? 0) + " documents"
+                }
+              >
+                <BookOpen aria-hidden="true" /> Document library
+                <span className="showcase-nav-count">
+                  {overview?.documents.length ?? "–"}
+                </span>
+                <ChevronDown
+                  className={library ? "is-rotated" : ""}
+                  aria-hidden="true"
                 />
-                <button disabled={busy || !overview || !question.trim()}>
-                  {busy ? "Searching…" : "Find evidence"} <ArrowRight />
-                </button>
-              </div>
-            </form>
-            <div className="showcase-examples">
-              <h3>Try a guided investigation</h3>
-              {scenarios.map(
-                ({ label, title, detail, question: value, Icon }) => (
-                  <button
-                    key={label}
-                    disabled={busy || !overview}
-                    className="showcase-scenario"
-                    onClick={() => void search(value)}
+              </button>
+              {library && overview && (
+                <div className="showcase-library-content">
+                  <label
+                    className="showcase-sr-only"
+                    htmlFor="showcase-library-filter"
                   >
-                    <span className="showcase-scenario-icon">
-                      <Icon />
-                    </span>
-                    <span>
-                      <small>{label}</small>
-                      <strong>{title}</strong>
-                      <span>{detail}</span>
-                    </span>
-                    <ChevronRight />
-                  </button>
-                ),
-              )}
-            </div>
-            <div
-              className="showcase-results"
-              aria-live="polite"
-              aria-busy={busy}
-            >
-              <h3>
-                <BookOpen /> Evidence sources{" "}
-                {result && <span>{result.sources.length}</span>}
-              </h3>
-              {busy && (
-                <p className="showcase-empty">
-                  Searching live indexed publications…
-                </p>
-              )}
-              {error && (
-                <p className="showcase-alert" role="alert">
-                  {error}
-                </p>
-              )}
-              {!busy && !error && !result && (
-                <p className="showcase-empty">
-                  Run a search to inspect the matching source passages.
-                </p>
-              )}
-              {result && (
-                <>
-                  <p className="showcase-result-note">
-                    {result.sources.length ? (
-                      <>
-                        Live results for “{searched}” ·{" "}
-                        {(elapsed / 1000).toFixed(1)} s<br />
-                        Ranked source passages, not a generated answer.
-                      </>
-                    ) : (
-                      "No matching evidence was returned."
-                    )}
-                  </p>
-                  {result.sources
-                    .slice(0, expanded ? undefined : 6)
-                    .map((source) => (
-                      <button
-                        key={source.id}
-                        className="showcase-citation"
-                        onClick={() => void openSource(source)}
-                      >
-                        <FileText />
-                        <span>
-                          <strong>{source.title}</strong>
-                          <small>{source.locator}</small>
-                        </span>
-                        <ArrowUpRight />
-                      </button>
-                    ))}
-                  {result.sources.length > 6 && (
-                    <button
-                      className="showcase-more"
-                      onClick={() => setExpanded(!expanded)}
-                    >
-                      {expanded
-                        ? "Show fewer sources"
-                        : "Show all " + result.sources.length + " sources"}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          </section>
-          <aside className="showcase-side">
-            <section>
-              <h2>How the evidence is verified</h2>
-              <ol className="showcase-pipeline">
-                <li>
-                  <strong>Ingest & extract</strong>
-                  <span>Parse documents, tables and attachments.</span>
-                </li>
-                <li>
-                  <strong>Publish current versions</strong>
-                  <span>Validate chunks and index integrity.</span>
-                </li>
-                <li>
-                  <strong>Retrieve & verify</strong>
-                  <span>
-                    Rank permitted sources and recheck authorization before
-                    release.
-                  </span>
-                </li>
-              </ol>
-              <p className="showcase-note">
-                This live free-tier demo uses lexical BM25 retrieval and
-                evidence ranking. The separate OpenAI RAG qualification is
-                documented in the repository.
-              </p>
-            </section>
-            <section className="showcase-library">
-              <h2>Document library</h2>
-              <p>
-                Only reviewed current synthetic publications are available here.
-              </p>
-              {overview && (
-                <>
-                  <button
-                    className="showcase-more"
-                    aria-expanded={library}
-                    onClick={() => setLibrary(!library)}
-                  >
-                    {library
-                      ? "Hide documents"
-                      : "View " + overview.documents.length + " documents"}
-                  </button>
-                  {library && (
-                    <ul>
-                      {overview.documents.map((doc, i) => (
-                        <li key={i}>
-                          <FileText />
+                    Filter documents
+                  </label>
+                  <input
+                    id="showcase-library-filter"
+                    placeholder="Filter documents…"
+                    value={libraryFilter}
+                    onChange={(event) => setLibraryFilter(event.target.value)}
+                  />
+                  <ul>
+                    {documents?.map((doc, i) => (
+                      <li key={doc.title + doc.version + i}>
+                        <button
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => void search(doc.title)}
+                        >
+                          <FileText aria-hidden="true" />
                           <span>
-                            {doc.title}
+                            <strong>{doc.title}</strong>
                             <small>
                               Version {doc.version} · {doc.passages} passages
                             </small>
                           </span>
-                        </li>
-                      ))}
-                    </ul>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {!documents?.length && (
+                    <p className="showcase-library-empty">
+                      No matching documents.
+                    </p>
                   )}
-                </>
+                </div>
               )}
-            </section>
-            <section>
-              <h2>Engineering evidence</h2>
-              <p>
-                Architecture, security gates, evaluation and deployment
-                documentation.
-              </p>
-              <a
-                className="showcase-repository"
-                href="https://github.com/NagaRamya1531-tech/Veridex"
-                target="_blank"
-                rel="noreferrer"
-              >
-                View GitHub repository <ArrowUpRight />
-              </a>
-            </section>
-          </aside>
-        </div>
-      </main>
-      <footer className="showcase-footer">
-        <span>Veridex · Portfolio project by Naga Ramya Gurrala</span>
-        <span>Fictional data · No uploads or paid inference</span>
-      </footer>
-      <dialog
-        className="showcase-dialog"
-        ref={dialog}
-        aria-label="Source preview"
-        onClose={() => {
-          ++previewEpoch.current;
-          setPreview(undefined);
-          setPreviewError("");
-          setPreviewBusy(false);
-        }}
-      >
-        <div className="showcase-dialog-head">
-          <span>
-            <ShieldCheck /> Verified source excerpt
-          </span>
+            </div>
+            <button
+              className="showcase-nav-item"
+              type="button"
+              aria-expanded={engineering}
+              onClick={() => setEngineering(!engineering)}
+            >
+              <ShieldCheck aria-hidden="true" /> How it works
+              <ChevronDown
+                className={engineering ? "is-rotated" : ""}
+                aria-hidden="true"
+              />
+            </button>
+            {engineering && (
+              <div className="showcase-engineering">
+                <p>
+                  Parse and normalize documents, publish verified versions, rank
+                  authorized passages, then recheck source access.
+                </p>
+                <a
+                  href="https://github.com/NagaRamya1531-tech/Veridex/blob/main/docs/PORTFOLIO_CASE_STUDY.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Engineering case study <ArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+            )}
+          </nav>
+
+          <div className="showcase-sidebar-bottom">
+            <div
+              className="showcase-counts"
+              aria-label="Indexed corpus metrics"
+            >
+              <div>
+                <strong>{overview?.documents.length ?? "—"}</strong>
+                <span>Documents</span>
+              </div>
+              <div>
+                <strong>{overview?.passage_count ?? "—"}</strong>
+                <span>Passages</span>
+              </div>
+            </div>
+            <div className="showcase-scope">
+              <ShieldCheck aria-hidden="true" />
+              <span>Read-only · Reviewed current versions</span>
+            </div>
+            <a
+              className="showcase-nav-item"
+              href="https://github.com/NagaRamya1531-tech/Veridex"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <GitBranch aria-hidden="true" /> GitHub repository
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+            <div className="showcase-credit">Built by Naga Ramya Gurrala</div>
+          </div>
+        </aside>
+        {navOpen && (
           <button
-            onClick={() => dialog.current?.close()}
-            aria-label="Close preview"
-          >
-            <X />
-          </button>
+            type="button"
+            className="showcase-nav-overlay"
+            aria-label="Dismiss navigation"
+            tabIndex={-1}
+            onClick={() => setNavOpen(false)}
+          />
+        )}
+
+        <div className="showcase-main" inert={mobile && navOpen}>
+          <header className="showcase-top">
+            <div className="showcase-breadcrumb">
+              <button
+                type="button"
+                className="showcase-icon-button showcase-menu"
+                ref={menuButton}
+                aria-label="Open navigation"
+                aria-expanded={navOpen}
+                onClick={() => setNavOpen(true)}
+              >
+                <Menu aria-hidden="true" />
+              </button>
+              <span className="showcase-breadcrumb-product">Workspace</span>
+              <ChevronRight aria-hidden="true" />
+              <strong>Evidence search</strong>
+              <span className="showcase-mobile-brand">
+                veridex<span>.</span>
+              </span>
+            </div>
+            <div className="showcase-top-end">
+              <span className="showcase-live">
+                <i className={overview ? "online" : ""} />
+                {overview
+                  ? "Live demo"
+                  : overviewLoading
+                    ? "Connecting"
+                    : "Offline"}
+              </span>
+              <a href="/" className="showcase-signin">
+                Private <span>workspace</span>{" "}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+          </header>
+
+          <main className="showcase-content">
+            <div className="showcase-work">
+              <div className="showcase-intro">
+                <p className="showcase-eyebrow">
+                  <Database aria-hidden="true" /> MERIDIAN / PROJECT HORIZON
+                </p>
+                <h1>
+                  Find the evidence.
+                  <br />
+                  <span>Verify the source.</span>
+                </h1>
+                <p className="showcase-description">
+                  Search approved contracts, financial records, spreadsheets and
+                  email attachments. Every result leads to its original source
+                  passage.
+                </p>
+                {overview && (
+                  <p className="showcase-mobile-metrics">
+                    {overview.documents.length} documents ·{" "}
+                    {overview.passage_count} searchable passages
+                  </p>
+                )}
+              </div>
+
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void search(question);
+                }}
+                className="showcase-search"
+              >
+                <label htmlFor="showcase-question">Question or keywords</label>
+                <div className="showcase-search-box">
+                  <Search aria-hidden="true" />
+                  <input
+                    id="showcase-question"
+                    ref={questionInput}
+                    value={question}
+                    maxLength={512}
+                    required
+                    disabled={busy}
+                    placeholder="Ask a question about Project Horizon…"
+                    onChange={(event) => choose(event.target.value)}
+                  />
+                  <button type="submit" disabled={disabled || !question.trim()}>
+                    {busy ? "Searching…" : "Find evidence"}{" "}
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="showcase-search-meta">
+                  <span>
+                    <ShieldCheck aria-hidden="true" /> Access-scoped retrieval
+                  </span>
+                  <span>BM25 · No generated answers</span>
+                </div>
+              </form>
+
+              {overviewError && (
+                <div className="showcase-alert" role="alert">
+                  {overviewError}
+                  <button
+                    type="button"
+                    className="showcase-subtle-button"
+                    onClick={retryOverview}
+                  >
+                    Reconnect <ArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              {!searched && investigations()}
+
+              <section
+                className="showcase-results"
+                aria-live="polite"
+                aria-busy={busy}
+              >
+                <div className="showcase-results-heading">
+                  <h2>
+                    Evidence sources{" "}
+                    {result && <span>{result.sources.length}</span>}
+                  </h2>
+                  {result && (
+                    <span className="showcase-latency">
+                      {(elapsed / 1000).toFixed(1)} s
+                    </span>
+                  )}
+                </div>
+                {busy && (
+                  <div className="showcase-loading" role="status">
+                    <span className="showcase-spinner" />
+                    Searching live indexed publications…
+                  </div>
+                )}
+                {error && (
+                  <div className="showcase-alert" role="alert">
+                    {error}
+                    <button
+                      type="button"
+                      className="showcase-subtle-button"
+                      disabled={disabled}
+                      onClick={() => void search(searched)}
+                    >
+                      Retry search <ArrowRight aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+                {!busy && !error && !result && (
+                  <div className="showcase-empty">
+                    <div className="showcase-empty-icon">
+                      <Search aria-hidden="true" />
+                    </div>
+                    <div>
+                      <strong>Start with a question</strong>
+                      <p>Matching source passages will appear here.</p>
+                    </div>
+                  </div>
+                )}
+                {result && (
+                  <>
+                    <p className="showcase-result-note">
+                      {result.sources.length ? (
+                        <>
+                          Live results for “{searched}” · Ranked source
+                          passages, not a generated answer.
+                        </>
+                      ) : (
+                        "No matching evidence was returned."
+                      )}
+                    </p>
+                    <div className="showcase-citations">
+                      {result.sources
+                        .slice(0, expanded ? undefined : 6)
+                        .map((source) => (
+                          <button
+                            key={source.id}
+                            type="button"
+                            className={
+                              "showcase-citation" +
+                              (selected?.id === source.id ? " is-selected" : "")
+                            }
+                            disabled={previewBusy}
+                            aria-pressed={selected?.id === source.id}
+                            onClick={() => void openSource(source)}
+                          >
+                            <span className="showcase-result-icon">
+                              <SourceIcon source={source} />
+                            </span>
+                            <span className="showcase-citation-text">
+                              <strong>{source.title}</strong>
+                              <small>{source.locator}</small>
+                            </span>
+                            <ChevronRight aria-hidden="true" />
+                          </button>
+                        ))}
+                    </div>
+                    {result.sources.length > 6 && (
+                      <button
+                        type="button"
+                        className="showcase-more"
+                        aria-expanded={expanded}
+                        onClick={() => setExpanded(!expanded)}
+                      >
+                        {expanded
+                          ? "Show fewer sources"
+                          : "Show all " + result.sources.length + " sources"}
+                        <ChevronDown
+                          className={expanded ? "is-rotated" : ""}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+                  </>
+                )}
+              </section>
+              {searched && investigations()}
+              <footer className="showcase-footer">
+                Fictional data · No uploads or paid inference
+              </footer>
+            </div>
+            {!compact && (
+              <aside
+                className="showcase-inspector"
+                aria-label="Source preview"
+                aria-live="polite"
+              >
+                {inspector()}
+              </aside>
+            )}
+          </main>
         </div>
-        {previewBusy && <p role="status">Loading source…</p>}
-        {previewError && (
-          <p role="alert" className="showcase-alert">
-            {previewError}
-          </p>
-        )}
-        {preview && (
-          <>
-            <h2>{preview.title}</h2>
-            <p>{preview.locator}</p>
-            <pre>{preview.text}</pre>
-          </>
-        )}
-      </dialog>
+      </div>
+      {compact && (
+        <dialog
+          className="showcase-dialog"
+          ref={dialog}
+          aria-label="Source preview"
+          onCancel={(event) => {
+            event.preventDefault();
+            closePreview();
+          }}
+        >
+          {inspector()}
+        </dialog>
+      )}
     </div>
   );
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## M24 · Evidence workspace redesign · Verified
+
+- Replace the anonymous showcase landing layout with a focused research app shell, a document library with local filtering, guided investigations, inline desktop evidence inspection and responsive mobile dialogs. No API, database, provider, dependency or authorization change. M24 owner, exact-code CI, screenshot review, live HTTPS smoke, authenticated regression and desktop/mobile hosted evidence flows passed. Existing trial service updated in place. See [M24](docs/milestones/M24.md).
+
 ## M23 · Public showcase · Verified
 
 - Added pinned synthetic read-only retrieval and source preview, separate public capacity controls, guided evidence UI, and release gates. Owner and exact-code CI gates passed; live HTTPS, desktop/mobile, role isolation, rate and capacity limits, principal kill switch and persistent restart passed on the existing trial service. Public demo: https://workspace-showcase.up.railway.app/showcase. See [M23](docs/milestones/M23.md).
