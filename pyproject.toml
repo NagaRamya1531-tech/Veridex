@@ -24,7 +24,7 @@ dependencies = [
 dataset = [
     "openpyxl>=3.1.5",
     "pdfplumber>=0.11.11",
-    "pillow>=13.0.0",
+    "pillow==13.1.0.dev0",
     "pypdf>=7.2.0",
     "pypdfium2>=5.15.2",
     "python-docx>=1.2.0",
@@ -40,6 +40,11 @@ dev = [
 embeddings = [
     "openai>=3.63.0",
 ]
+
+# Temporary verified upstream security fix: CVE-2026-137940. Replace with
+# a patched stable release after its publication and full regression gates.
+[tool.uv.sources]
+pillow = { git = "https://github.com/python-pillow/Pillow.git", rev = "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

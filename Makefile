@@ -94,3 +94,8 @@ gate-M16: demo-build
 	$(M07_RUN) mypy src scripts/demo*.py
 	$(M07_RUN) python scripts/demo.py gate
 	$(MAKE) gate-M15
+
+.PHONY: gate-M17
+gate-M17: gate-M16
+	$(M07_RUN) pytest -q tests/test_pillow_security.py
+	apps/web/node_modules/.bin/prettier --check apps/web/src/main.tsx apps/web/src/demo.tsx apps/web/src/styles.css apps/web/src/demo.css apps/web/demo.spec.ts

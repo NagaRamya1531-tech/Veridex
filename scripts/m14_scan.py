@@ -32,8 +32,9 @@ def scan() -> list[list[str]]:
 if __name__ == "__main__":
     actual = scan()
     # Reviewed at 17490bd: 65 checksum findings plus the mock provider fixture.
+    # M17.1 adds only the public full upstream Pillow revision in pyproject.toml.
     expected = (
-        79654538284522098094196345798338061296969803670639322365136808738835009961537
+        37820655429389925670306890923356248461983928845248266090599253630592462675063
     )
     if int.from_bytes(sha256(json.dumps(actual).encode()).digest()) != expected:
         raise SystemExit("Secret findings changed. Review locally.")
