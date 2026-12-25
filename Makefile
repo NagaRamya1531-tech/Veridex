@@ -157,3 +157,16 @@ showcase-M23:
 # revocation checks. The anonymous hosted HTTPS acceptance gate is separate.
 gate-M23:
 	env -u OPENAI_API_KEY $(MAKE) gate-M22 showcase-M23
+
+.PHONY: ui-M24 gate-M24
+# The real, isolated Chromium tests run in the inherited M13/M14 gates.
+# Require their visual evidence alongside the locked build and formatting.
+ui-M24:
+	npm --prefix apps/web run typecheck
+	apps/web/node_modules/.bin/prettier --check apps/web/src/showcase.tsx apps/web/src/showcase.css apps/web/showcase.spec.ts
+	@for path in showcase-desktop showcase-evidence showcase-mobile showcase-mobile-evidence; do test -s ".veridex/$$path.png" || exit 1; done
+
+gate-M24:
+	@rm -f .veridex/showcase-desktop.png .veridex/showcase-evidence.png .veridex/showcase-mobile.png .veridex/showcase-mobile-evidence.png
+	env -u OPENAI_API_KEY $(MAKE) gate-M23 ui-M24
+	@echo "M24 OWNER GATE PASSED"

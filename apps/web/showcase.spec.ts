@@ -14,6 +14,7 @@ test("anonymous evidence search, verified preview, responsive and private bounda
       calls.push(request.url());
     }
   });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url + "/showcase");
   await expect(
     page.getByRole("heading", {
@@ -21,10 +22,26 @@ test("anonymous evidence search, verified preview, responsive and private bounda
     }),
   ).toBeVisible();
   await expect(page.getByText("Live demo", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("complementary", { name: "Source preview" }),
+  ).toBeVisible();
+  await page.screenshot({ path: "../../.veridex/showcase-desktop.png" });
+
   await page.getByRole("button", { name: /View \d+ documents/ }).click();
   await expect(
     page.getByText(/Version \d+ · \d+ passages/).first(),
   ).toBeVisible();
+  const libraryFilter = page.getByLabel("Filter documents");
+  const initialCalls = calls.length;
+  await libraryFilter.fill("!nonexistent-document!");
+  await expect(page.getByText("No matching documents.")).toBeVisible();
+  await libraryFilter.clear();
+  await expect(
+    page.getByText(/Version \d+ · \d+ passages/).first(),
+  ).toBeVisible();
+  expect(calls.length).toBe(initialCalls);
+  await page.getByRole("button", { name: "Hide documents" }).click();
+
   expect(
     await page.request.get(url + "/v1/workspace").then((r) => r.status()),
   ).toBe(401);
@@ -41,10 +58,24 @@ test("anonymous evidence search, verified preview, responsive and private bounda
   const citation = page.locator(".showcase-citation").first();
   await expect(citation).toBeVisible();
   await citation.click();
-  const preview = page.getByRole("dialog", { name: "Source preview" });
-  await expect(preview.locator("pre")).toContainText(/budget/i);
-  await page.keyboard.press("Escape");
-  await expect(preview).not.toBeVisible();
+  const desktopPreview = page.getByRole("complementary", {
+    name: "Source preview",
+  });
+  await expect(desktopPreview.locator("pre")).toContainText(/budget/i);
+  await expect(citation).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("dialog", { name: "Source preview" }),
+  ).toHaveCount(0);
+  await expect(
+    desktopPreview.getByText("Verified current source"),
+  ).toBeVisible();
+  await page.screenshot({ path: "../../.veridex/showcase-evidence.png" });
+  await desktopPreview.getByRole("button", { name: "Close preview" }).click();
+  await expect(desktopPreview.locator("pre")).toHaveCount(0);
+  await expect(citation).toHaveAttribute("aria-pressed", "false");
+
+  // On compact widths the same exact preview is a native modal, not an
+  // invisible desktop panel; check horizontal geometry and keyboard dismissal.
   await page.setViewportSize({ width: 375, height: 812 });
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -52,15 +83,94 @@ test("anonymous evidence search, verified preview, responsive and private bounda
   await expect(
     page.getByRole("button", { name: /Verify a budget change/ }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const nav = page.getByRole("dialog", { name: "Workspace navigation" });
+  await expect(nav).toBeVisible();
+  await expect(
+    nav.getByRole("button", { name: "Close navigation" }),
+  ).toBeFocused();
+  await nav.getByRole("button", { name: /View \d+ documents/ }).click();
+  await expect(
+    nav.getByText(/Version \d+ · \d+ passages/).first(),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(nav).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Open navigation" }),
+  ).toBeFocused();
+  await page.screenshot({ path: "../../.veridex/showcase-mobile.png" });
+
   await page.getByLabel("Question or keywords").fill("budget");
   await page.getByRole("button", { name: "Find evidence" }).click();
   await expect(page.locator(".showcase-citation").first()).toBeVisible();
   await page.locator(".showcase-citation").first().click();
+  const preview = page.getByRole("dialog", { name: "Source preview" });
   await expect(preview.locator("pre")).toContainText(/budget/i);
-  await page.getByRole("button", { name: "Close preview" }).click();
+  expect((await preview.boundingBox())!.width).toBeLessThanOrEqual(375);
+  await page.screenshot({
+    path: "../../.veridex/showcase-mobile-evidence.png",
+  });
+  await page.keyboard.press("Escape");
+  await expect(preview).not.toBeVisible();
+  await page.locator(".showcase-citation").first().click();
+  await expect(preview.locator("pre")).toContainText(/budget/i);
+  await preview.getByRole("button", { name: "Close preview" }).click();
+  await expect(preview).not.toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
-  expect(calls.length).toBeGreaterThanOrEqual(5);
+  expect(calls.length).toBeGreaterThanOrEqual(6);
   expect(errors).toEqual([]);
+});
+
+test("explicit reconnect and retry preserve evidence and request scope", async ({
+  page,
+}) => {
+  const url = process.env.SHOWCASE_URL!;
+  let overviewFailed = false;
+  let queryFailed = false;
+  let sourceFailed = false;
+  // Inject one transport failure at each UI boundary; subsequent requests
+  // continue to the real isolated API, never mocked evidence.
+  await page.route("**/v1/showcase", async (route) => {
+    if (!overviewFailed) {
+      overviewFailed = true;
+      await route.fulfill({ status: 503, body: "{}" });
+    } else await route.continue();
+  });
+  await page.route("**/v1/showcase/query", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ question: "budget" });
+    expect(route.request().headers().authorization).toBeUndefined();
+    if (!queryFailed) {
+      queryFailed = true;
+      await route.fulfill({ status: 429, body: "{}" });
+    } else await route.continue();
+  });
+  await page.route("**/v1/showcase/sources/*", async (route) => {
+    expect(route.request().headers().authorization).toBeUndefined();
+    if (!sourceFailed) {
+      sourceFailed = true;
+      await route.fulfill({ status: 404, body: "{}" });
+    } else await route.continue();
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url + "/showcase");
+  await expect(page.getByRole("button", { name: "Reconnect" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Find evidence" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Reconnect" }).click();
+  await expect(page.getByText("Live demo", { exact: true })).toBeVisible();
+  await page.getByLabel("Question or keywords").fill("budget");
+  await page.getByRole("button", { name: "Find evidence" }).click();
+  await expect(page.getByRole("alert")).toContainText("request limit");
+  await page.getByRole("button", { name: "Retry search" }).click();
+  await expect(page.getByText(/Live results for/)).toBeVisible();
+  await page.locator(".showcase-citation").first().click();
+  const preview = page.getByRole("complementary", { name: "Source preview" });
+  await expect(preview.getByRole("alert")).toContainText("unavailable");
+  await expect(preview.locator("pre")).toHaveCount(0);
+  await preview.getByRole("button", { name: "Retry source" }).click();
+  await expect(preview.locator("pre")).toContainText(/budget/i);
+  expect(overviewFailed && queryFailed && sourceFailed).toBeTruthy();
 });

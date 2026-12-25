@@ -106,6 +106,10 @@ jobs:
           path: |
             .veridex/overview.png
             .veridex/mobile.png
+            .veridex/showcase-desktop.png
+            .veridex/showcase-evidence.png
+            .veridex/showcase-mobile.png
+            .veridex/showcase-mobile-evidence.png
           if-no-files-found: error
       - name: Check the public Make commands on an isolated runner
         run: |
@@ -137,3 +141,5 @@ jobs:
         run: make reliability-M22
       - name: Verify M23 public showcase boundary and frontend formatting
         run: make showcase-M23
+      - name: Verify M24 redesigned evidence workspace and screenshot evidence
+        run: make ui-M24
