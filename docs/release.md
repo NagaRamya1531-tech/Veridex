@@ -3,7 +3,12 @@
 Use a trusted development host with Python 3.11, uv 0.12.19, matching
 PostgreSQL server and client tools on PATH, Tesseract English, Node 22,
 Chromium for the locked Playwright version, Docker Compose v2+ with
-BuildKit, curl and free loopback port 8000. Prepare the verified release
+BuildKit, curl and free loopback port 8000. While the temporary upstream
+Pillow source pin is in use, install a C compiler, pkg-config, JPEG and
+zlib development headers, and the TIFF, FreeType, LCMS and WebP libraries
+required by the image tooling (see the Quality workflow for Ubuntu).
+On macOS use the corresponding Homebrew packages and Command Line Tools.
+The lock selects a pinned upstream security fix, not a released wheel. Prepare the verified release
 files under datasets/raw/v0.1.0 and the checksum-verified tokenizer as in
 the Quality workflow. Install Chromium with
 `apps/web/node_modules/.bin/playwright install chromium` after

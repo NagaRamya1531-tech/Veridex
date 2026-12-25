@@ -8,8 +8,24 @@ test("Meridian current evidence, isolation, trials and approval", async ({
     page.getByRole("button", { name, exact: typeof name === "string" });
   await page.goto(url + "/demo");
   await expect(page.getByText("10", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Current evidence" }),
+  ).toBeVisible();
+  await expect(button("Start research")).toBeVisible();
+  await button("Budget utilization").click();
+  await expect(page.getByLabel("Question")).toHaveValue(
+    "What percentage of the approved budget has been used?",
+  );
+  await button("Overview").click();
+  await page.locator(".recent-link").first().click();
+  await expect(page.getByLabel("Filter documents")).not.toHaveValue("");
+  await expect(page.locator(".doc").first()).toBeVisible();
+  await button("Clear filter").click();
+  await button("Overview").click();
   await button("Ask Veridex").focus();
   await page.keyboard.press("Enter");
+  const evidence = page.getByRole("region", { name: "Evidence sources" });
+  await expect(evidence).toContainText("Sources will appear after a query.");
   for (const [q, a] of [
     [/contract ceiling/, "900,000.00"],
     [/remaining budget/, "1800000.00"],
@@ -20,14 +36,25 @@ test("Meridian current evidence, isolation, trials and approval", async ({
   ] as const) {
     await button(q).click();
     await button("Ask").click();
-    await expect(page.locator("article")).toContainText(a);
+    await expect(page.locator(".answer-panel")).toContainText(a);
   }
+  await expect(evidence.locator(".citation").first()).toBeVisible();
   await button(/supplier agreement.*v2/)
     .first()
     .click();
   await expect(page.getByRole("dialog")).toContainText("900,000");
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.getByLabel("Question").fill("New question");
+  await expect(evidence.locator(".citation")).toHaveCount(0);
+  await expect(evidence).toContainText("Sources will appear after a query.");
   await button("Document library").click();
+  const filter = page.getByLabel("Filter documents");
+  await filter.fill("ZZZ no document match ZZZ");
+  await expect(page.getByText("No matching documents.")).toBeVisible();
+  await expect(page.locator(".doc")).toHaveCount(0);
+  await button("Clear filter").click();
+  await expect(page.locator(".doc").first()).toBeVisible();
   await expect(button("Upload document")).toHaveCount(0);
   const version = await page.request
     .get(url + "/v1/workspace", { headers: { Authorization: "Bearer reader" } })
@@ -51,6 +78,10 @@ test("Meridian current evidence, isolation, trials and approval", async ({
   await role.selectOption("outsider");
   await expect(page.getByText("No documents in this corpus.")).toBeVisible();
   await expect(page.locator(".citation")).toHaveCount(0);
+  await button("Ask Veridex").click();
+  await expect(
+    page.getByRole("region", { name: "Evidence sources" }),
+  ).toContainText("Sources will appear after a query.");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);

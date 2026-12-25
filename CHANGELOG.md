@@ -1,5 +1,11 @@
 # Changelog
 
+## M17 · Evidence workspace redesign · Acceptance pending CI
+
+- M17.1: pinned the genuine upstream Pillow source correction for CVE-2026-137940, regenerated the lock, added a targeted arithmetic regression and CI source-build prerequisites. No advisory suppression. The upstream development release is temporary pending a patched stable version and full gate verification.
+- Redesigned the local research experience around a dedicated answer/evidence split, source drawer, current document shortcuts and title filtering. Distinguished workspace navigation from the engineering console.
+- Retained backend authorization, local-only demo identity, uploads and approval workflows. Locked frontend build, formatting and fixture-backed visual smoke passed. Full hosted Quality and integration browser checks are required before acceptance. See [M17](docs/milestones/M17.md).
+
 ## M16 · Interactive demo · Host gate passed
 
 - Added a local Meridian workspace, explicit synthetic upload consent, job and approval controls, evidence previews and recorded policy comparisons.
