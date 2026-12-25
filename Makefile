@@ -146,3 +146,14 @@ reliability-M22:
 # index. The live hosted latency/trace/authorization gate remains separate.
 gate-M22:
 	env -u OPENAI_API_KEY $(MAKE) gate-M20 cloud-M21 reliability-M22
+
+.PHONY: showcase-M23 gate-M23
+showcase-M23:
+	$(M07_RUN) mypy src scripts/showcase_smoke.py
+	$(M07_RUN) pytest -q tests/test_public_showcase.py
+	apps/web/node_modules/.bin/prettier --check apps/web/src/main.tsx apps/web/src/showcase.tsx apps/web/src/showcase.css apps/web/showcase.spec.ts
+
+# Inherited real PostgreSQL/browser pipeline also runs M23 public parity and
+# revocation checks. The anonymous hosted HTTPS acceptance gate is separate.
+gate-M23:
+	env -u OPENAI_API_KEY $(MAKE) gate-M22 showcase-M23

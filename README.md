@@ -6,19 +6,24 @@ Veridex is an independent AI engineering portfolio project for **Finance, Legal,
 
 [![Quality](https://github.com/NagaRamya1531-tech/Veridex/actions/workflows/quality.yml/badge.svg)](https://github.com/NagaRamya1531-tech/Veridex/actions/workflows/quality.yml)
 
+**[Open the live Veridex showcase](https://workspace-showcase.up.railway.app/showcase)** — no account or API key required.
+
 [Problem & solution](#problem--solution) · [Demo](#interactive-demo) · [Architecture](#architecture) · [Benchmarks](#verified-benchmarks) · [Engineering documentation](#engineering-documentation)
 
 ## At a glance
 
 | Measured result | Scope |
 |---|---|
+| **Live public demo** | 11 reviewed synthetic documents / 21 current indexed passages; three hosted searches and cited previews verified (M23) |
+| **24 / 24 cases passed** | Frozen synthetic OpenAI RAG qualification; citation support, abstention and correctness 1.00 (M19) |
+| **2.67–2.95 s** | Three public HTTPS retrieval samples, established client; not a latency SLA (M23) |
 | **95.24% Recall@10** | BM25, 14 answerable held-out Meridian questions (M12) |
 | **218 tests passed, zero skipped** | PostgreSQL-enabled cumulative Mac host gate (M16) |
 | **348.62 ms p95** | 30 authorized requests within a 40-request warm local rehearsal at concurrency 4 (M16) |
 | **0 restricted assets returned** | M12 static held-out denial cases; separate live RLS tests |
 | **120 / 112 reproducible rows** | M12 / M15 deterministic evaluation replay, excluding timing |
 
-These are measured local and offline results, not production SLAs or general LLM answer accuracy. See the full benchmark tables and limitations below.
+These measurements span local, offline, bounded live-provider and hosted synthetic checks; none are production SLAs or general LLM answer accuracy. See the full benchmark tables and limitations below.
 
 ## Problem & solution
 
@@ -42,6 +47,15 @@ The serving path deliberately retains a conventional BM25-based approach. Advanc
 <a id="interactive-portfolio-demo--m16"></a>
 
 ## Interactive demo
+
+**[Launch the public evidence workspace](https://workspace-showcase.up.railway.app/showcase).** No sign-in required. Try the guided scenarios for an approved workbook change, an inspection email's PDF attachment, or the current supplier agreement. Open any citation to inspect the actual source excerpt and version. This is real version-aware retrieval from the hosted synthetic corpus, not hardcoded output.
+
+The read-only showcase is isolated from the authenticated workspace: no uploads,
+write grants, private inbox access or paid provider requests. The hosted app
+runs on Railway with a managed Supabase PostgreSQL registry and persistent
+Qdrant index, on a single free/trial instance. See [M23 release evidence](docs/milestones/M23.md).
+Live public retrieval uses BM25, not paid inference. The separate M19 live
+OpenAI RAG qualification is reported in [its milestone evidence](docs/milestones/M19.md).
 
 ![Veridex owner dashboard with twelve visible documents after a verified browser test](docs/images/m16/overview.png)
 
@@ -196,10 +210,10 @@ uv run --locked --group dataset --group embeddings pytest
 Configure a disposable database and restricted role connections as described in the [worker guide](docs/workers.md). For the full cumulative gate, prepare the verified local raw release, tokenizer, PostgreSQL tools, Chromium and Docker as described in the [release guide](docs/release.md), stop the demo and run:
 
 ```bash
-make gate-M16
+make gate-M23
 ```
 
-M00–M16 are merged; the cumulative Mac host gate and hosted CI passed. Focused reruns overlap the main 218-test suite and are not added to its count. A local gate does not establish managed deployment or live-provider quality.
+M23 extends the cumulative owner and CI gates with public access, real browser tests, a cloud image and previous accepted M19 evidence replay (no new provider calls). Focused reruns overlap the main test suite and are not added to its count. The hosted checks and operational evidence are documented separately in [M23](docs/milestones/M23.md).
 
 [Final host evidence](docs/milestones/M16.md) · [Verified main Quality run](https://github.com/NagaRamya1531-tech/Veridex/actions/runs/50673498683)
 
@@ -207,9 +221,9 @@ M00–M16 are merged; the cumulative Mac host gate and hosted CI passed. Focused
 
 - Improve context selection and supported answer coverage on fresh, independently reviewed questions; preserve abstention behavior.
 - Address partial extraction, including the annotated shaded-table gap. Existing locator fidelity checks do not score missing source elements.
-- Validate real embedding providers before making semantic-retrieval quality claims. M7 artifacts use fake vectors; M15 uses offline LSA.
+- M7 artifacts use fake vectors and M15 uses offline LSA; M19 qualifies real OpenAI embedding/generation only on a small frozen synthetic benchmark, not the public serving path.
 - Test the advanced retrieval policies on new held-out evidence before considering serving integration.
-- Live identity, remote inference, public hosting, production availability and commercial-scale load remain unverified.
+- Managed identity, bounded remote inference and public synthetic hosting have been verified. Commercial-scale load, permanent free uptime, high availability and cross-host disaster recovery are not established. The shared public demo can sleep or rate-limit visitors.
 
 ## Engineering documentation
 

@@ -60,6 +60,37 @@ class Publication:
     digest: str
 
 
+def scope_sha256(publications: tuple[Publication, ...]) -> str:
+    """Pin exact current metadata and source bytes, not a mutable corpus name."""
+    rows = [
+        [
+            str(p.document),
+            str(p.embedding),
+            p.count,
+            p.ids_hash,
+            p.checksum,
+            str(p.publication),
+            str(p.version),
+            p.title,
+            p.ordinal,
+            p.digest,
+        ]
+        for p in sorted(publications, key=lambda item: item.document)
+    ]
+    return sha256(
+        json.dumps(rows, ensure_ascii=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def require_scope(publications: tuple[Publication, ...], expected: str) -> None:
+    if (
+        not publications
+        or scope_sha256(publications) != expected
+        or any(sha256(p.payload.encode()).hexdigest() != p.digest for p in publications)
+    ):
+        raise Problem(404, "target_unavailable")
+
+
 Phase = Literal["snapshot", "index", "rank", "pack", "release", "total"]
 
 
@@ -245,6 +276,8 @@ def query(
     index: QdrantClient,
     encoder: Encoding,
     trace_id: UUID,
+    *,
+    pinned_scope: str | None = None,
 ) -> workspace.Result:
     """Caller must hold the single index owner's lock for the full request."""
     meter = Meter(trace_id)
@@ -257,6 +290,10 @@ def query(
             ).fetchone():
                 raise Problem(404, "target_unavailable")
             initial = snapshot(db, q.corpus_id, meter)
+            if pinned_scope is not None:
+                if q.mode != "search" or not registry.production:
+                    raise Problem(404, "target_unavailable")
+                require_scope(initial, pinned_scope)
             fresh = Fresh(db, q.corpus_id, initial, meter)
             loaded = assemble(index, q, encoder, initial, fresh, meter)
 

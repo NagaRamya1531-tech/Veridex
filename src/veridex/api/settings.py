@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
+from uuid import UUID
 
 from pydantic import BaseModel, Field, SecretStr, model_validator
 
@@ -30,6 +31,9 @@ class Settings(BaseModel):
     requests_per_actor_minute: int = Field(default=45, ge=1, le=600)
     requests_global_minute: int = Field(default=300, ge=1, le=3000)
     concurrent_requests: int = Field(default=8, ge=1, le=32)
+    showcase_actor: UUID | None = None
+    showcase_corpus: UUID | None = None
+    showcase_scope_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     @model_validator(mode="after")
     def validate_mode(self) -> "Settings":
@@ -74,6 +78,18 @@ class Settings(BaseModel):
                 )
             # Accessing port validates a malformed/out-of-range port.
             _ = origin.port
+        public = (self.showcase_actor, self.showcase_corpus, self.showcase_scope_sha256)
+        if any(value is not None for value in public) and (
+            not all(public)
+            or self.showcase_actor == UUID(int=0)
+            or self.showcase_corpus == UUID(int=0)
+            or self.profile != "production"
+            or self.mode != "local"
+            or self.index_path != Path("/data/index")
+        ):
+            raise ValueError(
+                "Public showcase requires a complete isolated production scope."
+            )
         return self
 
     @property

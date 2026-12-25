@@ -28,6 +28,7 @@ import {
 } from "./api";
 import "./styles.css";
 import { Demo, Panel, pages, prompts } from "./demo";
+import { Showcase } from "./showcase";
 
 type Session = { token: string; workspace: Workspace };
 type Mode = "search" | "chat";
@@ -100,6 +101,9 @@ function App() {
         <small>
           <ShieldCheck /> Your token stays in memory until sign out or reload.
         </small>
+        <a className="showcase-login-link" href="/showcase">
+          Explore the public evidence demo <ArrowRight />
+        </a>
       </div>
     </main>
   );
@@ -723,7 +727,9 @@ function Desk({
   );
 }
 createRoot(document.getElementById("root")!).render(
-  location.pathname === "/demo" ? (
+  location.pathname === "/showcase" ? (
+    <Showcase />
+  ) : location.pathname === "/demo" ? (
     <Demo
       desk={(token, workspace, page, go, exit) => (
         <Desk

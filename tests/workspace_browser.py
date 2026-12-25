@@ -5,7 +5,7 @@ import socket
 import subprocess
 import time
 from pathlib import Path
-from threading import Thread
+from threading import RLock, Thread
 from uuid import uuid4
 
 import pytest
@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
 from veridex import context, retrieval
-from veridex.api import cloud_query, workspace
+from veridex.api import cloud_query, public_showcase, workspace
 from veridex.api.app import Services, create_app
 from veridex.api.settings import Settings
 from veridex.ingestion.contracts import Problem
@@ -166,9 +166,110 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
             (reader,),
         )
         assert hosted() == reference
+        # M23 public scope: dedicated non-login reader, actual RLS and the
+        # exact reviewed current publication. No public grant to old versions.
+        from .test_public_showcase import config, fixture_app
+
+        public = uuid4()
+        admin.execute(
+            "INSERT INTO veridex.production_principals VALUES (%s,true)", (public,)
+        )
+        admin.execute(
+            "INSERT INTO veridex.corpus_grants VALUES (%s,%s,false)", (corpus, public)
+        )
+        admin.execute(
+            "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, public)
+        )
+        with pool.connection() as db, registry.transaction(db, public):
+            initial = cloud_query.snapshot(db, corpus, cloud_query.Meter(uuid4()))
+        pinned = cloud_query.scope_sha256(initial)
+        assert initial and len(initial) == 1
+
+        def public_results():
+            return cloud_query.query(
+                registry, public, request, index, encoder, uuid4(), pinned_scope=pinned
+            )
+
+        assert public_results() == reference
+        doc_id, chunk_id = reference.sources[0].id.split(".")
+        from uuid import UUID
+
+        target = (UUID(doc_id), UUID(chunk_id))
+        verified = public_showcase.read(
+            registry, public, corpus, pinned, uuid4(), target
+        )
+        assert isinstance(verified, workspace.Preview) and verified.text
+        admin.execute(
+            "DELETE FROM veridex.document_grants WHERE actor_id=%s", (public,)
+        )
+        with pytest.raises(Problem, match="target_unavailable"):
+            public_results()
+        with pytest.raises(Problem, match="target_unavailable"):
+            public_showcase.read(registry, public, corpus, pinned, uuid4(), target)
+        admin.execute(
+            "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, public)
+        )
+        admin.execute(
+            "UPDATE veridex.production_principals SET enabled=false WHERE actor_id=%s",
+            (public,),
+        )
+        with pytest.raises(Problem, match="identity_not_admitted"):
+            public_results()
+        admin.execute(
+            "UPDATE veridex.production_principals SET enabled=true WHERE actor_id=%s",
+            (public,),
+        )
+        assert public_results() == reference
+
         marker = os.getenv("VERIDEX_BROWSER_MARKER")
         if not marker:
             return
+        # Serve the real public API/index over isolated loopback for Chromium.
+        # The production HTTPS config is validated separately; only the test
+        # origin is replaced for browser loopback, and lifespan is disabled.
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            url = f"http://127.0.0.1:{sock.getsockname()[1]}"
+            public_config = config(public, corpus, pinned).model_copy(
+                update={"public_origin": url}
+            )
+            public_services = Services(
+                registry,
+                services.store,
+                identify,
+                lambda: None,
+                "local",
+                index,
+                encoder,
+                RLock(),
+            )
+            public_app = fixture_app(public_config, public_services)
+            public_server = uvicorn.Server(
+                uvicorn.Config(
+                    public_app, access_log=False, log_level="warning", lifespan="off"
+                )
+            )
+            public_thread = Thread(
+                target=public_server.run, kwargs={"sockets": [sock]}, daemon=True
+            )
+            public_thread.start()
+            try:
+                for _ in range(100):
+                    if public_server.started:
+                        break
+                    time.sleep(0.05)
+                assert public_server.started
+                subprocess.run(
+                    ["npm", "test", "--", "--workers=1", "showcase.spec.ts"],
+                    cwd="apps/web",
+                    env={**os.environ, "SHOWCASE_URL": url},
+                    check=True,
+                    timeout=100,
+                )
+            finally:
+                public_server.should_exit = True
+                public_thread.join(10)
+                assert not public_thread.is_alive()
         # Only in the dedicated fresh browser cluster. Exercise a real worker failure.
         admin.execute(
             """INSERT INTO veridex.development_clearances

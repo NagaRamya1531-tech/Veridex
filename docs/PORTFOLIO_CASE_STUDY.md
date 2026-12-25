@@ -9,3 +9,26 @@ In [M12](milestones/M12.md), BM25 reached 95.24% Recall@10 on 14 answerable Meri
 [M15](milestones/M15.md) compared four policies on 14 questions including eight with gold evidence. At 512 tokens corrective retrieval used 25 searches against 14 for hybrid. Coverage fell from 56.25% to 25%. Adaptive routing achieved the same lower coverage with 14 searches. The team kept advanced routing offline.
 
 An interview demonstration should distinguish deterministic arithmetic from language generation, and local fake embeddings from measured LSA retrieval. The [M14 load rehearsal](milestones/M14.md) used 40 warm requests at concurrency four. It gives no evidence about sustained commercial throughput, high availability or hosted model latency.
+
+
+## Taking the prototype to a live portfolio release
+
+[Try the public showcase](https://workspace-showcase.up.railway.app/showcase):
+inspect the revision-specific workbook, email attachment, or current contract.
+[M18](milestones/M18.md) implemented bounded MIME and attachment ingestion;
+[M19](milestones/M19.md) separately tested real OpenAI RAG across 24 frozen
+synthetic cases with supported citations, conflict handling and abstention.
+[M20](milestones/M20.md) closed production identity admission and revocation
+boundaries; [M21](milestones/M21.md) deployed the supervised non-root worker
+and persistent index with managed PostgreSQL and rehearsed rollback.
+[M22](milestones/M22.md) batched authoritative reads without relaxing fresh
+authorization checks, verified a 3.55-second established-session p95 and
+documented the slower fresh/concurrent measurements.
+
+[M23](milestones/M23.md) made the project accessible to recruiters without
+giving them credentials or spending provider quota. The public actor has
+only the reviewed document grants, and its exact source snapshot is pinned.
+The real hosted smoke and browser gates exercised the evidence workflow,
+not just a page load. The design deliberately favors a constrained,
+read-only, synthetic retrieval app over an unrestricted hosted chatbot.
+This meets the portfolio release objective, not an enterprise SLA.
