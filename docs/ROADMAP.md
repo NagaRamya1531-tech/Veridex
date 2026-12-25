@@ -29,7 +29,7 @@ Each milestone requires explicit authorization before implementation.
 | M21 | Cloud infrastructure · accepted | [Exact-head owner and CI gates, real hosted synthetic processing, TLS, persistent restart and rollback](milestones/M21.md) |
 | M22 | Observability and reliability · verified | [Batched verified retrieval, privacy-safe traces, real load and independent restore gates](milestones/M22.md) |
 | M23 | Portfolio release · verified | [Scoped public workspace, guided search and release gates](milestones/M23.md) |
-| M24 | Evidence workspace redesign · candidate | [Polished research interface and responsive inspector](milestones/M24.md) |
+| M24 | Evidence workspace redesign · verified | [Live redesign, responsive inspector, owner/CI and hosted verification](milestones/M24.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
