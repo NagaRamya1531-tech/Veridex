@@ -26,27 +26,28 @@ type Overview = {
 };
 
 type Source = Result["sources"][number];
+type Mode = "answer" | "query";
 
 const scenarios = [
   {
     label: "Finance",
     title: "Verify a budget change",
     detail: "Trace an approved amount in a workbook.",
-    question: "CR-017 Approved Amount USD October 28",
+    question: "What is the approved amount for CR-017?",
     Icon: Table2,
   },
   {
     label: "Operations",
     title: "Trace an email attachment",
     detail: "Inspect a note attached to an email.",
-    question: "LANTERN-905 inspection note",
+    question: "When is LANTERN-905 inspection scheduled?",
     Icon: Mail,
   },
   {
     label: "Legal",
-    title: "Find the current contract",
+    title: "Find the current contract ceiling",
     detail: "Review the latest supplier agreement.",
-    question: "CTR-044 supplier agreement",
+    question: "What is the contract ceiling for CTR-044?",
     Icon: FileText,
   },
 ];
@@ -109,6 +110,8 @@ export function Showcase() {
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [overviewAttempt, setOverviewAttempt] = useState(0);
   const [question, setQuestion] = useState("");
+  const [mode, setMode] = useState<Mode>("answer");
+  const [searchedMode, setSearchedMode] = useState<Mode>("answer");
   const [result, setResult] = useState<Result>();
   const [searched, setSearched] = useState("");
   const [elapsed, setElapsed] = useState(0);
@@ -212,13 +215,15 @@ export function Showcase() {
     setQuestion(value);
   }
 
-  async function search(value: string) {
+  async function search(value: string, requestedMode: Mode = mode) {
     if (!value.trim() || inFlight.current || !overview || value.length > 512)
       return;
     inFlight.current = true;
     closePreview();
     setQuestion(value);
     setSearched(value.trim());
+    setMode(requestedMode);
+    setSearchedMode(requestedMode);
     setResult(undefined);
     setError("");
     setExpanded(false);
@@ -226,7 +231,7 @@ export function Showcase() {
     setNavOpen(false);
     const started = performance.now();
     try {
-      setResult(await request<Result>("/query", value.trim()));
+      setResult(await request<Result>("/" + requestedMode, value.trim()));
       setElapsed(Math.round(performance.now() - started));
     } catch (reason) {
       setError(message(reason));
@@ -269,6 +274,16 @@ export function Showcase() {
     doc.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
   );
 
+  function switchMode(next: Mode) {
+    if (inFlight.current) return;
+    closePreview();
+    setMode(next);
+    setSearched("");
+    setResult(undefined);
+    setError("");
+    questionInput.current?.focus();
+  }
+
   function investigations() {
     return (
       <section className="showcase-examples" aria-label="Guided investigations">
@@ -280,7 +295,7 @@ export function Showcase() {
               type="button"
               disabled={disabled}
               className="showcase-scenario"
-              onClick={() => void search(value)}
+              onClick={() => void search(value, "answer")}
             >
               <div className="showcase-scenario-top">
                 <span className="showcase-scenario-icon">
@@ -417,7 +432,7 @@ export function Showcase() {
                 questionInput.current?.focus();
               }}
             >
-              <Search aria-hidden="true" /> Evidence search
+              <Search aria-hidden="true" /> Ask Veridex
               <ChevronRight aria-hidden="true" />
             </button>
             <div className="showcase-library">
@@ -462,7 +477,7 @@ export function Showcase() {
                         <button
                           type="button"
                           disabled={disabled}
-                          onClick={() => void search(doc.title)}
+                          onClick={() => void search(doc.title, "query")}
                         >
                           <FileText aria-hidden="true" />
                           <span>
@@ -567,7 +582,9 @@ export function Showcase() {
               </button>
               <span className="showcase-breadcrumb-product">Workspace</span>
               <ChevronRight aria-hidden="true" />
-              <strong>Evidence search</strong>
+              <strong>
+                {mode === "answer" ? "Ask Veridex" : "Evidence search"}
+              </strong>
               <span className="showcase-mobile-brand">
                 veridex<span>.</span>
               </span>
@@ -595,14 +612,14 @@ export function Showcase() {
                   <Database aria-hidden="true" /> MERIDIAN / PROJECT HORIZON
                 </p>
                 <h1>
-                  Find the evidence.
+                  Ask your documents.
                   <br />
-                  <span>Verify the source.</span>
+                  <span>Verify every answer.</span>
                 </h1>
                 <p className="showcase-description">
-                  Search approved contracts, financial records, spreadsheets and
-                  email attachments. Every result leads to its original source
-                  passage.
+                  Get verified answers from approved contracts, financial
+                  records, spreadsheets and email attachments. Inspect the
+                  original passage behind each answer.
                 </p>
                 {overview && (
                   <p className="showcase-mobile-metrics">
@@ -612,6 +629,28 @@ export function Showcase() {
                 )}
               </div>
 
+              <div
+                className="showcase-modes"
+                role="group"
+                aria-label="Query mode"
+              >
+                <button
+                  type="button"
+                  disabled={busy || previewBusy}
+                  aria-pressed={mode === "answer"}
+                  onClick={() => switchMode("answer")}
+                >
+                  Ask a question
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || previewBusy}
+                  aria-pressed={mode === "query"}
+                  onClick={() => switchMode("query")}
+                >
+                  Search evidence
+                </button>
+              </div>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -633,7 +672,11 @@ export function Showcase() {
                     onChange={(event) => choose(event.target.value)}
                   />
                   <button type="submit" disabled={disabled || !question.trim()}>
-                    {busy ? "Searching…" : "Find evidence"}{" "}
+                    {busy
+                      ? "Working…"
+                      : mode === "answer"
+                        ? "Ask Veridex"
+                        : "Find evidence"}{" "}
                     <ArrowRight aria-hidden="true" />
                   </button>
                 </div>
@@ -641,7 +684,11 @@ export function Showcase() {
                   <span>
                     <ShieldCheck aria-hidden="true" /> Access-scoped retrieval
                   </span>
-                  <span>BM25 · No generated answers</span>
+                  <span>
+                    {mode === "answer"
+                      ? "Extractive answers · No LLM calls"
+                      : "BM25 · Ranked passages"}
+                  </span>
                 </div>
               </form>
 
@@ -660,6 +707,56 @@ export function Showcase() {
 
               {!searched && investigations()}
 
+              {result && searchedMode === "answer" && (
+                <section
+                  className={
+                    "showcase-answer " +
+                    (result.status === "answered" ? "is-answered" : "")
+                  }
+                  aria-label="Answer"
+                  aria-live="polite"
+                >
+                  <div className="showcase-answer-heading">
+                    {result.status === "answered" ? (
+                      <CheckCircle2 aria-hidden="true" />
+                    ) : (
+                      <ShieldCheck aria-hidden="true" />
+                    )}
+                    <h2>
+                      {result.status === "answered"
+                        ? "Verified answer"
+                        : result.status === "conflict"
+                          ? "Conflicting evidence"
+                          : "Insufficient evidence"}
+                    </h2>
+                    <span>{(elapsed / 1000).toFixed(1)} s</span>
+                  </div>
+                  <p>{result.text || "No supported answer was found."}</p>
+                  {result.status === "answered" && (
+                    <small>
+                      Extracted or calculated from the cited current source. No
+                      language model was called.
+                    </small>
+                  )}
+                  {result.status === "insufficient" && (
+                    <>
+                      <small>
+                        Try a supported finance, legal or inspection question
+                        with its record ID, or search the reviewed passages.
+                      </small>
+                      <button
+                        type="button"
+                        className="showcase-subtle-button"
+                        disabled={disabled}
+                        onClick={() => void search(searched, "query")}
+                      >
+                        Search related evidence{" "}
+                        <ArrowRight aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
+                </section>
+              )}
               <section
                 className="showcase-results"
                 aria-live="polite"
@@ -667,7 +764,9 @@ export function Showcase() {
               >
                 <div className="showcase-results-heading">
                   <h2>
-                    Evidence sources{" "}
+                    {searchedMode === "answer" && result
+                      ? "Cited sources"
+                      : "Evidence sources"}{" "}
                     {result && <span>{result.sources.length}</span>}
                   </h2>
                   {result && (
@@ -689,9 +788,12 @@ export function Showcase() {
                       type="button"
                       className="showcase-subtle-button"
                       disabled={disabled}
-                      onClick={() => void search(searched)}
+                      onClick={() => void search(searched, searchedMode)}
                     >
-                      Retry search <ArrowRight aria-hidden="true" />
+                      {searchedMode === "answer"
+                        ? "Retry question"
+                        : "Retry search"}{" "}
+                      <ArrowRight aria-hidden="true" />
                     </button>
                   </div>
                 )}
@@ -702,7 +804,10 @@ export function Showcase() {
                     </div>
                     <div>
                       <strong>Start with a question</strong>
-                      <p>Matching source passages will appear here.</p>
+                      <p>
+                        The approved answer and source passages will appear
+                        here.
+                      </p>
                     </div>
                   </div>
                 )}
@@ -711,8 +816,13 @@ export function Showcase() {
                     <p className="showcase-result-note">
                       {result.sources.length ? (
                         <>
-                          Live results for “{searched}” · Ranked source
-                          passages, not a generated answer.
+                          {searchedMode === "answer"
+                            ? "Supporting sources for"
+                            : "Live results for"}{" "}
+                          “{searched}” ·{" "}
+                          {searchedMode === "answer"
+                            ? "Open a citation to verify the excerpt."
+                            : "Ranked source passages, not a generated answer."}
                         </>
                       ) : (
                         "No matching evidence was returned."

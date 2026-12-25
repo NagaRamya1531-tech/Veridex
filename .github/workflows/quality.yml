@@ -110,6 +110,8 @@ jobs:
             .veridex/showcase-evidence.png
             .veridex/showcase-mobile.png
             .veridex/showcase-mobile-evidence.png
+            .veridex/showcase-answer-desktop.png
+            .veridex/showcase-answer-mobile.png
           if-no-files-found: error
       - name: Check the public Make commands on an isolated runner
         run: |
@@ -143,3 +145,5 @@ jobs:
         run: make showcase-M23
       - name: Verify M24 redesigned evidence workspace and screenshot evidence
         run: make ui-M24
+      - name: Verify M25 source-derived answers and inherited browser evidence
+        run: make answers-M25

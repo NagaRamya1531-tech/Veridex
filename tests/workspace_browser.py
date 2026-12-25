@@ -191,6 +191,24 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
             )
 
         assert public_results() == reference
+
+        def public_answer():
+            question = request.model_copy(update={"question": "When is MS-123 due?"})
+            return cloud_query.query(
+                registry,
+                public,
+                question,
+                index,
+                encoder,
+                uuid4(),
+                pinned_scope=pinned,
+                public_answer=True,
+            )
+
+        actual_answer = public_answer()
+        assert actual_answer.status == "answered"
+        assert "December 31, 2026" in actual_answer.text
+        assert len(actual_answer.sources) == 1
         doc_id, chunk_id = reference.sources[0].id.split(".")
         from uuid import UUID
 
@@ -204,6 +222,8 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
         )
         with pytest.raises(Problem, match="target_unavailable"):
             public_results()
+        with pytest.raises(Problem, match="target_unavailable"):
+            public_answer()
         with pytest.raises(Problem, match="target_unavailable"):
             public_showcase.read(registry, public, corpus, pinned, uuid4(), target)
         admin.execute(
@@ -220,6 +240,7 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
             (public,),
         )
         assert public_results() == reference
+        assert public_answer() == actual_answer
 
         marker = os.getenv("VERIDEX_BROWSER_MARKER")
         if not marker:

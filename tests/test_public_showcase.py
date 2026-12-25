@@ -225,3 +225,67 @@ def test_public_http_boundary():
     finally:
         client.close()
     assert not registry.mock_calls
+
+
+def test_answer_route_reuses_public_boundary():
+    actor, corpus = uuid4(), uuid4()
+    settings = config(actor, corpus, "a" * 64)
+    registry = Mock()
+    registry.production = True
+    services = Services(
+        registry,
+        Mock(),
+        lambda _: actor,
+        lambda: None,
+        "local",
+        Mock(),
+        Mock(),
+        RLock(),
+    )
+    app = fixture_app(settings, services)
+    client = TestClient(app)
+    try:
+        path = "/v1/showcase/answer"
+        for extra in (
+            {"actor": str(actor)},
+            {"corpus_id": str(corpus)},
+            {"mode": "chat"},
+        ):
+            assert (
+                client.post(path, json={"question": "budget", **extra}).status_code
+                == 422
+            )
+        assert client.post(path, json={"question": "x" * 513}).status_code == 422
+        assert client.post(path, json={"question": " "}).status_code == 422
+        assert (
+            client.post(
+                path, json={"question": "x"}, headers={"Authorization": "Bearer test"}
+            ).status_code
+            == 404
+        )
+        denied = client.post(
+            path, json={"question": "x"}, headers={"Origin": "https://other.invalid"}
+        )
+        assert (
+            denied.status_code == 403 and denied.headers["cache-control"] == "no-store"
+        )
+        assert (
+            client.post(
+                path, content=b" " * 8193, headers={"Content-Type": "application/json"}
+            ).status_code
+            == 413
+        )
+        app.state.showcase_slots = asyncio.Semaphore(0)
+        assert client.post(path, json={"question": "x"}).status_code == 503
+        app.state.showcase_slots = asyncio.Semaphore(1)
+        app.state.showcase_limits = WindowLimiter(1, global_limit=1)
+        assert (
+            client.get(
+                "/v1/showcase", headers={"Authorization": "Bearer test"}
+            ).status_code
+            == 404
+        )
+        assert client.post(path, json={"question": "x"}).status_code == 429
+    finally:
+        client.close()
+    assert not registry.mock_calls

@@ -170,3 +170,15 @@ gate-M24:
 	@rm -f .veridex/showcase-desktop.png .veridex/showcase-evidence.png .veridex/showcase-mobile.png .veridex/showcase-mobile-evidence.png
 	env -u OPENAI_API_KEY $(MAKE) gate-M23 ui-M24
 	@echo "M24 OWNER GATE PASSED"
+
+.PHONY: answers-M25 gate-M25
+answers-M25:
+	$(M07_RUN) mypy src scripts/showcase_answer_smoke.py
+	$(M07_RUN) pytest -q tests/test_showcase_answers.py tests/test_public_showcase.py
+	apps/web/node_modules/.bin/prettier --check apps/web/src/showcase.tsx apps/web/src/showcase.css apps/web/showcase.spec.ts
+	@for path in showcase-answer-desktop showcase-answer-mobile; do test -s ".veridex/$$path.png" || exit 1; done
+
+gate-M25:
+	@rm -f .veridex/showcase-answer-desktop.png .veridex/showcase-answer-mobile.png
+	env -u OPENAI_API_KEY $(MAKE) gate-M24 answers-M25
+	@echo "M25 OWNER GATE PASSED"

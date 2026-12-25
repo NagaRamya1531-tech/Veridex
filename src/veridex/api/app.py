@@ -737,6 +737,7 @@ def create_app(
         assert isinstance(result, public_showcase.Overview)
         return result
 
+    @app.post("/v1/showcase/answer")
     @app.post("/v1/showcase/query")
     async def public_query(request: Request) -> workspace.Result:
         deps, actor, corpus, pinned = public_scope(request)
@@ -764,6 +765,7 @@ def create_app(
                     deps.encoder,
                     UUID(request.state.trace_id),
                     pinned_scope=pinned,
+                    public_answer=request.url.path == "/v1/showcase/answer",
                 )
 
         try:

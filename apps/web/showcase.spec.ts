@@ -18,7 +18,7 @@ test("anonymous evidence search, verified preview, responsive and private bounda
   await page.goto(url + "/showcase");
   await expect(
     page.getByRole("heading", {
-      name: /Find the evidence.*Verify the source/,
+      name: /Ask your documents.*Verify every answer/,
     }),
   ).toBeVisible();
   await expect(page.getByText("Live demo", { exact: true })).toBeVisible();
@@ -41,6 +41,9 @@ test("anonymous evidence search, verified preview, responsive and private bounda
   ).toBeVisible();
   expect(calls.length).toBe(initialCalls);
   await page.getByRole("button", { name: "Hide documents" }).click();
+  await page
+    .getByRole("button", { name: "Search evidence", exact: true })
+    .click();
 
   expect(
     await page.request.get(url + "/v1/workspace").then((r) => r.status()),
@@ -134,6 +137,39 @@ test("anonymous evidence search, verified preview, responsive and private bounda
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
   expect(calls.length).toBeGreaterThanOrEqual(6);
+
+  // Real uploaded PDF through extraction, index, authorized scope and response.
+  await page
+    .getByRole("button", { name: "Ask a question", exact: true })
+    .click();
+  await page.getByLabel("Question or keywords").fill("When is MS-123 due?");
+  await page
+    .locator(".showcase-search")
+    .getByRole("button", { name: "Ask Veridex" })
+    .click();
+  const answer = page.getByRole("region", { name: "Answer" });
+  await expect(
+    answer.getByRole("heading", { name: "Verified answer" }),
+  ).toBeVisible();
+  await expect(answer).toContainText("December 31, 2026");
+  await page.locator(".showcase-citation").first().click();
+  await expect(preview.locator("pre")).toContainText(
+    "MS-123 Project handover is due December 31, 2026.",
+  );
+  await preview.getByRole("button", { name: "Close preview" }).click();
+  await page.screenshot({ path: "../../.veridex/showcase-answer-mobile.png" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: "../../.veridex/showcase-answer-desktop.png" });
+  await page.getByLabel("Question or keywords").fill("When is MS-999 due?");
+  await page
+    .locator(".showcase-search")
+    .getByRole("button", { name: "Ask Veridex" })
+    .click();
+  await expect(
+    answer.getByRole("heading", { name: "Insufficient evidence" }),
+  ).toBeVisible();
+  await expect(page.locator(".showcase-citation")).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });
 
@@ -171,10 +207,15 @@ test("explicit reconnect and retry preserve evidence and request scope", async (
   await page.goto(url + "/showcase");
   await expect(page.getByRole("button", { name: "Reconnect" })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Find evidence" }),
+    page
+      .locator(".showcase-search")
+      .getByRole("button", { name: "Ask Veridex" }),
   ).toBeDisabled();
   await page.getByRole("button", { name: "Reconnect" }).click();
   await expect(page.getByText("Live demo", { exact: true })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Search evidence", exact: true })
+    .click();
   await page.getByLabel("Question or keywords").fill("budget");
   await page.getByRole("button", { name: "Find evidence" }).click();
   await expect(page.getByRole("alert")).toContainText("request limit");
