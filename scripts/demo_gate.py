@@ -114,7 +114,11 @@ def incremental_email(
         sources = (
             owner.post("/v1/query", json=query).raise_for_status().json()["sources"]
         )
-        matches = [s for s in sources if s["id"].startswith(str(new.document_id))]
+        matches = [
+            s
+            for s in sources
+            if s["id"].startswith(str(new.document_id)) and "MIME part" in s["locator"]
+        ]
         if matches:
             break
         time.sleep(0.2)
@@ -203,6 +207,7 @@ def gate() -> None:
                         s
                         for s in private_result["sources"]
                         if RESTRICTED_EMAIL_SUBJECT in s["title"]
+                        and "MIME part" in s["locator"]
                     )
                     private_path = "/v1/sources/" + private_source["id"]
                     assert (
