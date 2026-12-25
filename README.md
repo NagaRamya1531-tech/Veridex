@@ -14,9 +14,9 @@ Veridex is an independent AI engineering portfolio project for **Finance, Legal,
 
 | Measured result | Scope |
 |---|---|
-| **Live public demo** | 11 reviewed synthetic documents / 21 current indexed passages; three hosted searches and cited previews verified on redesigned workspace (M24) |
+| **Live public demo** | 11 reviewed synthetic documents / 21 current indexed passages; 10/10 hosted direct-answer/conflict/abstention cases and verified citations (M25) |
 | **24 / 24 cases passed** | Frozen synthetic OpenAI RAG qualification; citation support, abstention and correctness 1.00 (M19) |
-| **2.59–2.91 s** | Three public HTTPS retrieval samples, established client; not a latency SLA (M24) |
+| **2.49–2.89 s** | Three public HTTPS retrieval samples, established client; not a latency SLA (M25) |
 | **95.24% Recall@10** | BM25, 14 answerable held-out Meridian questions (M12) |
 | **218 tests passed, zero skipped** | PostgreSQL-enabled cumulative Mac host gate (M16) |
 | **348.62 ms p95** | 30 authorized requests within a 40-request warm local rehearsal at concurrency 4 (M16) |
@@ -48,13 +48,13 @@ The serving path deliberately retains a conventional BM25-based approach. Advanc
 
 ## Interactive demo
 
-**[Launch the public evidence workspace](https://workspace-showcase.up.railway.app/showcase).** No sign-in required. Filter the document library, search the reviewed corpus, and inspect exact source passages side by side on desktop or in a mobile source dialog. Try the guided scenarios for an approved workbook change, an inspection email's PDF attachment, or the current supplier agreement. Open any citation to inspect the actual source excerpt and version. This is real version-aware retrieval from the hosted synthetic corpus, not hardcoded output.
+**[Launch the public document assistant](https://workspace-showcase.up.railway.app/showcase).** No sign-in required. Ask a supported question and receive the direct answer, conflict or insufficient-evidence result with clickable citations. Switch to Search evidence to browse ranked passages. For example, ask “What is the approved amount for CR-017?” (USD 500,000); “When is LANTERN-905 inspection scheduled?” (November 23, 2026); or “What is the invoice total for INV-072?” (conflicting evidence). Open a citation to inspect the actual source excerpt and version on desktop or mobile. These are source-derived results from the hosted synthetic corpus, not hardcoded answer strings.
 
 The read-only showcase is isolated from the authenticated workspace: no uploads,
 write grants, private inbox access or paid provider requests. The hosted app
 runs on Railway with a managed Supabase PostgreSQL registry and persistent
-Qdrant index, on a single free/trial instance. See [M24 live UI/release evidence](docs/milestones/M24.md) and [M23 security and release evidence](docs/milestones/M23.md).
-Live public retrieval uses BM25, not paid inference. The separate M19 live
+Qdrant index, on a single free/trial instance. See [M25 live answer/release evidence](docs/milestones/M25.md), [M24 UI evidence](docs/milestones/M24.md) and [M23 security evidence](docs/milestones/M23.md).
+Public answers use bounded extraction and deterministic arithmetic; the separate evidence search uses BM25. No public LLM calls. The separate M19 live
 OpenAI RAG qualification is reported in [its milestone evidence](docs/milestones/M19.md).
 
 ![Veridex owner dashboard with twelve visible documents after a verified browser test](docs/images/m16/overview.png)
@@ -210,10 +210,10 @@ uv run --locked --group dataset --group embeddings pytest
 Configure a disposable database and restricted role connections as described in the [worker guide](docs/workers.md). For the full cumulative gate, prepare the verified local raw release, tokenizer, PostgreSQL tools, Chromium and Docker as described in the [release guide](docs/release.md), stop the demo and run:
 
 ```bash
-make gate-M24
+make gate-M25
 ```
 
-M24 extends the cumulative M23 owner and CI gates with responsive browser validation, explicit failure recovery and four showcase screenshot artifacts; inherited tests include a cloud image and replay of previously accepted M19 evidence (no new provider calls). Focused reruns overlap the main test suite and are not added to its count. The hosted checks and operational evidence are documented in [M24](docs/milestones/M24.md) and [M23](docs/milestones/M23.md).
+M25 extends the cumulative M24 owner and CI gates with direct-answer, conflict, abstention and citation checks, plus real PDF-backed desktop/mobile browser validation. Inherited tests include a cloud image and replay of previously accepted M19 evidence (no new provider calls). Focused reruns overlap the main test suite and are not added to its count. Hosted checks and operational evidence are documented in [M25](docs/milestones/M25.md).
 
 [Final host evidence](docs/milestones/M16.md) · [Verified main Quality run](https://github.com/NagaRamya1531-tech/Veridex/actions/runs/50673498683)
 

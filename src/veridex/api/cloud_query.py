@@ -23,7 +23,7 @@ from veridex.indexing import _ids_digest, _require_fresh_reads, collection
 from veridex.ingestion.contracts import Problem
 from veridex.ingestion.registry import Registry
 
-from . import workspace
+from . import showcase_answers, workspace
 
 logger = logging.getLogger("veridex.api")
 MAX_DOCUMENTS = 100
@@ -217,6 +217,8 @@ def assemble(
     initial: tuple[Publication, ...],
     fresh: "Fresh",
     meter: Meter,
+    *,
+    complete_scope: bool = False,
 ) -> context.Context:
     groups: dict[str, list[context.Passage]] = {}
     lookup: dict[str, context.Passage] = {}
@@ -251,7 +253,16 @@ def assemble(
     fresh.check()
     start = monotonic()
     ranked = context.order(q.question, [lookup[h.key] for h in hits], True)
+    if complete_scope:
+        # The small pinned public scope may contain a competing record with no
+        # matching keywords. Keep ranking, then admit every verified group.
+        ranked = list({item.key: item for item in [*ranked, *lookup.values()]}.values())
     result = context.pack(ranked, groups, encoder, budget=32000, limit=100)
+    if complete_scope and {item.key for item in result.items} != {
+        item.key for item in lookup.values()
+    }:
+        # Withhold rather than resolving a fact from a truncated conflict set.
+        result = context.Context((), "", 0)
     meter.emit("pack", start)
     fresh.check()
     return result
@@ -278,6 +289,7 @@ def query(
     trace_id: UUID,
     *,
     pinned_scope: str | None = None,
+    public_answer: bool = False,
 ) -> workspace.Result:
     """Caller must hold the single index owner's lock for the full request."""
     meter = Meter(trace_id)
@@ -290,12 +302,16 @@ def query(
             ).fetchone():
                 raise Problem(404, "target_unavailable")
             initial = snapshot(db, q.corpus_id, meter)
+            if public_answer and pinned_scope is None:
+                raise Problem(404, "target_unavailable")
             if pinned_scope is not None:
                 if q.mode != "search" or not registry.production:
                     raise Problem(404, "target_unavailable")
                 require_scope(initial, pinned_scope)
             fresh = Fresh(db, q.corpus_id, initial, meter)
-            loaded = assemble(index, q, encoder, initial, fresh, meter)
+            loaded = assemble(
+                index, q, encoder, initial, fresh, meter, complete_scope=public_answer
+            )
 
             def load() -> context.Context:
                 # The lock prevents index writes during this request; reuse
@@ -303,7 +319,9 @@ def query(
                 fresh.check()
                 return loaded
 
-            if q.mode == "chat":
+            if public_answer:
+                result = showcase_answers.answer(q.question, load().items)
+            elif q.mode == "chat":
                 result = generation.answer(q.question, load, workspace.extract)
             else:
                 result = (

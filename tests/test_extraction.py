@@ -31,6 +31,7 @@ def digital(tmp_path):
     canvas.drawString(190, 675, "USD")
     canvas.drawString(60, 650, "Construction")
     canvas.drawString(190, 650, "1500.25")
+    canvas.drawString(50, 600, "MS-123 Project handover is due December 31, 2026.")
     canvas.save()
     return path
 

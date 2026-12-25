@@ -31,4 +31,10 @@ only the reviewed document grants, and its exact source snapshot is pinned.
 The real hosted smoke and browser gates exercised the evidence workflow,
 not just a page load. The design deliberately favors a constrained,
 read-only, synthetic retrieval app over an unrestricted hosted chatbot.
-This meets the portfolio release objective, not an enterprise SLA.
+[M25](milestones/M25.md) adds the missing direct-answer experience while retaining
+that boundary: eight direct answers, one detected conflict, one abstention and
+independent source previews passed all ten hosted cases. A separate BM25 mode
+remains available. The bounded source-derived baseline costs no inference
+quota; it cannot generalize to arbitrary questions. General provider serving
+is a separate qualification decision. This is portfolio evidence, not an
+enterprise SLA.
