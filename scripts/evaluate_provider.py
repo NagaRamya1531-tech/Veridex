@@ -1,5 +1,6 @@
 """Owner-host only paid gate. CI exercises the same code without network."""
 
+import argparse
 import json
 import os
 import subprocess
@@ -11,6 +12,7 @@ import httpx2
 from openai import OpenAI
 
 from veridex.chunking.tokenizer import VOCAB_PATH, load_tokenizer
+from veridex.embeddings.openai_adapter import safe_diagnostic
 from veridex.embeddings.provider import ProviderError
 from veridex.provider_budget import reserve
 from veridex.provider_rag import (
@@ -20,6 +22,7 @@ from veridex.provider_rag import (
     ProviderFailure,
     RealProvider,
     benchmark_digest,
+    check_model_access,
     evaluate,
     metrics,
     passed,
@@ -29,10 +32,37 @@ LEDGER = Path.home() / ".veridex" / "m19-budget-v1.jsonl"
 EVIDENCE = Path(".veridex/m19-live-evidence.json")
 
 
+def preflight(key: str) -> None:
+    print("M19 PREFLIGHT: model metadata only; no inference or budget reservation")
+    with httpx2.Client(trust_env=False, timeout=15.0) as transport:
+        with OpenAI(
+            api_key=key,
+            base_url="https://api.openai.com/v1",
+            max_retries=0,
+            http_client=transport,
+        ) as client:
+            results = check_model_access(client)
+    for model, status in results:
+        print(f"{model}: {status}")
+    if any(status != "available" for _, status in results):
+        raise SystemExit(
+            "M19 PREFLIGHT NOT VERIFIED: check key permissions and model access"
+        )
+    print(
+        "M19 PREFLIGHT PASSED: metadata access only; billing and live inference remain unverified"
+    )
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--preflight", action="store_true")
+    args = parser.parse_args()
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise SystemExit("M19 LIVE BLOCKED: set OPENAI_API_KEY on the owner host")
+    if args.preflight:
+        preflight(key)
+        return
     if subprocess.check_output(["git", "status", "--porcelain"]):
         raise SystemExit("M19 LIVE BLOCKED: verify a clean candidate checkout")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -45,6 +75,7 @@ def main() -> None:
         f"M19 LIVE run {run_id}: USD {RUN_RESERVATION} reserved; cumulative USD {reserved_total}",
         flush=True,
     )
+    provider: RealProvider | None = None
     try:
         # Do not honor arbitrary base-URL or proxy overrides for approved inputs.
         with httpx2.Client(trust_env=False, timeout=15.0) as transport:
@@ -98,8 +129,16 @@ def main() -> None:
         ArithmeticError,
         TypeError,
     ) as exc:
+        detail = (
+            safe_diagnostic(exc.args[0] if exc.args else None)
+            if isinstance(exc, (ProviderError, ProviderFailure))
+            else type(exc).__name__
+        )
+        embeds = provider.embedding_calls if provider else 0
+        generations = provider.generation_calls if provider else 0
         raise SystemExit(
-            f"M19 LIVE FAILED: {type(exc).__name__}; reservation retained"
+            f"M19 LIVE FAILED: {detail}; attempted embedding={embeds}, "
+            f"generation={generations}; reservation retained"
         ) from None
 
 

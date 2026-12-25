@@ -272,3 +272,81 @@ def test_adapter_rejects_non_openai_destination():
         ) as client:
             with pytest.raises(PermissionError):
                 RealProvider(client)
+
+
+@pytest.mark.parametrize(
+    "status_code, remote_code, expected",
+    [
+        (401, "invalid_api_key", "invalid_api_key"),
+        (429, "insufficient_quota", "insufficient_quota"),
+        (429, "credit_balance_exhausted", "credit_balance_exhausted"),
+        (429, "project_spend_limit_exceeded", "project_spend_limit_exceeded"),
+        (429, "rate_limit_exceeded", "rate_limit_exceeded"),
+        (403, "untrusted remote detail", "http_403"),
+    ],
+)
+def test_sanitized_diagnostic_categories(status_code, remote_code, expected):
+    from veridex.embeddings.openai_adapter import safe_diagnostic
+    from veridex.embeddings.provider import ProviderError
+    from veridex.provider_rag import ProviderFailure, check_model_access
+
+    calls = []
+
+    def fail(request):
+        calls.append((request.method, request.url.path))
+        return httpx.Response(
+            status_code,
+            json={"error": {"message": "untrusted detail", "code": remote_code}},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(fail)) as transport:
+        with OpenAI(
+            api_key="test-only",
+            base_url="https://api.openai.com/v1",
+            http_client=transport,
+        ) as client:
+            assert check_model_access(client) == (
+                (EMBED_MODEL, expected),
+                (CHAT_MODEL, expected),
+            )
+            assert calls == [
+                ("GET", f"/v1/models/{EMBED_MODEL}"),
+                ("GET", f"/v1/models/{CHAT_MODEL}"),
+            ]
+            adapter = RealProvider(client)
+            with pytest.raises(ProviderError) as error:
+                adapter.embed((CASES[0].question,))
+            assert safe_diagnostic(str(error.value)) == expected
+            with pytest.raises(ProviderFailure) as error2:
+                adapter.generate(CASES[0].question, DOCUMENTS[:1])
+            assert safe_diagnostic(str(error2.value)) == expected
+            assert len(calls) == 4
+    assert safe_diagnostic("untrusted remote detail") == "provider_error"
+
+
+def test_model_preflight_only_fetches_metadata():
+    from veridex.provider_rag import check_model_access
+
+    calls = []
+
+    def metadata(request):
+        assert request.method == "GET"
+        assert request.content == b""
+        model = request.url.path.rsplit("/", 1)[-1]
+        calls.append(model)
+        return httpx.Response(
+            200,
+            json={"id": model, "object": "model", "created": 1, "owned_by": "openai"},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(metadata)) as transport:
+        with OpenAI(
+            api_key="test-only",
+            base_url="https://api.openai.com/v1",
+            http_client=transport,
+        ) as client:
+            assert check_model_access(client) == (
+                (EMBED_MODEL, "available"),
+                (CHAT_MODEL, "available"),
+            )
+    assert calls == [EMBED_MODEL, CHAT_MODEL]

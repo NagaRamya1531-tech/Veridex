@@ -13,13 +13,13 @@ from hashlib import sha256
 from time import monotonic
 from typing import Literal
 
-from openai import OpenAI, OpenAIError
+from openai import APIConnectionError, APIStatusError, OpenAI, OpenAIError
 from pydantic import Field
 from tiktoken import Encoding
 
 from veridex import context, retrieval
 from veridex.embeddings.engine import _vector
-from veridex.embeddings.openai_adapter import OpenAIProvider
+from veridex.embeddings.openai_adapter import OpenAIProvider, status_error_code
 from veridex.indexing import frequencies
 from veridex.normalization.contracts import Contract
 from veridex.provider_fixtures import CASES, DOCUMENTS
@@ -79,6 +79,26 @@ class ModelResult:
 
 class ProviderFailure(Exception):
     """Sanitized provider error; no response bodies or credentials."""
+
+
+def check_model_access(client: OpenAI) -> tuple[tuple[str, str], ...]:
+    """Metadata-only GET requests; no inference, no retries or data dispatch."""
+    if str(client.base_url) != "https://api.openai.com/v1/":
+        raise PermissionError("unapproved provider destination")
+    sdk = client.with_options(max_retries=0, timeout=TIMEOUT)
+    outcomes = []
+    for model in (EMBED_MODEL, CHAT_MODEL):
+        try:
+            result = sdk.models.retrieve(model)
+            status = "available" if result.id == model else "invalid_provider_response"
+        except APIConnectionError:
+            status = "connection_or_timeout"
+        except APIStatusError as exc:
+            status = status_error_code(exc)
+        except (OpenAIError, ValueError, TypeError, AttributeError):
+            status = "invalid_provider_response"
+        outcomes.append((model, status))
+    return tuple(outcomes)
 
 
 def validate_selection(raw: str, evidence: Sequence[context.Passage]) -> Selection:
@@ -223,10 +243,12 @@ class RealProvider:
                     _usage(usage["completion_tokens"], MAX_OUTPUT),
                 ),
             )
+        except APIConnectionError:
+            raise ProviderFailure("connection_or_timeout") from None
+        except APIStatusError as exc:
+            raise ProviderFailure(status_error_code(exc)) from None
         except (OpenAIError, KeyError, TypeError, ValueError, AttributeError):
-            raise ProviderFailure(
-                "generation response unavailable or invalid"
-            ) from None
+            raise ProviderFailure("invalid_provider_response") from None
 
 
 Embed = Callable[[tuple[str, ...]], tuple[list[tuple[float, ...]], Usage]]

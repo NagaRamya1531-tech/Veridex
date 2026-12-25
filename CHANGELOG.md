@@ -2,6 +2,7 @@
 
 ## M19 · Production RAG · Candidate, live acceptance pending
 
+- M19.1: first owner-host live attempt failed after inherited tests passed. Keep the original reservation; add metadata-only model access diagnostics and safe provider error categories, without changing gates, benchmark or dispatch bounds.
 - Add a synthetic-only OpenAI adapter, exact dense/BM25/RRF comparison, complete-context selection, structured extractive citations, frozen benchmark and bounded owner-host spend ledger. No private data or arbitrary questions can enter the live evaluator. No provider claim or production serving change until verification. See [M19](docs/milestones/M19.md).
 
 ## M18 · Email intelligence · Accepted
