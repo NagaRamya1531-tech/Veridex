@@ -41,14 +41,19 @@ class IndexPublisher:
             for key, previous in rows:
                 if self.stop.is_set():
                     return len(rows), published
-                with self.lock, db.transaction():
-                    db.execute("SET LOCAL ROLE veridex_indexer")
-                    db.execute("SET LOCAL statement_timeout='10000'")
+                with self.lock:
+                    # Skip idle database round trips while holding the query
+                    # lock. Changed/missing targets still use the exact same
+                    # fenced publication transaction under the same lock.
                     if (
-                        restore
-                        or key != previous
-                        or not self.index.collection_exists(collection(key))
+                        not restore
+                        and key == previous
+                        and self.index.collection_exists(collection(key))
                     ):
+                        continue
+                    with db.transaction():
+                        db.execute("SET LOCAL ROLE veridex_indexer")
+                        db.execute("SET LOCAL statement_timeout='10000'")
                         publish(db, self.index, key, previous=previous)
                         published += 1
             self.last_success = time.monotonic()

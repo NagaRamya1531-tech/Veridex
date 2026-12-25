@@ -31,22 +31,17 @@ MAX_POINTS = 512
 MAX_SOURCE_BYTES = 8 * 1024**2
 QUERY_SECONDS = 10.0
 
-# All rows are read as the existing app role with its actor-scoped RLS and
-# context_source predicate. LEFT JOINs detect incomplete metadata rather than
-# silently dropping it. The byte bound also applies before transfer.
+# The bounded indexer-owned function enforces its existing RLS and the same
+# index_source liveness predicate exactly once per eligible publication. These
+# app-role joins additionally demand visibility of the authoritative metadata.
+# No app role receives raw embedding, grant or chunk-table access.
 SCOPE_SQL = """
-    SELECT i.document_id,i.embedding_id,i.point_count,i.ids_sha256,i.checksum,
-           p.publication_id,a.version_id,d.title,v.ordinal,
-           CASE WHEN sum(octet_length(s.payload)) OVER () <= %s
-                THEN s.payload END,s.digest
-    FROM veridex.index_publications i
-    JOIN veridex.documents d ON d.id=i.document_id
-    LEFT JOIN veridex.current_canonical_publications p ON p.document_id=d.id
-    LEFT JOIN veridex.canonical_publications cp ON cp.id=p.publication_id
-    LEFT JOIN veridex.canonical_artifacts a ON a.id=cp.artifact_id
-    LEFT JOIN veridex.document_versions v ON v.id=a.version_id AND v.document_id=d.id
-    LEFT JOIN LATERAL veridex.context_source(i.document_id,i.embedding_id) s ON true
-    WHERE d.corpus_id=%s ORDER BY i.document_id LIMIT %s
+    SELECT s.document_id,s.embedding_id,s.point_count,s.ids_sha256,s.checksum,
+           s.publication_id,s.version_id,d.title,v.ordinal,s.payload,s.digest
+    FROM veridex.batch_context_scope(%s) s
+    LEFT JOIN veridex.documents d ON d.id=s.document_id
+    LEFT JOIN veridex.document_versions v ON v.id=s.version_id AND v.document_id=d.id
+    ORDER BY s.document_id
 """
 
 
@@ -102,9 +97,7 @@ class Meter:
 def snapshot(db: Connection, corpus: UUID, meter: Meter) -> tuple[Publication, ...]:
     meter.check()
     start = monotonic()
-    rows = db.execute(
-        SCOPE_SQL, (MAX_SOURCE_BYTES, corpus, MAX_DOCUMENTS + 1)
-    ).fetchall()
+    rows = db.execute(SCOPE_SQL, (corpus,)).fetchall()
     meter.reads += 1
     if len(rows) > MAX_DOCUMENTS or any(None in row for row in rows):
         raise ValueError("incomplete or oversized cloud scope")

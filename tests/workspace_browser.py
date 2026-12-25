@@ -97,6 +97,34 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
         def hosted(who=reader):
             return cloud_query.query(registry, who, request, index, encoder, uuid4())
 
+        # Compare every field, including exact payload bytes and digest, with
+        # the original app-role RLS query under actual PostgreSQL identities.
+        original_scope = """
+    SELECT i.document_id,i.embedding_id,i.point_count,i.ids_sha256,i.checksum,
+           p.publication_id,a.version_id,d.title,v.ordinal,
+           CASE WHEN sum(octet_length(s.payload)) OVER () <= %s
+                THEN s.payload END,s.digest
+    FROM veridex.index_publications i
+    JOIN veridex.documents d ON d.id=i.document_id
+    LEFT JOIN veridex.current_canonical_publications p ON p.document_id=d.id
+    LEFT JOIN veridex.canonical_publications cp ON cp.id=p.publication_id
+    LEFT JOIN veridex.canonical_artifacts a ON a.id=cp.artifact_id
+    LEFT JOIN veridex.document_versions v ON v.id=a.version_id AND v.document_id=d.id
+    LEFT JOIN LATERAL veridex.context_source(i.document_id,i.embedding_id) s ON true
+    WHERE d.corpus_id=%s ORDER BY i.document_id LIMIT %s
+"""
+
+        def compare_scope(who):
+            with pool.connection() as db, registry.transaction(db, who):
+                reference_rows = db.execute(
+                    original_scope, (8 * 1024**2, corpus, 101)
+                ).fetchall()
+                batch_rows = db.execute(cloud_query.SCOPE_SQL, (corpus,)).fetchall()
+                assert batch_rows == reference_rows
+                return batch_rows
+
+        assert compare_scope(reader)
+        assert compare_scope(outsider) == []
         reference = workspace.query(registry, reader, request, index, encoder)
         assert reference.sources and hosted() == reference
         assert hosted(outsider).sources == []

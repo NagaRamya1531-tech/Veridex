@@ -13,6 +13,7 @@ ROLE_GRANTS = {
     "008_context": ("veridex_indexer",),
     "009_workspace": ("veridex_job_ops",),
     "011_cloud_showcase": ("veridex_job_ops", "veridex_indexer"),
+    "012_batch_context_scope": ("veridex_indexer",),
 }
 
 

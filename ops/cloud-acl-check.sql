@@ -24,7 +24,8 @@ WITH expected(name, worker_exec, app_exec, indexer_exec, owner) AS (
       ('index_live(uuid,uuid)',false,true,true,'veridex_indexer'),
       ('context_source(uuid,uuid)',false,true,true,'veridex_indexer'),
       ('cloud_dispatch(uuid,uuid,uuid)',true,false,false,'veridex_job_ops'),
-      ('cloud_index_targets()',false,false,true,'veridex_job_ops')
+      ('cloud_index_targets()',false,false,true,'veridex_job_ops'),
+      ('batch_context_scope(uuid)',false,true,true,'veridex_indexer')
 )
 SELECT e.name AS invalid_contract
 FROM expected e

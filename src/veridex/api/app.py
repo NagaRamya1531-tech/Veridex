@@ -271,6 +271,11 @@ def create_app(
                             "SELECT has_function_privilege('veridex.retry_job(uuid)', 'execute')"
                         ).fetchone() != (True,):
                             raise Problem(503, "schema_unavailable")
+                        if cloud_index_dsn and db.execute(
+                            "SELECT has_function_privilege("
+                            "'veridex.batch_context_scope(uuid)', 'execute')"
+                        ).fetchone() != (True,):
+                            raise Problem(503, "schema_unavailable")
 
             identity = disabled_identity
             project_url = (config.supabase_url or "").rstrip("/")

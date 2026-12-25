@@ -153,3 +153,39 @@ def test_index_sync_failure_telemetry_never_logs_exception(caplog):
     assert records[1]["published"] == 2
     assert publisher.last_success == 0
     assert "private error text" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "restore,exists,changed,expected",
+    [
+        (False, True, False, 0),
+        (True, True, False, 1),
+        (False, False, False, 1),
+        (False, True, True, 1),
+    ],
+)
+def test_idle_publisher_does_not_hold_query_lock_for_db_round_trips(
+    monkeypatch, restore, exists, changed, expected
+):
+    from veridex import cloud_index
+
+    key = uuid4()
+    previous = uuid4() if changed else key
+    db = Mock()
+    db.transaction.return_value = nullcontext()
+    db.execute.return_value.fetchall.return_value = [(key, previous)]
+    monkeypatch.setattr(cloud_index.psycopg, "connect", lambda *a, **k: nullcontext(db))
+    publish = Mock()
+    monkeypatch.setattr(cloud_index, "publish", publish)
+    publisher = object.__new__(cloud_index.IndexPublisher)
+    publisher.dsn = "fixture"
+    publisher.index = Mock()
+    publisher.index.collection_exists.return_value = exists
+    publisher.lock = nullcontext()
+    publisher.stop = Mock()
+    publisher.stop.is_set.return_value = False
+    assert publisher.sync(restore=restore) == (1, expected)
+    assert db.transaction.call_count == 1 + expected
+    assert publish.call_count == expected
+    if expected:
+        publish.assert_called_once_with(db, publisher.index, key, previous=previous)
