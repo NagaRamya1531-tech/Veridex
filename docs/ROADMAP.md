@@ -22,8 +22,8 @@ Each milestone requires explicit authorization before implementation.
 | M14 | Production readiness · Host gate passed | [M14-06 passed cumulative regression, security, load, registry restore and Compose recovery. Cross-host recovery and production deployment unverified.](milestones/M14.md) |
 | M15 | Advanced RAG | [M15-02 passed the cumulative host gate with 215 tests, zero skips and 112 matched replay rows. Both experiments reduced coverage. Retain the conventional baseline.](milestones/M15.md) |
 | M16 | Interactive portfolio demo | [Host gate passed with 218 tests, zero skips, citation revocation, restart and Chromium coverage.](milestones/M16.md) |
-| M17 | Evidence workspace redesign · pending CI | [Implementation, local checks and required integration gate](milestones/M17.md) |
-| M18 | Email intelligence · planned | Email/attachment parsing, thread provenance, incremental sync and access tests |
+| M17 | Evidence workspace redesign · accepted | [Implementation, host and hosted gate evidence](milestones/M17.md) |
+| M18 | Email intelligence · candidate, gates pending | [Email/attachment parsing, thread provenance, local export sync and access tests](milestones/M18.md) |
 | M19 | Production RAG · planned | Real-provider evaluation, held-out correctness, citations and abstention |
 | M20 | Production identity and security · planned | Verified identity, isolation, revocation and abuse controls |
 | M21 | Cloud infrastructure · planned | Independently authorized hosting, worker persistence, TLS and rollback |

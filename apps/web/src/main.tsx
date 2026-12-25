@@ -536,7 +536,7 @@ function Desk({
                         required
                         name="file"
                         type="file"
-                        accept=".pdf,.docx,.pptx,.xlsx"
+                        accept=".pdf,.docx,.pptx,.xlsx,.eml"
                         disabled={busy}
                       />
                     </label>

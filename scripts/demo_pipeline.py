@@ -2,6 +2,8 @@
 
 import json
 import runpy
+from email import policy
+from email.message import EmailMessage
 from functools import cache
 from hashlib import sha256
 from pathlib import Path
@@ -21,9 +23,11 @@ from veridex.embeddings.worker import EmbeddingQueue
 from veridex.extraction.worker import ExtractionQueue
 from veridex.indexing import publish
 from veridex.ingestion.contracts import Metadata, Target
+from veridex.ingestion.email import parse_email
 from veridex.ingestion.files import inspect_upload
 from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore
+from veridex.mailbox import import_metadata, message_key
 from veridex.normalization.worker import CanonicalQueue
 from veridex.processing.worker import Queue, retry_delay_ms
 
@@ -357,3 +361,102 @@ def seed(
     ).fetchone() != (len(documents),):
         raise RuntimeError("Incomplete seed index")
     admin.execute("INSERT INTO veridex.demo_seed VALUES (1)")
+
+
+MAILBOX = "meridian-project-horizon-v1"
+EMAIL_SUBJECT = "Horizon ventilation inspection"
+RESTRICTED_EMAIL_SUBJECT = "Horizon restricted contingency"
+
+
+def email_fixtures(root: Path) -> list[Path]:
+    directory = root / "mailbox"
+    directory.mkdir(exist_ok=True)
+    gen = runpy.run_path("scripts/generate_meridian.py")
+    attachment = root / "inspection-note.pdf"
+    gen["pdf_pages"](
+        attachment,
+        "Meridian Resorts & Entertainment",
+        [
+            (
+                "Inspection note",
+                [
+                    "LANTERN-905 ventilation inspection is scheduled for November 23, 2026."
+                ],
+            )
+        ],
+    )
+    messages = []
+    for number, subject, text in [
+        (
+            1,
+            EMAIL_SUBJECT,
+            "Facilities confirmed ZEPHYR-427 preparatory work. See the attached inspection note.",
+        ),
+        (
+            2,
+            RESTRICTED_EMAIL_SUBJECT,
+            "NIGHTFALL-512 private contingency is reserved for authorized project managers.",
+        ),
+    ]:
+        msg = EmailMessage(policy=policy.SMTP)
+        msg["Message-ID"] = f"<horizon-{number}@meridian.example.invalid>"
+        msg["From"] = "Facilities <facilities@meridian.example.invalid>"
+        msg["To"] = "Project <project@meridian.example.invalid>"
+        msg["Date"] = f"{18 + number} Nov 2026 12:00:00 +0000"
+        msg["Subject"] = subject
+        msg.set_content(text)
+        if number == 1:
+            msg.add_attachment(
+                attachment.read_bytes(),
+                maintype="application",
+                subtype="pdf",
+                filename="inspection-note.pdf",
+            )
+            msg.set_boundary("meridian-m18-attachment-v1")
+        else:
+            msg["In-Reply-To"] = "<horizon-1@meridian.example.invalid>"
+            msg["References"] = "<horizon-1@meridian.example.invalid>"
+        path = directory / f"horizon-{number}.eml"
+        path.write_bytes(msg.as_bytes())
+        messages.append(path)
+    return messages
+
+
+def seed_email(
+    admin: Connection, app: Pool, worker: Pool, root: Path, index: QdrantClient
+) -> None:
+    if admin.execute("SELECT 1 FROM veridex.demo_seed WHERE revision=2").fetchone():
+        return
+    documents: list[UUID] = []
+    for path in email_fixtures(root / "fixtures"):
+        raw = path.read_bytes()
+        mail = parse_email(raw)
+        key = message_key(MAILBOX, mail.message_id)
+        with path.open("rb") as stream:
+            receipt = Registry(app).receipt(
+                ROLES["owner"],
+                Target(corpus_id=CORPUS),
+                import_metadata(mail, key),
+                inspect_upload(stream, key + ".eml", "message/rfc822", 1048576),
+                key,
+                "local",
+                "local",
+                LocalStore(root / "originals"),
+            )
+        documents.append(receipt.document_id)
+        for role in ("editor", "reader"):
+            if mail.subject == RESTRICTED_EMAIL_SUBJECT and role == "reader":
+                continue
+            admin.execute(
+                "INSERT INTO veridex.document_grants VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
+                (receipt.document_id, ROLES[role], role == "editor"),
+            )
+        process(admin, worker, root, index)
+        approve(admin, receipt.version_id, ROLES["owner"])
+        process(admin, worker, root, index)
+    if admin.execute(
+        "SELECT count(*) FROM veridex.index_publications WHERE document_id=ANY(%s)",
+        (documents,),
+    ).fetchone() != (len(documents),):
+        raise RuntimeError("Incomplete email seed index")
+    admin.execute("INSERT INTO veridex.demo_seed VALUES (2)")

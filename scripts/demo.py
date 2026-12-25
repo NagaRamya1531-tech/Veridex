@@ -259,6 +259,7 @@ def serve(root: Path, port: int) -> None:
         index = QdrantClient(path=str(root / "index"))
         stack.callback(index.close)
         pipeline.seed(admin, app, worker, root, index)
+        pipeline.seed_email(admin, app, worker, root, index)
 
         def ready() -> None:
             with app.connection() as db:

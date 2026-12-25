@@ -11,7 +11,7 @@ from tiktoken import Encoding
 
 from veridex import context, generation
 from veridex.chunking.contracts import ChunkSet
-from veridex.extraction.contracts import Locator, Page, Sheet, Slide
+from veridex.extraction.contracts import Email, Locator, Page, Sheet, Slide
 from veridex.indexing import _require_fresh_reads
 from veridex.ingestion.contracts import Problem
 from veridex.ingestion.registry import Registry
@@ -83,6 +83,10 @@ def workspace(registry: Registry, actor: UUID, mode: str) -> dict[str, object]:
 
 
 def location(anchor: Locator) -> str:
+    if isinstance(anchor, Email):
+        if anchor.attachment_anchor is not None:
+            return f"Email {anchor.message_id} · {anchor.filename} · {location(anchor.attachment_anchor)}"
+        return f"Email {anchor.message_id} · {'Headers' if anchor.part == 'headers' else 'MIME part ' + anchor.part}"
     if isinstance(anchor, Page):
         return f"Page {anchor.page}"
     if isinstance(anchor, Sheet):

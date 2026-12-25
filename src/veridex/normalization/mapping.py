@@ -5,7 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from uuid import UUID, uuid5
 
-from veridex.extraction.contracts import Cell, Extraction, Sheet
+from veridex.extraction.contracts import Cell, Email, Extraction, Sheet
 from veridex.extraction.worker import valid_elements
 
 from .contracts import (
@@ -30,10 +30,21 @@ def serialize(document: CanonicalDocument) -> bytes:
 
 
 def map_cell(cell: Cell, evidence: SourceLocator) -> CanonicalCell:
-    anchor = evidence.anchor
+    outer = evidence.anchor
+    anchor = outer.attachment_anchor if isinstance(outer, Email) else outer
     if isinstance(anchor, Sheet) and cell.address:
         evidence = evidence.model_copy(
-            update={"anchor": Sheet(sheet=anchor.sheet, range=cell.address)}
+            update={
+                "anchor": outer.model_copy(
+                    update={
+                        "attachment_anchor": Sheet(
+                            sheet=anchor.sheet, range=cell.address
+                        )
+                    }
+                )
+                if isinstance(outer, Email)
+                else Sheet(sheet=anchor.sheet, range=cell.address)
+            }
         )
     result = CanonicalCell(
         row=cell.row,

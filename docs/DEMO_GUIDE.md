@@ -19,3 +19,17 @@ Search retrieves matching evidence. Chat recognizes the listed prompts and M11 c
 Use `make demo-status` and `make demo-stop` from the same checkout. Ctrl-C also requests shutdown. Restart preserves data. After stopping, `make demo-reset` requires typing RESET and removes the marked demo directory only. A surviving postmaster.pid requires operator inspection. Do not remove IPC segments or stop unrelated clusters.
 
 For release verification prepare the [release assets and Chromium](release.md), then run `make gate-M16` with the demo stopped. It exercises two sequential starts of a disposable cluster and then runs gate-M15, including Docker and security checks. Browser screenshots are generated under .veridex only after the workflow reaches the capture steps.
+
+### M18 synthetic email workspace
+
+In Ask Veridex choose **Search**, then search `LANTERN-905`. Open the PDF attachment citation to inspect the message ID and original page evidence. `ZEPHYR-427` is in the message body; `NIGHTFALL-512` is in the restricted reply and is not visible to the reader. The thread is provenance, never an access grant. The latest demo seeds two synthetic emails using a separate revision marker so existing M16 records need not be reset.
+
+After starting the demo, an authorized owner can stage a folder of synthetic `.eml` exports and run the following (get the corpus ID from the workspace API; use the same mailbox identifier for repeated imports):
+
+```sh
+uv run --locked --group dataset --group embeddings python -m veridex.mailbox \
+  /path/to/synthetic-mail --url http://127.0.0.1:8765 \
+  --corpus YOUR_CORPUS_UUID --mailbox synthetic-v1 --confirm-synthetic
+```
+
+This scans at most 100 local message files per run. It replays existing registry receipts rather than duplicating documents; it is not a provider delta API or a remote mailbox connection. Newly registered messages remain quarantined until the approved local worker and explicit owner publication workflow finish. The import stops on errors, preserves already committed receipts, and may safely be re-run with identical inputs. No personal or organizational mail in the demo. Run `make gate-M18` to verify all inherited gates and the new email tests.

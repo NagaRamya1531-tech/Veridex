@@ -99,3 +99,8 @@ gate-M16: demo-build
 gate-M17: gate-M16
 	$(M07_RUN) pytest -q tests/test_pillow_security.py
 	apps/web/node_modules/.bin/prettier --check apps/web/src/main.tsx apps/web/src/demo.tsx apps/web/src/styles.css apps/web/src/demo.css apps/web/demo.spec.ts
+
+.PHONY: gate-M18
+gate-M18: gate-M17
+	$(M07_RUN) pytest -q tests/test_email.py
+	apps/web/node_modules/.bin/prettier --check apps/web/src/main.tsx apps/web/demo.spec.ts

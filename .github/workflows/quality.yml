@@ -72,7 +72,17 @@ jobs:
           VERIDEX_TEST_ADMIN_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=postgres dbname=postgres
           VERIDEX_TEST_APP_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=m2_api dbname=postgres
           VERIDEX_TEST_WORKER_DSN: host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=m3_worker dbname=postgres
-        run: uv run --locked --group dataset --group embeddings pytest
+        run: |
+          uv run --locked --group dataset --group embeddings pytest --junitxml="$RUNNER_TEMP/veridex-junit.xml"
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          report = Path(os.environ["RUNNER_TEMP"]) / "veridex-junit.xml"
+          if ElementTree.parse(report).find(".//skipped") is not None:
+              raise SystemExit("Quality requires all Python tests without skips")
+          PYTHON
       - uses: actions/setup-node@v6
         with:
           node-version: '22.22.0'

@@ -1,5 +1,6 @@
 import hashlib
 import re
+from io import BytesIO
 from pathlib import PurePosixPath
 from typing import IO
 from xml.etree import ElementTree
@@ -10,10 +11,12 @@ from pypdf.errors import PdfReadError
 from pypdf.generic import DictionaryObject
 
 from .contracts import Problem, Upload
+from .email import MAX_MESSAGE_BYTES, parse_email
 
 OFFICE = "application/vnd.openxmlformats-officedocument."
 FORMATS = {
     ".pdf": ("application/pdf", ""),
+    ".eml": ("message/rfc822", ""),
     ".xlsx": (OFFICE + "spreadsheetml.sheet", "xl/workbook.xml"),
     ".pptx": (OFFICE + "presentationml.presentation", "ppt/presentation.xml"),
     ".docx": (OFFICE + "wordprocessingml.document", "word/document.xml"),
@@ -56,6 +59,13 @@ def inspect_upload(body: IO[bytes], name: str, declared: str, limit: int) -> Upl
                 or not pdf.pages
             ):
                 raise Problem(422, "unsupported_pdf_structure")
+        elif extension == ".eml":
+            message = parse_email(body.read(MAX_MESSAGE_BYTES + 1))
+            for part in message.parts:
+                if part.filename is not None:
+                    inspect_upload(
+                        BytesIO(part.body), part.filename, part.content_type, limit
+                    )
         else:
             if not signature.startswith(b"PK\x03\x04"):
                 raise Problem(415, "signature_mismatch")

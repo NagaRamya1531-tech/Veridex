@@ -72,3 +72,84 @@ def test_preview_rejects_repeatable_read_before_loading_source() -> None:
     assert response.status_code == 503
     assert response.json()["code"] == "dependency_unavailable"
     db.execute.assert_called_once_with("SHOW transaction_isolation")
+
+
+def test_query_discards_evidence_if_publication_scope_changes(monkeypatch):
+    from veridex import context as retrieval_context
+    from veridex.chunking.contracts import EvidenceSpan
+    from veridex.extraction.contracts import Email
+    from veridex.normalization.contracts import SourceLocator
+
+    corpus, doc, version, key, actor = (uuid4() for _ in range(5))
+    anchor = retrieval_context.Anchor(
+        corpus,
+        doc,
+        version,
+        uuid4(),
+        uuid4(),
+        (
+            EvidenceSpan(
+                element_id=uuid4(),
+                locator=SourceLocator(
+                    extraction_id=uuid4(),
+                    element_index=0,
+                    anchor=Email(
+                        message_id="<notice@example.invalid>",
+                        thread_id="<notice@example.invalid>",
+                        part="1",
+                    ),
+                ),
+                field="text",
+                start=0,
+                end=22,
+            ),
+        ),
+    )
+    evidence = retrieval_context.Context(
+        (
+            retrieval_context.Passage(
+                str(key), "mail", "Synthetic email evidence", anchor
+            ),
+        ),
+        "",
+        0,
+    )
+    empty = retrieval_context.Context((), "", 0)
+    db = Mock()
+    db.execute.return_value.fetchone.side_effect = [
+        (corpus,),
+        ("Synthetic mail", 1),
+        (corpus,),
+        ("Synthetic mail", 1),
+    ]
+    registry = Mock()
+    registry.pool.connection.return_value = nullcontext(db)
+    registry.transaction.return_value = nullcontext()
+    fake_load = Mock(side_effect=[evidence, empty, evidence, evidence])
+    monkeypatch.setattr(retrieval_context, "assemble", fake_load)
+    app = create_app(
+        Settings(database_url="unused", auth_mode="disabled"),
+        Services(
+            registry, Mock(), lambda _: actor, lambda: None, "local", Mock(), Mock()
+        ),
+    )
+    with TestClient(app) as http:
+        request = {
+            "corpus_id": str(corpus),
+            "mode": "search",
+            "question": "Synthetic email",
+        }
+        headers = {"Authorization": "Bearer test"}
+        failure = http.post("/v1/query", json=request, headers=headers)
+        assert (
+            failure.status_code == 404
+            and failure.json()["code"] == "target_unavailable"
+        )
+        assert (
+            "Synthetic email evidence" not in failure.text
+            and str(key) not in failure.text
+        )
+        success = http.post("/v1/query", json=request, headers=headers)
+        assert success.status_code == 200
+        assert success.json()["sources"][0]["id"] == f"{doc}.{key}"
+    assert fake_load.call_count == 4
