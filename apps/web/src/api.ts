@@ -37,7 +37,8 @@ export function failure(status: number) {
     return "Access denied or resource unavailable.";
   if (status === 422 || status === 415)
     return "Check the submitted information and file format.";
-  if (status === 413) return "File too large.";
+  if (status === 413) return "Request or file too large.";
+  if (status === 429) return "Too many requests. Wait a minute and try again.";
   if (status === 409) return "The record changed. Refresh before trying again.";
   return "Request failed. Check your connection and try again.";
 }

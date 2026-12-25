@@ -13,15 +13,38 @@ from .contracts import Metadata, Mode, ObjectStore, Problem, Receipt, Target, Up
 
 
 class Registry:
-    def __init__(self, pool: ConnectionPool[Connection[Any]]) -> None:
+    def __init__(
+        self, pool: ConnectionPool[Connection[Any]], *, production: bool = False
+    ) -> None:
         self.pool = pool
+        self.production = production
+
+    def _require_principal(self, db: Connection[Any], actor: UUID) -> None:
+        if self.production and db.execute("SELECT veridex.actor()").fetchone() != (
+            actor,
+        ):
+            raise Problem(403, "identity_not_admitted")
+
+    def require_access(self, actor: UUID) -> None:
+        if self.production:
+            with self.pool.connection() as db, self.transaction(db, actor):
+                pass
 
     @contextmanager
     def transaction(self, db: Connection[Any], actor: UUID) -> Iterator[None]:
         with db.transaction():
             db.execute("SET LOCAL ROLE veridex_app")
             db.execute("SELECT set_config('veridex.actor', %s, true)", (str(actor),))
+            if self.production:
+                if db.execute("SHOW transaction_isolation").fetchone() != (
+                    "read committed",
+                ):
+                    raise Problem(503, "identity_isolation_unavailable")
+                db.execute("SELECT set_config('veridex.production', 'on', true)")
+            self._require_principal(db, actor)
             yield
+            # Check again at publication/response time in the same transaction.
+            self._require_principal(db, actor)
 
     @contextmanager
     def request_lock(

@@ -24,8 +24,8 @@ Each milestone requires explicit authorization before implementation.
 | M16 | Interactive portfolio demo | [Host gate passed with 218 tests, zero skips, citation revocation, restart and Chromium coverage.](milestones/M16.md) |
 | M17 | Evidence workspace redesign · accepted | [Implementation, host and hosted gate evidence](milestones/M17.md) |
 | M18 | Email intelligence · accepted | [Exact-head hosted and owner cumulative gates passed, email/attachment parsing, local export sync and isolation](milestones/M18.md) |
-| M19 | Production RAG · candidate, live gate pending | [Frozen synthetic real-provider benchmark, citation selection and cost bounds](milestones/M19.md) |
-| M20 | Production identity and security · planned | Verified identity, isolation, revocation and abuse controls |
+| M19 | Production RAG · accepted | [Exact-head hosted and owner live gates passed on 24 frozen synthetic cases](milestones/M19.md) |
+| M20 | Production identity and security · candidate | [Production principal admission, revocation and bounded abuse controls](milestones/M20.md) |
 | M21 | Cloud infrastructure · planned | Independently authorized hosting, worker persistence, TLS and rollback |
 | M22 | Observability and reliability · planned | Tracing, evaluation regression, cost/load and restore checks |
 | M23 | Portfolio release · planned | Verified public synthetic workspace, guided demo, smoke and release evidence |

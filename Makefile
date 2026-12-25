@@ -115,3 +115,13 @@ provider-M19:
 gate-M19:
 	env -u OPENAI_API_KEY $(MAKE) gate-M18 provider-M19
 	$(M07_RUN) python scripts/evaluate_provider.py
+
+.PHONY: gate-M20
+# Re-execute every unpaid inherited check. Revalidate M19's already accepted
+# live run against unchanged reference code and full owner evidence. A changed
+# protected source requires a new explicitly approved paid qualification.
+gate-M20:
+	env -u OPENAI_API_KEY $(MAKE) gate-M18 provider-M19
+	$(M07_RUN) mypy src scripts/verify_provider_evidence.py
+	$(M07_RUN) python scripts/verify_provider_evidence.py
+	apps/web/node_modules/.bin/prettier --check apps/web/src/api.ts

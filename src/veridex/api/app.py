@@ -7,6 +7,7 @@ import sys
 from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from contextlib import ExitStack, asynccontextmanager
 from dataclasses import dataclass
+from datetime import datetime
 from functools import partial
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -43,6 +44,7 @@ from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore, SupabaseStore
 
 from . import workspace
+from .security import CSP, WindowLimiter
 from .settings import Settings
 
 logger = logging.getLogger("veridex.api")
@@ -59,16 +61,37 @@ class Services:
     encoder: Encoding | None = None
 
 
-def verify_identity(client: httpx.Client, token: str) -> UUID:
+def verify_identity(
+    client: httpx.Client, token: str, *, production: bool = False
+) -> UUID:
     result = client.get("user", headers={"Authorization": f"Bearer {token}"})
     if result.status_code in {400, 401, 403, 422}:
         raise Problem(401, "invalid_identity")
     result.raise_for_status()
     try:
         body = result.json()
+        if not isinstance(body, dict):
+            raise ValueError("invalid user record")
         if body.get("is_anonymous"):
             raise Problem(401, "invalid_identity")
-        return UUID(body["id"])
+        if production:
+            if (
+                body.get("is_anonymous") is not False
+                or body.get("role") != "authenticated"
+                or body.get("aud") != "authenticated"
+                or not isinstance(body.get("email_confirmed_at"), str)
+            ):
+                raise Problem(401, "invalid_identity")
+            try:
+                confirmed = datetime.fromisoformat(body["email_confirmed_at"])
+                if confirmed.utcoffset() is None:
+                    raise ValueError("missing timezone")
+            except ValueError:
+                raise Problem(401, "invalid_identity") from None
+        actor = UUID(body["id"])
+        if actor.int == 0:
+            raise Problem(401, "invalid_identity")
+        return actor
     except (AttributeError, KeyError, TypeError, ValueError) as exc:
         raise Problem(503, "identity_unavailable") from exc
 
@@ -185,7 +208,16 @@ def create_app(
         config = settings or Settings.from_env()
         app.state.settings = config
         app.state.upload_slots = asyncio.Semaphore(config.concurrent_uploads)
+        app.state.request_slots = asyncio.Semaphore(config.concurrent_requests)
+        app.state.peer_limits = WindowLimiter(
+            config.requests_per_peer_minute, global_limit=config.requests_global_minute
+        )
+        app.state.actor_limits = WindowLimiter(
+            config.requests_per_actor_minute, global_limit=config.requests_global_minute
+        )
         if services:
+            if config.profile == "production":
+                raise ValueError("Production cannot use injected development services.")
             app.state.services = services
             yield
             return
@@ -212,6 +244,10 @@ def create_app(
                         db.execute(
                             "SELECT document_id FROM veridex.index_publications LIMIT 0"
                         )
+                        if config.profile == "production":
+                            db.execute(
+                                "SELECT veridex.production_actor_enabled()"
+                            ).fetchone()
                         if db.execute(
                             "SELECT has_function_privilege('veridex.retry_job(uuid)', 'execute')"
                         ).fetchone() != (True,):
@@ -225,9 +261,13 @@ def create_app(
                         base_url=f"{project_url}/auth/v1/",
                         headers={"apikey": config.publishable_key.get_secret_value()},
                         timeout=config.network_timeout,
+                        trust_env=False,
+                        follow_redirects=False,
                     )
                 )
-                identity = partial(verify_identity, auth)
+                identity = partial(
+                    verify_identity, auth, production=config.profile == "production"
+                )
             store: ObjectStore
             local_root: Path | None = None
             if config.mode == "managed" and config.storage_secret:
@@ -274,7 +314,7 @@ def create_app(
                 index = QdrantClient(path=str(config.index_path))
                 stack.callback(index.close)
             app.state.services = Services(
-                Registry(pool),
+                Registry(pool, production=config.profile == "production"),
                 store,
                 identity,
                 check_ready,
@@ -284,16 +324,53 @@ def create_app(
             )
             yield
 
-    app = FastAPI(lifespan=lifespan)
+    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
     async def trace(request: Request, call_next: Any) -> Response:
         request.state.trace_id = str(uuid4())
         started = monotonic()
-        response: Response = await call_next(request)
+        # Explicit development settings support the isolated demo boundary
+        # tests even when ASGI lifespan has not run. An uninitialized or
+        # production app without established services never admits requests.
+        config: Settings | None = getattr(request.app.state, "settings", settings)
+        production = config is not None and config.profile == "production"
+        if config is None or (
+            production and not hasattr(request.app.state, "services")
+        ):
+            response: Response = await problem(
+                request, Problem(503, "service_not_initialized")
+            )
+        elif production and request.url.path.startswith("/v1/"):
+            origin = request.headers.get("Origin")
+            peer = request.client.host if request.client else "unknown"
+            # Do not accept caller-controlled forwarded IP headers.
+            if origin is not None and origin != config.public_origin:
+                response = await problem(request, Problem(403, "origin_denied"))
+            elif not request.app.state.peer_limits.admit(peer):
+                response = await problem(request, Problem(429, "request_rate_limited"))
+            elif request.app.state.request_slots.locked():
+                response = await problem(
+                    request, Problem(503, "request_capacity_reached")
+                )
+            else:
+                async with request.app.state.request_slots:
+                    response = await call_next(request)
+        else:
+            response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Trace-ID"] = request.state.trace_id
+        if production:
+            response.headers["Content-Security-Policy"] = CSP
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+            response.headers["Permissions-Policy"] = (
+                "camera=(), microphone=(), geolocation=()"
+            )
+            if response.status_code == 429:
+                response.headers["Retry-After"] = "60"
         logger.info(
             json.dumps(
                 {
@@ -327,13 +404,29 @@ def create_app(
         return await problem(request, Problem(422, "invalid_request"))
 
     async def dependency_failure(request: Request, error: Exception) -> JSONResponse:
+        if isinstance(error, DatabaseError):
+            sqlstate = error.sqlstate
+            logger.warning(
+                json.dumps(
+                    {
+                        "event": "database_dependency_failed",
+                        "trace_id": request.state.trace_id,
+                        "sqlstate": sqlstate
+                        if isinstance(sqlstate, str)
+                        and re.fullmatch(r"[A-Z0-9]{5}", sqlstate)
+                        else "unknown",
+                    }
+                )
+            )
         return await problem(request, Problem(503, "dependency_unavailable"))
 
     for error_type in (httpx.HTTPError, DatabaseError, PoolTimeout, OSError):
         app.add_exception_handler(error_type, dependency_failure)
 
     def current_services(request: Request) -> Services:
-        result: Services = request.app.state.services
+        result: Services | None = getattr(request.app.state, "services", None)
+        if result is None:
+            raise Problem(503, "service_not_initialized")
         return result
 
     @app.get("/healthz")
@@ -348,12 +441,20 @@ def create_app(
     def identity(
         request: Request, deps: Annotated[Services, Depends(current_services)]
     ) -> UUID:
-        match = re.fullmatch(
-            r"Bearer ([^\s]{1,8192})", request.headers.get("Authorization", ""), re.I
+        headers = request.headers.getlist("Authorization")
+        match = (
+            re.fullmatch(r"Bearer ([^\s]{1,8192})", headers[0], re.I)
+            if len(headers) == 1
+            else None
         )
         if not match:
             raise Problem(401, "invalid_identity")
-        return deps.identity(match[1])
+        actor = deps.identity(match[1])
+        if request.app.state.settings.profile == "production":
+            if not request.app.state.actor_limits.admit(str(actor)):
+                raise Problem(429, "request_rate_limited")
+            deps.registry.require_access(actor)
+        return actor
 
     async def ingest(
         request: Request, actor: UUID, document_id: UUID | None
@@ -471,16 +572,36 @@ def create_app(
         return {"status": "queued"}
 
     @app.post("/v1/query")
-    def ask(
-        q: workspace.Question,
+    async def ask(
         request: Request,
         actor: Annotated[UUID, Depends(identity)],
     ) -> workspace.Result:
+        if (
+            request.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            != "application/json"
+        ):
+            raise Problem(415, "json_required")
+        raw = bytearray()
+        try:
+            async with asyncio.timeout(request.app.state.settings.receive_timeout):
+                async for piece in request.stream():
+                    if len(raw) + len(piece) > 8192:
+                        raise Problem(413, "request_too_large")
+                    raw.extend(piece)
+            q = workspace.Question.model_validate_json(bytes(raw))
+        except ValidationError as exc:
+            raise Problem(422, "invalid_request") from exc
+        except TimeoutError as exc:
+            raise Problem(408, "request_timeout") from exc
+        except ClientDisconnect as exc:
+            raise Problem(400, "client_disconnected") from exc
         deps = current_services(request)
         if deps.index is None or deps.encoder is None:
             raise Problem(503, "index_unavailable")
         try:
-            return workspace.query(deps.registry, actor, q, deps.index, deps.encoder)
+            return await run_in_threadpool(
+                workspace.query, deps.registry, actor, q, deps.index, deps.encoder
+            )
         except (ValueError, RuntimeError, KeyError) as exc:
             raise Problem(503, "index_unavailable") from exc
 
