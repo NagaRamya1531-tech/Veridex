@@ -131,3 +131,5 @@ jobs:
           uv run --locked --group dataset --group embeddings mypy src scripts/verify_provider_evidence.py
           uv run --locked --group dataset --group embeddings pytest -q tests/test_provider_evidence.py
           apps/web/node_modules/.bin/prettier --check apps/web/src/api.ts
+      - name: Verify candidate cloud image and managed migration contract
+        run: make cloud-M21

@@ -1,6 +1,10 @@
 # Changelog
 
-## M20 · Production identity and security · Candidate
+## M21 · Cloud infrastructure · In progress
+
+- Prepare a separate cloud image and supervised single-node runtime with TLS-only, separate API/worker database roles, private persistent volume, fail-closed startup and a managed non-superuser migration adapter. The actual hosted worker, seed, identity and release gates remain open.
+
+## M20 · Production identity and security · Accepted
 
 - M20.1: preserve nested actor-policy execution for constrained index and job roles without direct principal-table grants, fail closed on uninitialized production services, and add safe SQLSTATE diagnostics and regression tests. The original failed owner and hosted gates must be rerun on the corrected head.
 
