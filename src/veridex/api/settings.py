@@ -24,6 +24,12 @@ class Settings(BaseModel):
     processing_timeout: float = Field(default=10, gt=0, le=60)
     receive_timeout: float = Field(default=30, gt=0, le=120)
     auth_mode: Literal["supabase", "disabled"] = "supabase"
+    profile: Literal["development", "production"] = "development"
+    public_origin: str | None = None
+    requests_per_peer_minute: int = Field(default=60, ge=1, le=600)
+    requests_per_actor_minute: int = Field(default=45, ge=1, le=600)
+    requests_global_minute: int = Field(default=300, ge=1, le=3000)
+    concurrent_requests: int = Field(default=8, ge=1, le=32)
 
     @model_validator(mode="after")
     def validate_mode(self) -> "Settings":
@@ -49,6 +55,25 @@ class Settings(BaseModel):
             raise ValueError(
                 "Managed storage requires server credentials and verified identities."
             )
+        if self.profile == "production":
+            origin = urlsplit(self.public_origin or "")
+            if (
+                self.auth_mode != "supabase"
+                or origin.scheme != "https"
+                or not origin.hostname
+                or origin.username is not None
+                or origin.password is not None
+                or origin.path
+                or origin.query
+                or origin.fragment
+                or self.public_origin != f"https://{origin.netloc}"
+                or origin.netloc != origin.netloc.lower()
+            ):
+                raise ValueError(
+                    "Production requires verified identity and an exact HTTPS public origin."
+                )
+            # Accessing port validates a malformed/out-of-range port.
+            _ = origin.port
         return self
 
     @property

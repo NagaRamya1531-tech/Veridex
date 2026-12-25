@@ -35,8 +35,9 @@ if __name__ == "__main__":
     # M17.1 adds only the public full upstream Pillow revision in pyproject.toml.
     # M19 adds the frozen synthetic benchmark checksum and a mock-only SDK
     # credential in tests/test_provider_rag.py. The preceding 67 findings match.
+    # M20 adds the public accepted Git commit ID for M19 evidence replay.
     expected = (
-        35856572427430683767445758348988318708099371090757322176612427515542284370007
+        92060541697606194620940599127347874546074469768912215967643378041672569032779
     )
     if int.from_bytes(sha256(json.dumps(actual).encode()).digest()) != expected:
         raise SystemExit("Secret findings changed. Review locally.")
