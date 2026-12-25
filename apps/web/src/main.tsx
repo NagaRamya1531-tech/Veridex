@@ -13,6 +13,9 @@ import {
   Upload,
   X,
   ShieldCheck,
+  CheckCircle2,
+  ChevronRight,
+  Info,
 } from "lucide-react";
 import {
   request,
@@ -121,6 +124,12 @@ function Desk({
   const corpus =
     workspace.corpora.find((c) => c.id === selected) ?? workspace.corpora[0];
   const docs = workspace.documents.filter((d) => d.corpus_id === corpus?.id);
+  const [documentFilter, setDocumentFilter] = useState("");
+  const filteredDocs = docs.filter((document) =>
+    document.title
+      .toLocaleLowerCase()
+      .includes(documentFilter.trim().toLocaleLowerCase()),
+  );
   const [mode, setMode] = useState<Mode>(page >= 0 ? "chat" : "search");
   const [question, setQuestion] = useState("");
   const [elapsed, timing] = useState(0);
@@ -183,7 +192,11 @@ function Desk({
       <main className="desk">
         <div className="bar">
           <div>
-            <span className="eyebrow">Knowledge base</span>
+            <div className="breadcrumb">
+              <span>Veridex</span>
+              <ChevronRight />
+              <span>{page >= 4 ? "Engineering" : "Workspace"}</span>
+            </div>
             <h1>{pages[page] ?? "Document workspace"}</h1>
           </div>
           <label>
@@ -194,6 +207,7 @@ function Desk({
               onChange={(e) => {
                 clear();
                 setQuestion("");
+                setDocumentFilter("");
                 setSelected(e.target.value);
               }}
             >
@@ -216,155 +230,237 @@ function Desk({
                 key={page}
                 page={page}
                 token={token}
-                workspace={workspace}
+                workspace={{ ...workspace, documents: docs }}
                 go={go}
+                research={(value = "") => {
+                  clear();
+                  setQuestion(value);
+                  setMode("chat");
+                  go(2);
+                }}
+                openDocument={(title) => {
+                  clear();
+                  setDocumentFilter(title);
+                  go(1);
+                }}
               />
             )}
             {(page < 0 || page === 2) && (
-              <section className="query">
-                <div className="modes">
-                  {(["search", "chat"] as const).map((m) => (
-                    <button
-                      key={m}
-                      disabled={busy}
-                      aria-pressed={mode === m}
-                      onClick={() => {
+              <section
+                className="research-workspace"
+                aria-label="Evidence research"
+              >
+                <div className="research-main">
+                  <div className="query">
+                    <div className="research-heading">
+                      <div>
+                        <h2>Research current evidence</h2>
+                        <p>
+                          {mode === "search"
+                            ? "Locate approved source material."
+                            : "Ask a focused question about this collection."}
+                        </p>
+                      </div>
+                      <span className="scope-chip">
+                        <ShieldCheck /> Scoped access
+                      </span>
+                    </div>
+                    <div className="modes">
+                      {(["search", "chat"] as const).map((m) => (
+                        <button
+                          key={m}
+                          disabled={busy}
+                          aria-pressed={mode === m}
+                          onClick={() => {
+                            clear();
+                            setMode(m);
+                          }}
+                        >
+                          {m === "search" ? (
+                            <>
+                              <Search />
+                              Search
+                            </>
+                          ) : (
+                            <>
+                              <MessagesSquare />
+                              Chat
+                            </>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    <form
+                      className="ask"
+                      onSubmit={(e) => {
+                        e.preventDefault();
                         clear();
-                        setMode(m);
+                        const start = performance.now();
+                        void run(async () => {
+                          setResponse(
+                            await request<Result>(
+                              token,
+                              page === 2 && mode === "chat"
+                                ? "demo/ask"
+                                : "query",
+                              {
+                                corpus_id: corpus.id,
+                                question: question.trim(),
+                                mode,
+                              },
+                            ),
+                          );
+                          timing(Math.round(performance.now() - start));
+                        });
                       }}
                     >
-                      {m === "search" ? (
-                        <>
-                          <Search />
-                          Search
-                        </>
-                      ) : (
-                        <>
-                          <MessagesSquare />
-                          Chat
-                        </>
+                      <input
+                        aria-label="Question"
+                        placeholder={
+                          mode === "search"
+                            ? "Find a term, project or contract…"
+                            : "Ask a question about this corpus…"
+                        }
+                        value={question}
+                        maxLength={512}
+                        disabled={busy}
+                        onChange={(e) => {
+                          setQuestion(e.target.value);
+                          setResponse(undefined);
+                          setPreview(undefined);
+                        }}
+                        required
+                      />
+                      <button disabled={busy || !question.trim()}>
+                        {mode === "search" ? "Find sources" : "Ask"}{" "}
+                        <ArrowRight />
+                      </button>
+                    </form>
+                    {page === 2 && (
+                      <>
+                        {mode === "chat" && (
+                          <div
+                            className="prompts"
+                            aria-label="Suggested research prompts"
+                          >
+                            <span className="prompt-label">Try a question</span>
+                            {prompts.map((p) => (
+                              <button
+                                key={p}
+                                className="plain"
+                                disabled={busy}
+                                onClick={() => {
+                                  clear();
+                                  setQuestion(p);
+                                }}
+                              >
+                                {p}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
+                    <small>
+                      <ShieldCheck />{" "}
+                      {mode === "search"
+                        ? "Search current publications only."
+                        : "Each question is checked independently against current evidence."}
+                    </small>
+                  </div>
+                  {response ? (
+                    <article className="answer-panel" aria-live="polite">
+                      <div className="answer-heading">
+                        {response.status === "answered" ? (
+                          <CheckCircle2 />
+                        ) : (
+                          <Info />
+                        )}
+                        <h2>
+                          {(
+                            {
+                              insufficient: "Insufficient evidence",
+                              conflict: "Conflicting evidence",
+                              retrieval_only: "Sources only",
+                              answered: "Answer",
+                            } as Record<string, string>
+                          )[response.status] ?? "Search results"}
+                        </h2>
+                      </div>
+                      {response.text && <p>{response.text}</p>}
+                      {page === 2 && (
+                        <small>
+                          Retrieval and validation round trip · {elapsed} ms
+                        </small>
                       )}
+                    </article>
+                  ) : (
+                    <div className="research-empty">
+                      <Search />
+                      <h3>
+                        {busy
+                          ? "Checking current publications…"
+                          : "Your research starts here"}
+                      </h3>
+                      <p>
+                        {busy
+                          ? "Retrieving and validating sources."
+                          : "Submit a question or search to inspect the available evidence."}
+                      </p>
+                    </div>
+                  )}
+                </div>
+                <section
+                  className="evidence-panel"
+                  aria-label="Evidence sources"
+                >
+                  <div className="evidence-header">
+                    <BookOpen />
+                    <h2>Evidence</h2>
+                    <span className="count">
+                      {response?.sources.length ?? 0}
+                    </span>
+                  </div>
+                  <p>
+                    Open a source to inspect its exact location and excerpt.
+                  </p>
+                  {!response?.sources.length && (
+                    <div className="evidence-empty">
+                      {response
+                        ? "No sources available for this result."
+                        : "Sources will appear after a query."}
+                    </div>
+                  )}
+                  {response?.sources.map((s) => (
+                    <button
+                      key={s.id}
+                      className="citation"
+                      disabled={busy}
+                      onClick={() =>
+                        void run(async () => {
+                          setPreview(
+                            await request<Preview>(
+                              token,
+                              "sources/" + encodeURIComponent(s.id),
+                            ),
+                          );
+                          dialog.current?.showModal();
+                        })
+                      }
+                    >
+                      <BookOpen />
+                      <span>
+                        <strong>{s.title}</strong>
+                        <small>{s.locator}</small>
+                      </span>
+                      <ArrowUpRight />
                     </button>
                   ))}
-                </div>
-                {page === 2 && (
-                  <>
-                    <p>
-                      BM25 retrieval · validated contract clauses and Q3
-                      calculations. Local inference is optional.
-                    </p>
-                    {mode === "chat" && (
-                      <div className="prompts">
-                        {prompts.map((p) => (
-                          <button
-                            key={p}
-                            className="plain"
-                            disabled={busy}
-                            onClick={() => {
-                              clear();
-                              setQuestion(p);
-                            }}
-                          >
-                            {p}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-                <form
-                  className="ask"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    clear();
-                    const start = performance.now();
-                    void run(async () => {
-                      setResponse(
-                        await request<Result>(
-                          token,
-                          page === 2 && mode === "chat" ? "demo/ask" : "query",
-                          {
-                            corpus_id: corpus.id,
-                            question: question.trim(),
-                            mode,
-                          },
-                        ),
-                      );
-                      timing(Math.round(performance.now() - start));
-                    });
-                  }}
-                >
-                  <input
-                    aria-label="Question"
-                    placeholder={
-                      mode === "search"
-                        ? "Find a term, project or contract…"
-                        : "Ask a question about this corpus…"
-                    }
-                    value={question}
-                    maxLength={512}
-                    disabled={busy}
-                    onChange={(e) => {
-                      setQuestion(e.target.value);
-                      setResponse(undefined);
-                    }}
-                    required
-                  />
-                  <button disabled={busy || !question.trim()}>
-                    {mode === "search" ? "Find sources" : "Ask"} <ArrowRight />
-                  </button>
-                </form>
-                <small>
-                  <ShieldCheck />{" "}
-                  {mode === "search"
-                    ? "Search current publications only."
-                    : "Each question is checked independently against current evidence."}
-                </small>
-                {response && (
-                  <article aria-live="polite">
-                    <h2>
-                      {(
-                        {
-                          insufficient: "Insufficient evidence",
-                          conflict: "Conflicting evidence",
-                          retrieval_only: "Sources only",
-                          answered: "Answer",
-                        } as Record<string, string>
-                      )[response.status] ?? "Search results"}
-                    </h2>
-                    {page === 2 && (
-                      <small>
-                        Retrieval and validation round trip · {elapsed} ms
-                      </small>
-                    )}
-                    {response.text && <p>{response.text}</p>}
-                    {response.sources.map((s) => (
-                      <button
-                        key={s.id}
-                        className="citation"
-                        disabled={busy}
-                        onClick={() =>
-                          void run(async () => {
-                            setPreview(
-                              await request<Preview>(
-                                token,
-                                "sources/" + encodeURIComponent(s.id),
-                              ),
-                            );
-                            dialog.current?.showModal();
-                          })
-                        }
-                      >
-                        <BookOpen />
-                        {s.title} · {s.locator} <ArrowUpRight />
-                      </button>
-                    ))}
-                  </article>
-                )}
+                </section>
               </section>
             )}
             {(page < 0 || page === 1 || page === 3) && (
-              <section>
+              <section className="document-section">
                 <div className="bar">
                   <h2>
                     Documents <span className="count">{docs.length}</span>
@@ -469,8 +565,36 @@ function Desk({
                     </div>
                   </form>
                 )}
+                {docs.length > 0 && (
+                  <div className="document-filter">
+                    <label htmlFor="document-filter-input">
+                      Filter documents
+                    </label>
+                    <div>
+                      <Search aria-hidden="true" />
+                      <input
+                        id="document-filter-input"
+                        value={documentFilter}
+                        onChange={(e) => setDocumentFilter(e.target.value)}
+                        placeholder="Search document titles"
+                        disabled={busy}
+                      />
+                      {documentFilter && (
+                        <button
+                          className="plain"
+                          onClick={() => setDocumentFilter("")}
+                        >
+                          Clear filter
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {!docs.length && <p>No documents in this corpus.</p>}
-                {docs.map((doc) => (
+                {docs.length > 0 && !filteredDocs.length && (
+                  <p>No matching documents.</p>
+                )}
+                {filteredDocs.map((doc) => (
                   <article className="doc" key={doc.id}>
                     <div className="bar">
                       <h3>
@@ -579,12 +703,17 @@ function Desk({
           aria-label="Source preview"
           onClose={() => setPreview(undefined)}
         >
-          <button
-            className="plain close"
-            onClick={() => dialog.current?.close()}
-          >
-            <X /> Close preview
-          </button>
+          <div className="preview-top">
+            <span>
+              <ShieldCheck /> Authorized source
+            </span>
+            <button
+              className="plain close"
+              onClick={() => dialog.current?.close()}
+            >
+              <X /> Close preview
+            </button>
+          </div>
           <h2>{preview?.title}</h2>
           <small>{preview?.locator}</small>
           <pre>{preview?.text}</pre>

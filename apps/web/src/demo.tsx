@@ -7,6 +7,10 @@ import {
   ChartColumn,
   Workflow,
   LayoutDashboard,
+  ArrowUpRight,
+  FileText,
+  ShieldCheck,
+  CircleDot,
 } from "lucide-react";
 import { request, failure, type Workspace } from "./api";
 import "./demo.css";
@@ -71,8 +75,16 @@ export function Demo({
         <strong className="brand">
           <Library /> Veridex
         </strong>
-        <small>LOCAL DEMO - SYNTHETIC DATA</small>
-        <label>
+        <div className="workspace-profile">
+          <div className="profile-mark" aria-hidden="true">
+            M
+          </div>
+          <div>
+            <strong>Meridian</strong>
+            <span>Synthetic workspace</span>
+          </div>
+        </div>
+        <label className="identity-select">
           Demo role
           <select
             value={token}
@@ -96,20 +108,30 @@ export function Demo({
           </select>
         </label>
         <nav aria-label="Workspace">
+          <div className="nav-label">Workspace</div>
           {pages.map((label, i) => {
             const Icon = icons[i];
             return (
-              <button
-                key={i}
-                aria-current={page === i ? "page" : undefined}
-                onClick={() => go(i)}
-              >
-                <Icon />
-                {label}
-              </button>
+              <div className="nav-item" key={label}>
+                {i === 4 && <div className="nav-label">Engineering</div>}
+                <button
+                  aria-current={page === i ? "page" : undefined}
+                  onClick={() => go(i)}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              </div>
             );
           })}
         </nav>
+        <div className="local-notice">
+          <ShieldCheck />
+          <div>
+            <strong>Local demo</strong>
+            <span>Simulated identities · synthetic records only</span>
+          </div>
+        </div>
       </aside>
       {workspace ? (
         desk(token, workspace, page, go, () => {
@@ -171,11 +193,15 @@ export function Panel({
   page,
   workspace,
   go,
+  research,
+  openDocument,
 }: {
   token: string;
   page: number;
   workspace: Workspace;
   go: (i: number) => void;
+  research: (question?: string) => void;
+  openDocument: (title: string) => void;
 }) {
   const [metrics, set] = useState<Metrics>(),
     [health, status] = useState<Record<string, string>>(),
@@ -229,23 +255,98 @@ export function Panel({
         </div>
         {page === 0 ? (
           <>
-            <article className="welcome">
-              <small>MERIDIAN RESORTS & ENTERTAINMENT</small>
-              <h2>Project Horizon</h2>
-              <p>
-                {versions.length
-                  ? "Trace Q3 spending back to the approved report, or compare conflicting invoice totals."
-                  : "No documents in this corpus."}
-              </p>
-              <button onClick={() => go(2)}>Ask Veridex →</button>
-            </article>
-            <div className="stats">
-              {[1, 3, 4].map((i) => (
-                <button key={i} className="doc" onClick={() => go(i)}>
-                  {pages[i]} →
+            <div className="overview-grid">
+              <section className="research-launch">
+                <div className="section-kicker">
+                  <MessagesSquare /> Evidence research
+                </div>
+                <h2>Find the evidence behind the decision.</h2>
+                <p>
+                  {versions.length
+                    ? "Explore Project Horizon's financial records, contracts and revisions. Every available source is scoped to the current identity."
+                    : "No documents in this corpus."}
+                </p>
+                <button onClick={() => research()}>
+                  Start research <ArrowUpRight />
                 </button>
-              ))}
+                <div className="launch-examples">
+                  <span>Investigate</span>
+                  {[
+                    ["Budget utilization", prompts[2]],
+                    ["Contract ceilings", prompts[0]],
+                    ["Invoice conflicts", prompts[4]],
+                  ].map(([label, question]) => (
+                    <button key={label} onClick={() => research(question)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+              <section className="recent-documents">
+                <div className="section-head">
+                  <h2>Current evidence</h2>
+                  <button className="plain" onClick={() => openDocument("")}>
+                    View library <ArrowUpRight />
+                  </button>
+                </div>
+                {workspace.documents.filter((d) =>
+                  d.versions.some((v) => v.active),
+                ).length ? (
+                  <ul className="recent-list">
+                    {workspace.documents
+                      .filter((d) => d.versions.some((v) => v.active))
+                      .slice(0, 5)
+                      .map((d) => (
+                        <li key={d.id}>
+                          <button
+                            className="plain recent-link"
+                            onClick={() => openDocument(d.title)}
+                          >
+                            <FileText />
+                            <span>
+                              <strong>{d.title}</strong>
+                              <span>
+                                Version{" "}
+                                {d.versions.find((v) => v.active)?.ordinal} ·
+                                Current
+                              </span>
+                            </span>
+                            <ArrowUpRight />
+                          </button>
+                        </li>
+                      ))}
+                  </ul>
+                ) : (
+                  <p>No current publications.</p>
+                )}
+              </section>
             </div>
+            <section className="overview-operations">
+              <div className="section-head">
+                <h2>Knowledge operations</h2>
+                <button className="plain" onClick={() => go(3)}>
+                  View jobs <ArrowUpRight />
+                </button>
+              </div>
+              <div className="pipeline-strip">
+                {[
+                  "Original",
+                  "Extracted",
+                  "Normalized",
+                  "Published",
+                  "Indexed",
+                ].map((stage) => (
+                  <div key={stage}>
+                    <CircleDot />
+                    <span>{stage}</span>
+                  </div>
+                ))}
+              </div>
+              <p>
+                Review versions, approvals and processing failures in the
+                document pipeline.
+              </p>
+            </section>
           </>
         ) : health ? (
           <article className="doc">

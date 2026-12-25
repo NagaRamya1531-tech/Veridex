@@ -1,5 +1,10 @@
 # Changelog
 
+## M17 · Evidence workspace redesign · Acceptance pending CI
+
+- Redesigned the local research experience around a dedicated answer/evidence split, source drawer, current document shortcuts and title filtering. Distinguished workspace navigation from the engineering console.
+- Retained backend authorization, local-only demo identity, uploads and approval workflows. Locked frontend build, formatting and fixture-backed visual smoke passed. Full hosted Quality and integration browser checks are required before acceptance. See [M17](docs/milestones/M17.md).
+
 ## M16 · Interactive demo · Host gate passed
 
 - Added a local Meridian workspace, explicit synthetic upload consent, job and approval controls, evidence previews and recorded policy comparisons.
