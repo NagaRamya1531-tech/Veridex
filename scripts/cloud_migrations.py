@@ -1,25 +1,46 @@
-"""Replay unchanged migration history as a managed non-superuser administrator."""
+"""Replay immutable history as a managed PostgreSQL 16+ non-superuser."""
 
 from pathlib import Path
 
 NEEDS_OWNER = {"003_extraction_artifacts", "004_canonical_publications"}
-GRANT = "GRANT veridex_job_ops TO CURRENT_USER WITH INHERIT TRUE;"
+ROLE_GRANTS = {
+    "002_processing_jobs": ("veridex_job_ops",),
+    "003_extraction_artifacts": ("veridex_job_ops",),
+    "004_canonical_publications": ("veridex_job_ops",),
+    "005_chunk_sets": ("veridex_job_ops",),
+    "006_embedding_sets": ("veridex_job_ops",),
+    "007_index_publications": ("veridex_job_ops", "veridex_indexer"),
+    "008_context": ("veridex_indexer",),
+    "009_workspace": ("veridex_job_ops",),
+    "011_cloud_showcase": ("veridex_job_ops", "veridex_indexer"),
+}
 
 
 def managed_sql(path: Path) -> str:
     sql = path.read_text()
-    if path.stem not in NEEDS_OWNER:
+    roles = ROLE_GRANTS.get(path.stem, ())
+    if not roles:
         return sql
-    if (
-        not sql.startswith("BEGIN;\n")
-        or sql.count("REVOKE veridex_job_ops FROM CURRENT_USER;") != 1
-        or not sql.rstrip().endswith("COMMIT;")
-    ):
-        raise ValueError("historical migration transaction boundary changed")
-    # PostgreSQL >=16 separates SET/MEMBER and INHERIT. The owner privileges
-    # are needed for CREATE OR REPLACE, and the existing final REVOKE removes
-    # the temporary inherited membership inside the same transaction.
-    return sql.replace("BEGIN;\n", "BEGIN;\n" + GRANT + "\n", 1)
+    if not sql.startswith("BEGIN;\n") or not sql.endswith("COMMIT;\n"):
+        raise ValueError("migration transaction boundary changed")
+    for role in roles:
+        grant = f"GRANT {role} TO CURRENT_USER;"
+        revoke = f"REVOKE {role} FROM CURRENT_USER;"
+        if sql.count(grant) != 1 or sql.count(revoke) != 1:
+            raise ValueError("temporary role boundary changed")
+        explicit = f"GRANT {role} TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;"
+        # Existing functions must be replaceable before ownership is transferred.
+        if path.stem in NEEDS_OWNER:
+            sql = sql.replace(grant + "\n", "", 1)
+            sql = sql.replace("BEGIN;\n", "BEGIN;\n" + explicit + "\n", 1)
+        else:
+            sql = sql.replace(grant, explicit, 1)
+        # Historical grants made after relinquishing membership are ignored
+        # with warnings by a managed non-superuser. Keep temporary membership
+        # until the final ACL statement, inside the same transaction.
+        sql = sql.replace(revoke + "\n", "", 1)
+        sql = sql.removesuffix("COMMIT;\n") + revoke + "\nCOMMIT;\n"
+    return sql
 
 
 if __name__ == "__main__":

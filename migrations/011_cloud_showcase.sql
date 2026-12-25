@@ -47,15 +47,54 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
     WHERE a.revoked_at IS NULL AND EXISTS (SELECT 1 FROM veridex.index_source(e.id))
     ORDER BY (i.embedding_id IS NOT DISTINCT FROM e.id),e.id LIMIT 101
 $$;
-GRANT veridex_job_ops TO CURRENT_USER WITH INHERIT TRUE;
+-- Plain role grants and SET LOCAL ROLE are portable to PostgreSQL 14/15.
+-- The managed replay adapter explicitly enables SET and INHERIT on PG16+.
+GRANT veridex_job_ops TO CURRENT_USER;
+GRANT veridex_indexer TO CURRENT_USER;
 GRANT CREATE ON SCHEMA veridex TO veridex_job_ops;
 GRANT SELECT ON veridex.index_publications TO veridex_job_ops;
 CREATE POLICY cloud_index_pointer_read ON veridex.index_publications FOR SELECT TO veridex_job_ops USING (true);
 ALTER FUNCTION veridex.cloud_dispatch(uuid,uuid,uuid) OWNER TO veridex_job_ops;
 ALTER FUNCTION veridex.cloud_index_targets() OWNER TO veridex_job_ops;
 REVOKE CREATE ON SCHEMA veridex FROM veridex_job_ops;
+
+-- Reconcile the already-provisioned managed registry as well as fresh installs.
+-- ACL changes MUST be executed as each function's owner, before relinquishing
+-- temporary membership. PostgreSQL can otherwise emit warnings, not errors.
+SET LOCAL ROLE veridex_job_ops;
+REVOKE ALL ON FUNCTION
+    veridex.maintain_jobs(),veridex.claim_job(uuid,integer),
+    veridex.job_dispatch(uuid,uuid,uuid),veridex.finish_job(uuid,uuid,uuid,text,integer),
+    veridex.job_metrics(),veridex.claim_extraction(uuid,integer),
+    veridex.extraction_input(uuid,uuid,uuid),veridex.publish_extraction(uuid,uuid,uuid,text,text),
+    veridex.canonical_claim(uuid,integer),veridex.canonical_input(uuid,uuid,uuid),
+    veridex.commit_canonical(uuid,uuid,uuid,uuid,text,text),veridex.activate_canonical(uuid,uuid,uuid),
+    veridex.claim_chunk(uuid,integer),veridex.chunk_input(uuid,uuid,uuid),
+    veridex.commit_chunks(uuid,uuid,uuid,uuid,text,text),veridex.claim_embedding(uuid,integer),
+    veridex.embedding_input(uuid,uuid,uuid),veridex.commit_embeddings(uuid,uuid,uuid,uuid,text,text,bytea),
+    veridex.index_source(uuid),veridex.retry_job(uuid),veridex.cloud_dispatch(uuid,uuid,uuid),
+    veridex.cloud_index_targets()
+FROM PUBLIC,veridex_app,veridex_worker,veridex_indexer;
+GRANT EXECUTE ON FUNCTION
+    veridex.maintain_jobs(),veridex.claim_job(uuid,integer),
+    veridex.job_dispatch(uuid,uuid,uuid),veridex.finish_job(uuid,uuid,uuid,text,integer),
+    veridex.job_metrics(),veridex.claim_extraction(uuid,integer),
+    veridex.extraction_input(uuid,uuid,uuid),veridex.publish_extraction(uuid,uuid,uuid,text,text),
+    veridex.canonical_claim(uuid,integer),veridex.canonical_input(uuid,uuid,uuid),
+    veridex.commit_canonical(uuid,uuid,uuid,uuid,text,text),veridex.activate_canonical(uuid,uuid,uuid),
+    veridex.claim_chunk(uuid,integer),veridex.chunk_input(uuid,uuid,uuid),
+    veridex.commit_chunks(uuid,uuid,uuid,uuid,text,text),veridex.claim_embedding(uuid,integer),
+    veridex.embedding_input(uuid,uuid,uuid),veridex.commit_embeddings(uuid,uuid,uuid,uuid,text,text,bytea),
+    veridex.cloud_dispatch(uuid,uuid,uuid)
+TO veridex_worker;
+GRANT EXECUTE ON FUNCTION veridex.index_source(uuid),veridex.cloud_index_targets() TO veridex_indexer;
+GRANT EXECUTE ON FUNCTION veridex.retry_job(uuid) TO veridex_app;
+RESET ROLE;
+SET LOCAL ROLE veridex_indexer;
+REVOKE ALL ON FUNCTION veridex.index_live(uuid,uuid),veridex.context_source(uuid,uuid)
+FROM PUBLIC,veridex_app,veridex_worker;
+GRANT EXECUTE ON FUNCTION veridex.index_live(uuid,uuid),veridex.context_source(uuid,uuid) TO veridex_app;
+RESET ROLE;
 REVOKE veridex_job_ops FROM CURRENT_USER;
-REVOKE ALL ON FUNCTION veridex.cloud_dispatch(uuid,uuid,uuid),veridex.cloud_index_targets() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION veridex.cloud_dispatch(uuid,uuid,uuid) TO veridex_worker;
-GRANT EXECUTE ON FUNCTION veridex.cloud_index_targets() TO veridex_indexer;
+REVOKE veridex_indexer FROM CURRENT_USER;
 COMMIT;

@@ -77,21 +77,41 @@ def test_cloud_rejects_unsafe_environment(update):
         validate_environment(env() | update, config())
 
 
-def test_managed_migrations_change_only_two_transactional_prefixes():
+def test_managed_migrations_preserve_statements_and_scope_owner_grants():
     import runpy
 
     adapter = runpy.run_path("scripts/cloud_migrations.py")
     for file in sorted(Path("migrations").glob("*.sql")):
         source = file.read_text()
         adapted = adapter["managed_sql"](file)
-        if file.stem in adapter["NEEDS_OWNER"]:
-            assert adapted == source.replace(
-                "BEGIN;\n", "BEGIN;\n" + adapter["GRANT"] + "\n", 1
-            )
-            assert adapted.count("REVOKE veridex_job_ops FROM CURRENT_USER;") == 1
-            assert adapted.rstrip().endswith("COMMIT;")
-        else:
+        roles = adapter["ROLE_GRANTS"].get(file.stem, ())
+        assert "WITH INHERIT TRUE" not in source
+        if not roles:
             assert adapted == source
+            continue
+        revokes = "".join(f"REVOKE {role} FROM CURRENT_USER;\n" for role in roles)
+        assert adapted.endswith(revokes + "COMMIT;\n")
+        for role in roles:
+            grant = f"GRANT {role} TO CURRENT_USER;"
+            managed = f"GRANT {role} TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;"
+            revoke = f"REVOKE {role} FROM CURRENT_USER;"
+            assert adapted.count(managed) == 1
+            assert adapted.count(revoke) == 1
+            if file.stem in adapter["NEEDS_OWNER"]:
+                assert adapted.startswith("BEGIN;\n" + managed + "\n")
+            source = source.replace(grant + "\n", "").replace(revoke + "\n", "")
+            adapted = adapted.replace(managed + "\n", "").replace(revoke + "\n", "")
+        assert adapted == source
+
+
+def test_managed_adapter_rejects_unexpected_role_boundaries(tmp_path):
+    import runpy
+
+    adapter = runpy.run_path("scripts/cloud_migrations.py")
+    modified = tmp_path / "011_cloud_showcase.sql"
+    modified.write_text("BEGIN;\nCOMMIT;\n")
+    with pytest.raises(ValueError, match="temporary role boundary"):
+        adapter["managed_sql"](modified)
 
 
 def test_cloud_worker_selects_stage_round_robin():
