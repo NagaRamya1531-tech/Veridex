@@ -77,3 +77,121 @@ def test_replay(demo):
         "q3-total",
         "denied-finance",
     }
+
+
+def test_email_gate_waits_for_committed_index_publication(demo, monkeypatch):
+    from uuid import uuid4
+
+    import demo_gate
+
+    from veridex.ingestion.contracts import Receipt
+
+    del demo  # Fixture supplies the scripts import path.
+    receipt = Receipt(document_id=uuid4(), version_id=uuid4(), asset_id=uuid4())
+    states = iter([("running", False), ("succeeded", False), ("succeeded", True)])
+    calls = []
+
+    def transport(request):
+        # Polling the search endpoint would race publication and conceal its 404.
+        assert request.url.path == "/v1/workspace"
+        status, active = next(states)
+        calls.append((status, active))
+        return httpx.Response(
+            200,
+            json={
+                "documents": [
+                    {
+                        "id": str(receipt.document_id),
+                        "versions": [
+                            {
+                                "id": str(receipt.version_id),
+                                "active": active,
+                                "jobs": [
+                                    {"stage": "embed_chunk_set", "status": status}
+                                ],
+                            }
+                        ],
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr(demo_gate.time, "sleep", lambda _: None)
+    with httpx.Client(
+        base_url="http://127.0.0.1:8765", transport=httpx.MockTransport(transport)
+    ) as owner:
+        demo_gate.wait_for_email_version(
+            owner, receipt, "embed_chunk_set", require_active=True
+        )
+    assert calls == [("running", False), ("succeeded", False), ("succeeded", True)]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "unavailable",
+        "version_missing",
+        "dead_letter",
+        "rejected",
+        "http_404",
+        "timeout",
+    ],
+)
+def test_email_gate_does_not_suppress_lifecycle_failure(demo, monkeypatch, failure):
+    from uuid import uuid4
+
+    import demo_gate
+
+    from veridex.ingestion.contracts import Receipt
+
+    del demo
+    receipt = Receipt(document_id=uuid4(), version_id=uuid4(), asset_id=uuid4())
+    calls = []
+
+    def transport(request):
+        assert request.url.path == "/v1/workspace"
+        calls.append(request.url.path)
+        if failure == "http_404":
+            return httpx.Response(404, json={"code": "target_unavailable"})
+        status = failure if failure in {"dead_letter", "rejected"} else "succeeded"
+        versions = (
+            []
+            if failure == "version_missing"
+            else [
+                {
+                    "id": str(receipt.version_id),
+                    "active": False,
+                    "jobs": [{"stage": "embed_chunk_set", "status": status}],
+                }
+            ]
+        )
+        return httpx.Response(
+            200,
+            json={
+                "documents": []
+                if failure == "unavailable"
+                else [{"id": str(receipt.document_id), "versions": versions}]
+            },
+        )
+
+    monkeypatch.setattr(demo_gate.time, "sleep", lambda _: None)
+    if failure == "timeout":
+        clock = iter([0.0, 0.1, 46.0])
+        monkeypatch.setattr(demo_gate.time, "monotonic", lambda: next(clock))
+    expected = (
+        httpx.HTTPStatusError
+        if failure == "http_404"
+        else TimeoutError
+        if failure == "timeout"
+        else RuntimeError
+    )
+    with (
+        httpx.Client(
+            base_url="http://127.0.0.1:8765", transport=httpx.MockTransport(transport)
+        ) as owner,
+        pytest.raises(expected),
+    ):
+        demo_gate.wait_for_email_version(
+            owner, receipt, "embed_chunk_set", require_active=True
+        )
+    assert calls == ["/v1/workspace"]

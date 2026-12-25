@@ -18,7 +18,7 @@ import httpx
 import psycopg
 from demo_pipeline import EMAIL_SUBJECT, MAILBOX, RESTRICTED_EMAIL_SUBJECT, ROLES
 
-from veridex.ingestion.contracts import Problem
+from veridex.ingestion.contracts import Problem, Receipt
 from veridex.mailbox import sync_export
 
 
@@ -57,6 +57,42 @@ def running(root: Path) -> Iterator[str]:
             raise RuntimeError("unclean shutdown")
 
 
+def wait_for_email_version(
+    owner: httpx.Client,
+    receipt: Receipt,
+    stage: str,
+    *,
+    require_active: bool = False,
+    timeout_seconds: float = 45,
+) -> None:
+    """Wait for the authoritative lifecycle state, not a racing search request.
+
+    A source can be authorized in one read and disappear from the rechecked
+    retrieval scope during publication. The API intentionally fails closed.
+    Do not retry/ignore query errors or use job completion as index readiness.
+    """
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        documents = owner.get("/v1/workspace").raise_for_status().json()["documents"]
+        doc = next((d for d in documents if d["id"] == str(receipt.document_id)), None)
+        if doc is None:
+            raise RuntimeError("email unavailable in owner's authorized workspace")
+        version = next(
+            (v for v in doc["versions"] if v["id"] == str(receipt.version_id)), None
+        )
+        if version is None:
+            raise RuntimeError("registered email version unavailable")
+        jobs = version["jobs"]
+        if any(j["status"] in {"dead_letter", "rejected"} for j in jobs):
+            raise RuntimeError("email processing failed")
+        if any(j["stage"] == stage and j["status"] == "succeeded" for j in jobs) and (
+            not require_active or version["active"] is True
+        ):
+            return
+        time.sleep(0.2)
+    raise TimeoutError(f"email did not reach {stage} (active={require_active})")
+
+
 def incremental_email(
     owner: httpx.Client, reader: httpx.Client, root: Path, corpus: UUID
 ) -> None:
@@ -92,38 +128,18 @@ def incremental_email(
         .raise_for_status()
         .json()["sources"]
     )
-    deadline = time.monotonic() + 45
-    while time.monotonic() < deadline:
-        doc = next(
-            d
-            for d in owner.get("/v1/workspace").raise_for_status().json()["documents"]
-            if d["id"] == str(new.document_id)
-        )
-        jobs = doc["versions"][0]["jobs"]
-        if any(
-            j["stage"] == "normalize_document" and j["status"] == "succeeded"
-            for j in jobs
-        ):
-            break
-        time.sleep(0.2)
-    else:
-        raise RuntimeError("new email was not normalized")
+    wait_for_email_version(owner, new, "normalize_document")
     assert owner.post("/v1/demo/approve/" + str(new.version_id)).status_code == 200
-    deadline = time.monotonic() + 45
-    while time.monotonic() < deadline:
-        sources = (
-            owner.post("/v1/query", json=query).raise_for_status().json()["sources"]
-        )
-        matches = [
-            s
-            for s in sources
-            if s["id"].startswith(str(new.document_id)) and "MIME part" in s["locator"]
-        ]
-        if matches:
-            break
-        time.sleep(0.2)
-    else:
-        raise RuntimeError("approved email was not indexed")
+    # Embedding completion alone does not mean the PostgreSQL index publication
+    # pointer has committed. Wait for both before requiring a successful query.
+    wait_for_email_version(owner, new, "embed_chunk_set", require_active=True)
+    sources = owner.post("/v1/query", json=query).raise_for_status().json()["sources"]
+    matches = [
+        s
+        for s in sources
+        if s["id"].startswith(str(new.document_id)) and "MIME part" in s["locator"]
+    ]
+    assert matches, "approved email missing from authorized search"
     source_path = "/v1/sources/" + matches[0]["id"]
     assert "AMBER-832" in owner.get(source_path).raise_for_status().json()["text"]
     assert reader.get(source_path).status_code == 404
