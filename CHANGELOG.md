@@ -1,9 +1,13 @@
 # Changelog
 
-## M18 · Email intelligence · Candidate, acceptance pending
+## M19 · Production RAG · Candidate, live acceptance pending
+
+- Add a synthetic-only OpenAI adapter, exact dense/BM25/RRF comparison, complete-context selection, structured extractive citations, frozen benchmark and bounded owner-host spend ledger. No private data or arbitrary questions can enter the live evaluator. No provider claim or production serving change until verification. See [M19](docs/milestones/M19.md).
+
+## M18 · Email intelligence · Accepted
 
 - Add bounded `.eml` ingestion with message and thread provenance, PDF/Office attachments, static HTML-to-text extraction, and exact citations through the existing access-scoped pipeline. Local synthetic export synchronization uses durable registration idempotency; a changed message with the same source identity conflicts rather than overwrites.
-- Extend the isolated Meridian workspace with a fictional email thread, restricted reply, attachment search and restart/access/duplicate-import assertions. No private inbox, Gmail/Outlook API, remote inference or public deployment. The hosted and cumulative gates remain mandatory. See [M18](docs/milestones/M18.md).
+- Extend the isolated Meridian workspace with a fictional email thread, restricted reply, attachment search and restart/access/duplicate-import assertions. No private inbox, Gmail/Outlook API, remote inference or public deployment. Exact-head hosted and owner-host cumulative gates passed. See [M18](docs/milestones/M18.md).
 
 ## M17 · Evidence workspace redesign · Accepted
 

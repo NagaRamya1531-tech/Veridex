@@ -104,3 +104,14 @@ gate-M17: gate-M16
 gate-M18: gate-M17
 	$(M07_RUN) pytest -q tests/test_email.py
 	apps/web/node_modules/.bin/prettier --check apps/web/src/main.tsx apps/web/demo.spec.ts
+
+.PHONY: provider-M19 gate-M19
+provider-M19:
+	$(M07_RUN) mypy src scripts/evaluate_provider.py
+	$(M07_RUN) pytest -q tests/test_provider_rag.py
+
+# No API call in hosted CI. The owner-host gate requires inherited raw corpus
+# checks and an actual bounded provider evaluation; neither can be substituted.
+gate-M19:
+	env -u OPENAI_API_KEY $(MAKE) gate-M18 provider-M19
+	$(M07_RUN) python scripts/evaluate_provider.py
