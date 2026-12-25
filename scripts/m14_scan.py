@@ -33,8 +33,10 @@ if __name__ == "__main__":
     actual = scan()
     # Reviewed at 17490bd: 65 checksum findings plus the mock provider fixture.
     # M17.1 adds only the public full upstream Pillow revision in pyproject.toml.
+    # M19 adds the frozen synthetic benchmark checksum and a mock-only SDK
+    # credential in tests/test_provider_rag.py. The preceding 67 findings match.
     expected = (
-        37820655429389925670306890923356248461983928845248266090599253630592462675063
+        35856572427430683767445758348988318708099371090757322176612427515542284370007
     )
     if int.from_bytes(sha256(json.dumps(actual).encode()).digest()) != expected:
         raise SystemExit("Secret findings changed. Review locally.")

@@ -124,3 +124,5 @@ jobs:
           wait "$launcher"
           trap - EXIT
           make demo-status | grep -Fx Stopped
+      - name: Verify M19 provider contracts without paid calls
+        run: make provider-M19
