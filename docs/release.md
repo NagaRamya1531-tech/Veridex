@@ -73,7 +73,10 @@ image tags can move. At the M14 rehearsal no worker daemon, managed login, TLS i
 inference or production service was deployed. M21 subsequently qualified an
 authenticated synthetic-only staging deployment with managed TLS, a durable
 worker, persistent index and actual rollback. See [M21](milestones/M21.md).
-M22 reliability and M23 public-release checks remain separate. Before any separately approved
+M22 verified the established-session sequential 5-second target (3.55 s p95),
+exact evidence parity, denied access, phase telemetry, and persistent restart.
+Fresh proxy connections and concurrent p95 remain above 5 seconds. See
+[M22](milestones/M22.md). M23 public-release checks remain separate. Before any separately approved
 deployment isolate environments, rotate managed secrets, review TLS and
 egress, test worker capacity and recovery objectives and repeat load with
 representative traffic. No availability guarantee follows from this rehearsal.

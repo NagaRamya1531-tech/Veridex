@@ -195,3 +195,40 @@ def test_email_gate_does_not_suppress_lifecycle_failure(demo, monkeypatch, failu
             owner, receipt, "embed_chunk_set", require_active=True
         )
     assert calls == ["/v1/workspace"]
+
+
+def test_local_demo_chat_has_bounded_deadline_and_no_retry(demo, monkeypatch):
+    import demo_gate
+
+    del demo
+    calls = []
+    body = {"corpus_id": "fixture", "mode": "chat", "question": "contract"}
+
+    def transport(request):
+        calls.append(request)
+        assert request.url.path == "/v1/demo/ask"
+        assert request.extensions["timeout"]["read"] == 20.0
+        assert request.extensions["timeout"]["connect"] == 5.0
+        if len(calls) in (1, 2):
+            return httpx.Response(200, json={"sources": [{"id": "fixture.source"}]})
+        if len(calls) == 3:
+            return httpx.Response(503)
+        raise httpx.ReadTimeout("local gate timed out", request=request)
+
+    with httpx.Client(
+        base_url="http://127.0.0.1", transport=httpx.MockTransport(transport)
+    ) as client:
+        clock = iter([0.0, 6.0])
+        with monkeypatch.context() as patch:
+            patch.setattr(demo_gate, "time", Mock(monotonic=lambda: next(clock)))
+            assert demo_gate.contract_source(client, body) == "fixture.source"
+        clock = iter([0.0, 21.0])
+        with monkeypatch.context() as patch:
+            patch.setattr(demo_gate, "time", Mock(monotonic=lambda: next(clock)))
+            with pytest.raises(TimeoutError, match="exceeded deadline"):
+                demo_gate.contract_source(client, body)
+        with pytest.raises(httpx.HTTPStatusError):
+            demo_gate.contract_source(client, body)
+        with pytest.raises(httpx.ReadTimeout):
+            demo_gate.contract_source(client, body)
+    assert len(calls) == 4

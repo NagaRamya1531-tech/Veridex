@@ -49,7 +49,7 @@ from veridex.ingestion.files import CHUNK
 from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore, SupabaseStore
 
-from . import workspace
+from . import cloud_query, workspace
 from .security import CSP, WindowLimiter
 from .settings import Settings
 
@@ -269,6 +269,11 @@ def create_app(
                             ).fetchone()
                         if db.execute(
                             "SELECT has_function_privilege('veridex.retry_job(uuid)', 'execute')"
+                        ).fetchone() != (True,):
+                            raise Problem(503, "schema_unavailable")
+                        if cloud_index_dsn and db.execute(
+                            "SELECT has_function_privilege("
+                            "'veridex.batch_context_scope(uuid)', 'execute')"
                         ).fetchone() != (True,):
                             raise Problem(503, "schema_unavailable")
 
@@ -635,6 +640,15 @@ def create_app(
         def locked_query() -> workspace.Result:
             assert deps.index is not None and deps.encoder is not None
             with deps.index_lock if deps.index_lock else nullcontext():
+                if cloud_index_dsn:
+                    return cloud_query.query(
+                        deps.registry,
+                        actor,
+                        q,
+                        deps.index,
+                        deps.encoder,
+                        UUID(request.state.trace_id),
+                    )
                 return workspace.query(
                     deps.registry, actor, q, deps.index, deps.encoder
                 )

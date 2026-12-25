@@ -1,5 +1,9 @@
 # Changelog
 
+## M22 · Observability and reliability · Verified
+
+- Batch hosted authoritative reads without changing the accepted retrieval algorithms or privileges. Recheck current authorization and source integrity before release; add fixed-phase trace telemetry and an independent derived-index restore drill. Actual persistent-session sequential p95 3.55 s across 12 searches; 12 concurrent searches and all authorization checks passed evidence parity. Fresh proxy connections exceeded the target. Real restart retained all 13 publications/24 points. See [M22](docs/milestones/M22.md).
+
 ## M21 · Cloud infrastructure · Accepted
 
 - Prepare a separate cloud image and supervised single-node runtime with TLS-only, separate API/worker database roles, private persistent volume, fail-closed startup and a managed non-superuser migration adapter. Actual isolated free/trial deployment, independently granted synthetic ingestion through all six stages, real identity/role checks, persistent restart, rollback and roll-forward passed. Workbook recovery retained the original failed job and verified cell-level evidence. Hosted search latency remains an M22 concern. Public read-only release is M23. See [M21](docs/milestones/M21.md).

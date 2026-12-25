@@ -33,15 +33,28 @@ class Registry:
     @contextmanager
     def transaction(self, db: Connection[Any], actor: UUID) -> Iterator[None]:
         with db.transaction():
-            db.execute("SET LOCAL ROLE veridex_app")
-            db.execute("SELECT set_config('veridex.actor', %s, true)", (str(actor),))
             if self.production:
-                if db.execute("SHOW transaction_isolation").fetchone() != (
-                    "read committed",
-                ):
+                # Pipeline independent transaction setup commands, preserving
+                # server-side order. Do not read any owned data before both
+                # isolation and principal checks succeed.
+                with db.pipeline():
+                    db.execute("SET LOCAL ROLE veridex_app")
+                    db.execute(
+                        "SELECT set_config('veridex.actor',%s,true),"
+                        "set_config('veridex.production','on',true)",
+                        (str(actor),),
+                    )
+                    isolation = db.execute("SHOW transaction_isolation")
+                    admission = db.execute("SELECT veridex.actor()")
+                if isolation.fetchone() != ("read committed",):
                     raise Problem(503, "identity_isolation_unavailable")
-                db.execute("SELECT set_config('veridex.production', 'on', true)")
-            self._require_principal(db, actor)
+                if admission.fetchone() != (actor,):
+                    raise Problem(403, "identity_not_admitted")
+            else:
+                db.execute("SET LOCAL ROLE veridex_app")
+                db.execute(
+                    "SELECT set_config('veridex.actor', %s, true)", (str(actor),)
+                )
             yield
             # Check again at publication/response time in the same transaction.
             self._require_principal(db, actor)

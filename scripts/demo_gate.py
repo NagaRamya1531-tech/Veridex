@@ -21,6 +21,10 @@ from demo_pipeline import EMAIL_SUBJECT, MAILBOX, RESTRICTED_EMAIL_SUBJECT, ROLE
 from veridex.ingestion.contracts import Problem, Receipt
 from veridex.mailbox import sync_export
 
+# Local-only demo chat performs two complete searches, each with a fresh
+# release-time evidence check. The hosted M22 p95 requirement is independent.
+LOCAL_DEMO_CHAT_SECONDS = 20.0
+
 
 @contextmanager
 def running(root: Path) -> Iterator[str]:
@@ -35,7 +39,7 @@ def running(root: Path) -> Iterator[str]:
             str(root),
             str(port),
         ],
-        env={**os.environ, "PYTHONPATH": "scripts"},
+        env={**os.environ, "PYTHONPATH": "scripts", "DEMO_GEMMA": "0"},
     )
     try:
         for _ in range(900):
@@ -158,6 +162,22 @@ def incremental_email(
     )
 
 
+def contract_source(client: httpx.Client, body: dict[str, str]) -> str:
+    """One deterministic chat request; no retry or fallback on failure."""
+    start = time.monotonic()
+    response = client.post(
+        "/v1/demo/ask",
+        json=body,
+        timeout=httpx.Timeout(LOCAL_DEMO_CHAT_SECONDS, connect=5.0),
+    ).raise_for_status()
+    elapsed = time.monotonic() - start
+    print(f"M16 local demo chat: {elapsed:.3f}s", flush=True)
+    if elapsed > LOCAL_DEMO_CHAT_SECONDS:
+        raise TimeoutError("local demo chat exceeded deadline")
+    source: str = response.json()["sources"][0]["id"]
+    return source
+
+
 def gate() -> None:
     root = Path(mkdtemp(prefix="m16-", dir="/tmp"))
     try:
@@ -257,11 +277,7 @@ def gate() -> None:
                     "mode": "chat",
                     "question": "What is the contract ceiling for CTR-044?",
                 }
-                source = (
-                    client.post("/v1/demo/ask", json=body)
-                    .raise_for_status()
-                    .json()["sources"][0]["id"]
-                )
+                source = contract_source(client, body)
                 path = "/v1/sources/" + source
                 assert client.get(path).status_code == 200
                 with psycopg.connect(

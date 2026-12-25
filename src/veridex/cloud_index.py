@@ -1,5 +1,6 @@
 """Publish only externally granted synthetic embeddings, with one index owner."""
 
+import json
 import logging
 import time
 from collections.abc import Iterator
@@ -12,7 +13,7 @@ from qdrant_client import QdrantClient
 from veridex.cloud import connection_contract, verify_login
 from veridex.indexing import collection, publish
 
-logger = logging.getLogger("veridex.cloud_index")
+logger = logging.getLogger("veridex.api")
 
 
 class IndexPublisher:
@@ -26,7 +27,8 @@ class IndexPublisher:
         self.last_success = 0.0
         self.thread = Thread(target=self.run, daemon=True, name="index-publisher")
 
-    def sync(self, *, restore: bool) -> None:
+    def sync(self, *, restore: bool) -> tuple[int, int]:
+        published = 0
         with psycopg.connect(self.dsn, autocommit=True, connect_timeout=10) as db:
             with db.transaction():
                 db.execute("SET LOCAL ROLE veridex_indexer")
@@ -38,29 +40,62 @@ class IndexPublisher:
                     raise ValueError("showcase index capacity exceeded")
             for key, previous in rows:
                 if self.stop.is_set():
-                    return
-                with self.lock, db.transaction():
-                    db.execute("SET LOCAL ROLE veridex_indexer")
-                    db.execute("SET LOCAL statement_timeout='10000'")
+                    return len(rows), published
+                with self.lock:
+                    # Skip idle database round trips while holding the query
+                    # lock. Changed/missing targets still use the exact same
+                    # fenced publication transaction under the same lock.
                     if (
-                        restore
-                        or key != previous
-                        or not self.index.collection_exists(collection(key))
+                        not restore
+                        and key == previous
+                        and self.index.collection_exists(collection(key))
                     ):
+                        continue
+                    with db.transaction():
+                        db.execute("SET LOCAL ROLE veridex_indexer")
+                        db.execute("SET LOCAL statement_timeout='10000'")
                         publish(db, self.index, key, previous=previous)
+                        published += 1
             self.last_success = time.monotonic()
+            return len(rows), published
 
     def run(self) -> None:
         restore = True
         while not self.stop.is_set():
+            started = time.monotonic()
             try:
-                self.sync(restore=restore)
+                targets, published = self.sync(restore=restore)
+                if not self.stop.is_set() and (restore or published):
+                    logger.info(
+                        json.dumps(
+                            {
+                                "event": "cloud_index_sync",
+                                "ok": True,
+                                "restore": restore,
+                                "targets": targets,
+                                "published": published,
+                                "duration_ms": round(
+                                    (time.monotonic() - started) * 1000, 2
+                                ),
+                            }
+                        )
+                    )
                 restore = False
             except Exception:
                 self.last_success = 0.0
                 restore = True
                 # No DSN, source content or provider exception leaves the process.
-                logger.warning("cloud_index_sync_failed")
+                logger.warning(
+                    json.dumps(
+                        {
+                            "event": "cloud_index_sync",
+                            "ok": False,
+                            "duration_ms": round(
+                                (time.monotonic() - started) * 1000, 2
+                            ),
+                        }
+                    )
+                )
             self.stop.wait(5)
 
     def ready(self) -> bool:

@@ -4,9 +4,10 @@ import json
 import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from time import monotonic
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 import psycopg
@@ -14,7 +15,9 @@ from psycopg_pool import ConnectionPool
 from qdrant_client import QdrantClient
 from tiktoken import Encoding
 
-from veridex.api.workspace import Question, query
+from veridex.api import cloud_query
+from veridex.api.workspace import Question, preview, query
+from veridex.indexing import publish
 from veridex.ingestion.registry import Registry
 
 
@@ -100,5 +103,57 @@ def drill(
             or query(registry, outsider, request, index, encoder).sources
         ):
             raise RuntimeError("Restored source or RLS mismatch")
+    # M22 requires an independent empty derived-index rebuild from the
+    # restored registry, never the original Qdrant directory.
+    restored_admin = admin.replace("dbname=postgres", "dbname=restored")
+    with (
+        psycopg.connect(restored_admin, autocommit=True) as restored,
+        closing(QdrantClient(path=str(directory / "restored-index"))) as rebuilt,
+    ):
+        sql = """SELECT document_id,embedding_id,ids_sha256,point_count,checksum
+                 FROM veridex.index_publications ORDER BY document_id"""
+        before = restored.execute(sql).fetchall()
+        if not before:
+            raise RuntimeError("No restored publication")
+        restored.execute("SET ROLE veridex_indexer")
+        for _, embedding, _, _, checksum in before:
+            if publish(restored, rebuilt, embedding, previous=embedding) != checksum:
+                raise RuntimeError("Restored index checksum drift")
+        restored.execute("RESET ROLE")
+        if restored.execute(sql).fetchall() != before:
+            raise RuntimeError("Restored publication pointer drift")
+        with ConnectionPool(
+            os.environ["VERIDEX_TEST_APP_DSN"].replace(
+                "dbname=postgres", "dbname=restored"
+            ),
+            min_size=0,
+            max_size=1,
+            kwargs={"autocommit": True},
+        ) as pool:
+            registry = Registry(pool)
+            request = Question.model_validate(body)
+            checked = cloud_query.query(
+                registry, reader, request, rebuilt, encoder, uuid4()
+            )
+            if (
+                checked != result
+                or cloud_query.query(
+                    registry, outsider, request, rebuilt, encoder, uuid4()
+                ).sources
+            ):
+                raise RuntimeError("Independent restore or RLS mismatch")
+            doc, chunk = map(UUID, source.split("."))
+            with pool.connection() as db, registry.transaction(db, reader):
+                if preview(db, doc, chunk).id != source:
+                    raise RuntimeError("Restored citation mismatch")
+        print(
+            json.dumps(
+                {
+                    "restored_publications": len(before),
+                    "restored_points": sum(row[3] for row in before),
+                    "independent_index_restore": True,
+                }
+            )
+        )
     print(json.dumps({"registry_restore_seconds": round(monotonic() - start, 3)}))
     (directory / "drill.ok").touch()

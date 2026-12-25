@@ -136,3 +136,13 @@ cloud-M21:
 	docker build -f ops/cloud.Dockerfile -t veridex-cloud-m21-test .
 	$(M07_RUN) python scripts/cloud_parser_smoke.py
 	@output=$$(docker run --rm veridex-cloud-m21-test 2>&1); status=$$?; test $$status -eq 78 && test "$$output" = cloud_persistent_volume_required
+
+.PHONY: reliability-M22 gate-M22
+reliability-M22:
+	$(M07_RUN) mypy src scripts/cloud_reliability.py tests/operations.py
+	$(M07_RUN) pytest -q tests/test_cloud_query.py tests/test_cloud_reliability.py
+
+# The inherited operations drill now independently rebuilds the restored
+# index. The live hosted latency/trace/authorization gate remains separate.
+gate-M22:
+	env -u OPENAI_API_KEY $(MAKE) gate-M20 cloud-M21 reliability-M22

@@ -8,10 +8,13 @@ from pathlib import Path
 from threading import Thread
 from uuid import uuid4
 
+import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
+from veridex import context, retrieval
+from veridex.api import cloud_query, workspace
 from veridex.api.app import Services, create_app
 from veridex.api.settings import Settings
 from veridex.ingestion.contracts import Problem
@@ -82,6 +85,87 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
                 "INSERT INTO veridex.document_grants VALUES (%s,%s,false)",
                 (doc, reader),
             )
+        # M22: compare the batched cloud path with the reference path under
+        # actual PostgreSQL RLS, including production principal admission.
+        admin.execute(
+            "INSERT INTO veridex.production_principals VALUES (%s,true),(%s,true)",
+            (reader, outsider),
+        )
+        registry = Registry(pool, production=True)
+        request = workspace.Question.model_validate(body)
+
+        def hosted(who=reader):
+            return cloud_query.query(registry, who, request, index, encoder, uuid4())
+
+        # Compare every field, including exact payload bytes and digest, with
+        # the original app-role RLS query under actual PostgreSQL identities.
+        original_scope = """
+    SELECT i.document_id,i.embedding_id,i.point_count,i.ids_sha256,i.checksum,
+           p.publication_id,a.version_id,d.title,v.ordinal,
+           CASE WHEN sum(octet_length(s.payload)) OVER () <= %s
+                THEN s.payload END,s.digest
+    FROM veridex.index_publications i
+    JOIN veridex.documents d ON d.id=i.document_id
+    LEFT JOIN veridex.current_canonical_publications p ON p.document_id=d.id
+    LEFT JOIN veridex.canonical_publications cp ON cp.id=p.publication_id
+    LEFT JOIN veridex.canonical_artifacts a ON a.id=cp.artifact_id
+    LEFT JOIN veridex.document_versions v ON v.id=a.version_id AND v.document_id=d.id
+    LEFT JOIN LATERAL veridex.context_source(i.document_id,i.embedding_id) s ON true
+    WHERE d.corpus_id=%s ORDER BY i.document_id LIMIT %s
+"""
+
+        def compare_scope(who):
+            with pool.connection() as db, registry.transaction(db, who):
+                reference_rows = db.execute(
+                    original_scope, (8 * 1024**2, corpus, 101)
+                ).fetchall()
+                batch_rows = db.execute(cloud_query.SCOPE_SQL, (corpus,)).fetchall()
+                assert batch_rows == reference_rows
+                return batch_rows
+
+        assert compare_scope(reader)
+        assert compare_scope(outsider) == []
+        reference = workspace.query(registry, reader, request, index, encoder)
+        assert reference.sources and hosted() == reference
+        assert hosted(outsider).sources == []
+        rank = retrieval.rank
+
+        def revoke_during_rank(*args, **kwargs):
+            result = rank(*args, **kwargs)
+            admin.execute(
+                "DELETE FROM veridex.document_grants WHERE actor_id=%s", (reader,)
+            )
+            return result
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(retrieval, "rank", revoke_during_rank)
+            with pytest.raises(Problem, match="target_unavailable"):
+                hosted()
+        assert hosted().sources == []
+        admin.execute(
+            "INSERT INTO veridex.document_grants VALUES (%s,%s,false)", (doc, reader)
+        )
+        pack = context.pack
+
+        def disable_before_release(*args, **kwargs):
+            result = pack(*args, **kwargs)
+            admin.execute(
+                "UPDATE veridex.production_principals SET enabled=false WHERE actor_id=%s",
+                (reader,),
+            )
+            return result
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(context, "pack", disable_before_release)
+            with pytest.raises(Problem, match="target_unavailable"):
+                hosted()
+        with pytest.raises(Problem, match="identity_not_admitted"):
+            hosted()
+        admin.execute(
+            "UPDATE veridex.production_principals SET enabled=true WHERE actor_id=%s",
+            (reader,),
+        )
+        assert hosted() == reference
         marker = os.getenv("VERIDEX_BROWSER_MARKER")
         if not marker:
             return

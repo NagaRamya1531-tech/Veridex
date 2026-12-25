@@ -27,7 +27,7 @@ Each milestone requires explicit authorization before implementation.
 | M19 | Production RAG · accepted | [Exact-head hosted and owner live gates passed on 24 frozen synthetic cases](milestones/M19.md) |
 | M20 | Production identity and security · accepted | [Production principal admission, revocation and bounded abuse controls](milestones/M20.md) |
 | M21 | Cloud infrastructure · accepted | [Exact-head owner and CI gates, real hosted synthetic processing, TLS, persistent restart and rollback](milestones/M21.md) |
-| M22 | Observability and reliability · planned | Tracing, evaluation regression, cost/load and restore checks |
+| M22 | Observability and reliability · verified | [Batched verified retrieval, privacy-safe traces, real load and independent restore gates](milestones/M22.md) |
 | M23 | Portfolio release · planned | Verified public synthetic workspace, guided demo, smoke and release evidence |
 
 
