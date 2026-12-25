@@ -534,6 +534,9 @@
 .showcase-examples {
   margin-bottom: 28px;
 }
+.showcase-results + .showcase-examples {
+  margin-top: 28px;
+}
 .showcase-examples h2,
 .showcase-results-heading h2 {
   font-size: 1.02rem;
@@ -1080,13 +1083,11 @@
     padding: 19px 14px;
     transform: translateX(-110%);
     visibility: hidden;
-    transition:
-      transform 160ms,
-      visibility 160ms;
   }
   .showcase-sidebar.is-open {
     transform: translateX(0);
     visibility: visible;
+    transition: transform 160ms;
   }
   .public-showcase .showcase-nav-overlay {
     display: block;

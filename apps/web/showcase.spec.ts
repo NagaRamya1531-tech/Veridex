@@ -55,6 +55,16 @@ test("anonymous evidence search, verified preview, responsive and private bounda
   await page.getByLabel("Question or keywords").fill("budget");
   await page.getByRole("button", { name: "Find evidence" }).click();
   await expect(page.getByText(/Live results for/)).toBeVisible();
+  expect(
+    await page.locator(".showcase-results").evaluate((results) => {
+      const examples = document.querySelector(".showcase-examples");
+      return (
+        !!examples &&
+        results.getBoundingClientRect().top <
+          examples.getBoundingClientRect().top
+      );
+    }),
+  ).toBeTruthy();
   const citation = page.locator(".showcase-citation").first();
   await expect(citation).toBeVisible();
   await citation.click();
@@ -98,7 +108,11 @@ test("anonymous evidence search, verified preview, responsive and private bounda
   await expect(
     page.getByRole("button", { name: "Open navigation" }),
   ).toBeFocused();
-  await page.screenshot({ path: "../../.veridex/showcase-mobile.png" });
+  await expect(page.locator(".showcase-sidebar")).not.toBeVisible();
+  await page.screenshot({
+    path: "../../.veridex/showcase-mobile.png",
+    animations: "disabled",
+  });
 
   await page.getByLabel("Question or keywords").fill("budget");
   await page.getByRole("button", { name: "Find evidence" }).click();

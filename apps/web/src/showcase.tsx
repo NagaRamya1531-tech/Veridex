@@ -269,6 +269,35 @@ export function Showcase() {
     doc.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
   );
 
+  function investigations() {
+    return (
+      <section className="showcase-examples" aria-label="Guided investigations">
+        <h2>Try an investigation</h2>
+        <div className="showcase-scenarios">
+          {scenarios.map(({ label, title, detail, question: value, Icon }) => (
+            <button
+              key={label}
+              type="button"
+              disabled={disabled}
+              className="showcase-scenario"
+              onClick={() => void search(value)}
+            >
+              <div className="showcase-scenario-top">
+                <span className="showcase-scenario-icon">
+                  <Icon aria-hidden="true" />
+                </span>
+                <ArrowUpRight aria-hidden="true" />
+              </div>
+              <small>{label}</small>
+              <strong>{title}</strong>
+              <span>{detail}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   function inspector() {
     return (
       <>
@@ -629,35 +658,7 @@ export function Showcase() {
                 </div>
               )}
 
-              <section
-                className="showcase-examples"
-                aria-label="Guided investigations"
-              >
-                <h2>Try an investigation</h2>
-                <div className="showcase-scenarios">
-                  {scenarios.map(
-                    ({ label, title, detail, question: value, Icon }) => (
-                      <button
-                        key={label}
-                        type="button"
-                        disabled={disabled}
-                        className="showcase-scenario"
-                        onClick={() => void search(value)}
-                      >
-                        <div className="showcase-scenario-top">
-                          <span className="showcase-scenario-icon">
-                            <Icon aria-hidden="true" />
-                          </span>
-                          <ArrowUpRight aria-hidden="true" />
-                        </div>
-                        <small>{label}</small>
-                        <strong>{title}</strong>
-                        <span>{detail}</span>
-                      </button>
-                    ),
-                  )}
-                </div>
-              </section>
+              {!searched && investigations()}
 
               <section
                 className="showcase-results"
@@ -762,6 +763,7 @@ export function Showcase() {
                   </>
                 )}
               </section>
+              {searched && investigations()}
               <footer className="showcase-footer">
                 Fictional data · No uploads or paid inference
               </footer>
