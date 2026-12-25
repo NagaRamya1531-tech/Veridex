@@ -1,8 +1,8 @@
 # Changelog
 
-## M23 — public showcase candidate
+## M23 · Public showcase · Verified
 
-- Added pinned synthetic read-only retrieval and source preview, separate public capacity controls, guided evidence UI, and release gates. Hosted acceptance pending.
+- Added pinned synthetic read-only retrieval and source preview, separate public capacity controls, guided evidence UI, and release gates. Owner and exact-code CI gates passed; live HTTPS, desktop/mobile, role isolation, rate and capacity limits, principal kill switch and persistent restart passed on the existing trial service. Public demo: https://workspace-showcase.up.railway.app/showcase. See [M23](docs/milestones/M23.md).
 
 ## M22 · Observability and reliability · Verified
 

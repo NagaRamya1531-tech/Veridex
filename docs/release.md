@@ -76,7 +76,7 @@ worker, persistent index and actual rollback. See [M21](milestones/M21.md).
 M22 verified the established-session sequential 5-second target (3.55 s p95),
 exact evidence parity, denied access, phase telemetry, and persistent restart.
 Fresh proxy connections and concurrent p95 remain above 5 seconds. See
-[M22](milestones/M22.md). M23 public-release checks remain separate; see the [release candidate and kill switch](milestones/M23.md). Before any separately approved
+[M22](milestones/M22.md). M23 verified the scoped public synthetic release; see the [live release checks and kill switch](milestones/M23.md). Before any separately approved
 deployment isolate environments, rotate managed secrets, review TLS and
 egress, test worker capacity and recovery objectives and repeat load with
 representative traffic. No availability guarantee follows from this rehearsal.
