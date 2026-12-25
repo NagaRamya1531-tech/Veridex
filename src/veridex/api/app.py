@@ -1,11 +1,17 @@
 import asyncio
 import json
 import logging
+import os
 import re
 import subprocess
 import sys
 from collections.abc import AsyncGenerator, AsyncIterator, Callable
-from contextlib import ExitStack, asynccontextmanager
+from contextlib import (
+    AbstractContextManager,
+    ExitStack,
+    asynccontextmanager,
+    nullcontext,
+)
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
@@ -59,6 +65,7 @@ class Services:
     destination: str
     index: QdrantClient | None = None
     encoder: Encoding | None = None
+    index_lock: AbstractContextManager[object] | None = None
 
 
 def verify_identity(
@@ -201,11 +208,23 @@ def persist(
 
 
 def create_app(
-    settings: Settings | None = None, services: Services | None = None
+    settings: Settings | None = None,
+    services: Services | None = None,
+    *,
+    cloud_index_dsn: str | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         config = settings or Settings.from_env()
+        if cloud_index_dsn and (
+            config.profile != "production"
+            or config.index_path != Path("/data/index")
+            or config.mode != "local"
+            or services is not None
+        ):
+            raise ValueError(
+                "Cloud index publishing requires the isolated production contract."
+            )
         app.state.settings = config
         app.state.upload_slots = asyncio.Semaphore(config.concurrent_uploads)
         app.state.request_slots = asyncio.Semaphore(config.concurrent_requests)
@@ -299,9 +318,12 @@ def create_app(
                 ready()
                 if local_root is not None and not local_root.is_dir():
                     raise Problem(503, "storage_unavailable")
+                if publisher is not None and not publisher.ready():
+                    raise Problem(503, "index_unavailable")
                 if index is not None:
                     try:
-                        index.get_collections()
+                        with publisher.lock if publisher else nullcontext():
+                            index.get_collections()
                     except (ValueError, RuntimeError) as exc:
                         raise Problem(503, "index_unavailable") from exc
                 if config.mode == "managed":
@@ -309,10 +331,20 @@ def create_app(
 
             index = None
             encoder = None
+            publisher = None
             if config.index_path:
                 encoder = load_tokenizer(VOCAB_PATH)
-                index = QdrantClient(path=str(config.index_path))
+                index = QdrantClient(
+                    path=str(config.index_path),
+                    force_disable_check_same_thread=bool(cloud_index_dsn),
+                )
                 stack.callback(index.close)
+                if cloud_index_dsn:
+                    from veridex.cloud_index import IndexPublisher
+
+                    publisher = stack.enter_context(
+                        IndexPublisher(cloud_index_dsn, index).active()
+                    )
             app.state.services = Services(
                 Registry(pool, production=config.profile == "production"),
                 store,
@@ -321,6 +353,7 @@ def create_app(
                 destination,
                 index,
                 encoder,
+                publisher.lock if publisher else None,
             )
             yield
 
@@ -598,10 +631,16 @@ def create_app(
         deps = current_services(request)
         if deps.index is None or deps.encoder is None:
             raise Problem(503, "index_unavailable")
+
+        def locked_query() -> workspace.Result:
+            assert deps.index is not None and deps.encoder is not None
+            with deps.index_lock if deps.index_lock else nullcontext():
+                return workspace.query(
+                    deps.registry, actor, q, deps.index, deps.encoder
+                )
+
         try:
-            return await run_in_threadpool(
-                workspace.query, deps.registry, actor, q, deps.index, deps.encoder
-            )
+            return await run_in_threadpool(locked_query)
         except (ValueError, RuntimeError, KeyError) as exc:
             raise Problem(503, "index_unavailable") from exc
 
@@ -630,4 +669,4 @@ def local_server() -> FastAPI:
     logger.handlers = [logging.StreamHandler()]
     logger.propagate = False
     logger.setLevel(logging.INFO)
-    return create_app()
+    return create_app(cloud_index_dsn=os.environ.get("VERIDEX_INDEX_DATABASE_URL"))

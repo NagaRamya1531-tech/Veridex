@@ -12,14 +12,14 @@ COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY src/veridex src/veridex
-RUN uv sync --locked --no-dev --no-editable --no-cache
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates git build-essential pkg-config libjpeg-dev zlib1g-dev libtiff-dev libfreetype6-dev liblcms2-dev libwebp-dev && rm -rf /var/lib/apt/lists/*
+RUN uv sync --locked --no-dev --group dataset --no-editable --no-cache
 RUN mkdir -p .veridex/tokenizers && curl --fail --location --silent --show-error --retry 3 https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken --output .veridex/tokenizers/cl100k_base.tiktoken
 RUN .venv/bin/python -c "from veridex.chunking.tokenizer import VOCAB_PATH,load_tokenizer; load_tokenizer(VOCAB_PATH)"
 
 FROM python:3.11-slim-bookworm
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates util-linux && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates util-linux libjpeg62-turbo zlib1g libtiff6 libfreetype6 liblcms2-2 libwebp7 libwebpmux3 libwebpdemux2 && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/.venv .venv
 COPY --from=build /app/.veridex/tokenizers .veridex/tokenizers
 COPY --from=frontend /build/dist apps/web/dist

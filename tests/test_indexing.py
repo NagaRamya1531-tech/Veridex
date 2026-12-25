@@ -130,6 +130,22 @@ def check_publication(admin, app, actor, first, second_job, previous, tmp_path):
             reader.execute("SET LOCAL ROLE veridex_app")
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 reader.execute("SELECT * FROM veridex.index_source(%s)", (first.id,))
+        # A granted index cannot enter the hosted publisher until the source
+        # is independently admitted as synthetic.
+        assert all(
+            key != first.id
+            for key, _ in operator.execute(
+                "SELECT * FROM veridex.cloud_index_targets()"
+            ).fetchall()
+        )
+        admin.execute(
+            """INSERT INTO veridex.cloud_synthetic_assets(asset_id,sha256,provenance)
+               SELECT id,sha256,'controlled fixture' FROM veridex.file_assets WHERE id=%s""",
+            (first.asset_id,),
+        )
+        assert (first.id, None) in operator.execute(
+            "SELECT * FROM veridex.cloud_index_targets()"
+        ).fetchall()
         expected = {c.chunk_id for c in first.chunks}
 
         def visible(who=actor):

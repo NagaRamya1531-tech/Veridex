@@ -130,7 +130,7 @@ gate-M20:
 # Candidate container and non-superuser migration contract. Does not certify live
 # TLS connectivity, corpus, worker recovery or a public production release.
 cloud-M21:
-	$(M07_RUN) mypy src scripts/cloud_migrations.py
+	$(M07_RUN) mypy src scripts/cloud_migrations.py scripts/cloud_seed.py
 	$(M07_RUN) pytest -q tests/test_cloud.py
 	sh ops/cloud-migration-smoke.sh
 	docker build -f ops/cloud.Dockerfile -t veridex-cloud-m21-test .

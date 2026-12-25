@@ -437,3 +437,46 @@ def test_workspace_retry_is_owner_only_and_bounded(setup):
         assert second and second.attempt == 2
         assert queue.finish(second, "permanent_failure") == "dead_letter"
         assert http.post(path, headers=headers).status_code == 409
+
+
+def test_cloud_requires_separate_synthetic_asset_admission(setup):
+    admin, pool, _, _, submit, clear, _, _ = setup
+    receipt = submit()
+    clear(receipt)
+    queue = Queue(pool)
+    queue.maintain()
+    claim = queue.claim(60)
+    assert claim and claim.job_id == receipt.job_id
+    params = (claim.job_id, queue.worker_id, claim.token)
+    with pool.connection() as db:
+        assert db.execute(
+            "SELECT veridex.job_dispatch(%s,%s,%s)", params
+        ).fetchone() == (True,)
+        assert db.execute(
+            "SELECT veridex.cloud_dispatch(%s,%s,%s)", params
+        ).fetchone() == (False,)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db.execute("SELECT * FROM veridex.cloud_synthetic_assets")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db.execute("SELECT * FROM veridex.cloud_index_targets()")
+    admin.execute(
+        """INSERT INTO veridex.cloud_synthetic_assets(asset_id,sha256,provenance)
+           SELECT id,sha256,'controlled fixture' FROM veridex.file_assets WHERE id=%s""",
+        (receipt.asset_id,),
+    )
+    with pool.connection() as db:
+        assert db.execute(
+            "SELECT veridex.cloud_dispatch(%s,%s,%s)", params
+        ).fetchone() == (True,)
+    admin.execute(
+        "UPDATE veridex.cloud_synthetic_assets SET revoked_at=clock_timestamp() WHERE asset_id=%s",
+        (receipt.asset_id,),
+    )
+    with pool.connection() as db:
+        assert db.execute(
+            "SELECT veridex.cloud_dispatch(%s,%s,%s)", params
+        ).fetchone() == (False,)
+        assert db.execute(
+            "SELECT veridex.job_dispatch(%s,%s,%s)", params
+        ).fetchone() == (False,)
+    assert queue.finish(claim, "verified") == "rejected"

@@ -18,8 +18,8 @@ from veridex.api.settings import Settings
 DATA = Path("/data")
 ROLE_QUERY = """
 SELECT r.rolsuper OR r.rolbypassrls OR r.rolcreaterole OR r.rolcreatedb,
-       pg_has_role(current_user, %s, 'MEMBER'),
-       pg_has_role(current_user, %s, 'MEMBER'),
+       pg_has_role(current_user,'veridex_app','MEMBER'),
+       pg_has_role(current_user,'veridex_worker','MEMBER'),
        pg_has_role(current_user,'veridex_job_ops','MEMBER'),
        pg_has_role(current_user,'veridex_indexer','MEMBER'),
        pg_has_role(current_user, (SELECT pg_get_userbyid(nspowner)
@@ -49,7 +49,7 @@ def connection_contract(dsn: str) -> dict[str, Any]:
 
 def validate_environment(
     env: Mapping[str, str], config: Settings
-) -> tuple[str, str, int]:
+) -> tuple[str, str, str, int]:
     if (
         config.profile != "production"
         or config.auth_mode != "supabase"
@@ -63,22 +63,36 @@ def validate_environment(
         raise ValueError("invalid isolated cloud runtime contract")
     api = config.database_url.get_secret_value()
     worker = env["VERIDEX_WORKER_DATABASE_URL"]
-    a, w = connection_contract(api), connection_contract(worker)
+    indexer = env["VERIDEX_INDEX_DATABASE_URL"]
+    a, w, i = map(connection_contract, (api, worker, indexer))
     if (
-        any(a.get(k) != w.get(k) for k in ("host", "port", "dbname"))
-        or a["user"] == w["user"]
+        any(
+            a.get(k) != other.get(k)
+            for other in (w, i)
+            for k in ("host", "port", "dbname")
+        )
+        or len({a["user"], w["user"], i["user"]}) != 3
     ):
-        raise ValueError("require separate API and worker logins for one registry")
+        raise ValueError(
+            "require separate API, worker and index logins for one registry"
+        )
     port = int(env.get("PORT", "8000"))
     if not 1024 <= port <= 65535:
         raise ValueError("invalid HTTP port")
-    return api, worker, port
+    return api, worker, indexer, port
 
 
-def verify_login(dsn: str, expected: str, other: str) -> None:
+def verify_login(dsn: str, expected: str) -> None:
     with psycopg.connect(dsn, connect_timeout=10, autocommit=True) as db:
-        row = db.execute(ROLE_QUERY, (expected, other)).fetchone()
-        if row != (False, True, False, False, False, False):
+        row = db.execute(ROLE_QUERY).fetchone()
+        if row != (
+            False,
+            expected == "veridex_app",
+            expected == "veridex_worker",
+            False,
+            expected == "veridex_indexer",
+            False,
+        ):
             raise ValueError("database login is not exclusively scoped")
         if expected == "veridex_worker" and db.execute(
             "SELECT has_function_privilege('veridex.job_metrics()', 'EXECUTE')"
@@ -103,6 +117,7 @@ def child_environments(env: Mapping[str, str]) -> tuple[dict[str, str], dict[str
             if k in env
         }
     )
+    api["VERIDEX_INDEX_DATABASE_URL"] = env["VERIDEX_INDEX_DATABASE_URL"]
     worker = dict(base)
     worker["VERIDEX_WORKER_DATABASE_URL"] = env["VERIDEX_WORKER_DATABASE_URL"]
     return api, worker
@@ -121,7 +136,9 @@ def main() -> int:
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
     try:
-        api, worker, port = validate_environment(os.environ, Settings.from_env())
+        api, worker, indexer, port = validate_environment(
+            os.environ, Settings.from_env()
+        )
         if not DATA.is_mount() or DATA.is_symlink():
             raise ValueError("persistent volume missing")
         for name in ("originals", "index"):
@@ -131,21 +148,16 @@ def main() -> int:
             path.mkdir(mode=0o700, exist_ok=True)
             if not path.is_dir():
                 raise ValueError("unsafe volume directory")
-        verify_login(api, "veridex_app", "veridex_worker")
-        verify_login(worker, "veridex_worker", "veridex_app")
+        verify_login(api, "veridex_app")
+        verify_login(worker, "veridex_worker")
+        verify_login(indexer, "veridex_indexer")
         api_env, worker_env = child_environments(os.environ)
         children.append(
             subprocess.Popen(
                 [
                     sys.executable,
                     "-m",
-                    "veridex.processing",
-                    "--lease-seconds",
-                    "30",
-                    "--deadline-seconds",
-                    "10",
-                    "--poll-seconds",
-                    "5",
+                    "veridex.cloud_worker",
                 ],
                 env=worker_env,
             )
