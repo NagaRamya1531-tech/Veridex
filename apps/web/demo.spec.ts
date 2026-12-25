@@ -7,7 +7,7 @@ test("Meridian current evidence, isolation, trials and approval", async ({
   const button = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: typeof name === "string" });
   await page.goto(url + "/demo");
-  await expect(page.getByText("10", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("11", { exact: true }).first()).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Current evidence" }),
   ).toBeVisible();
@@ -48,6 +48,15 @@ test("Meridian current evidence, isolation, trials and approval", async ({
   await page.getByLabel("Question").fill("New question");
   await expect(evidence.locator(".citation")).toHaveCount(0);
   await expect(evidence).toContainText("Sources will appear after a query.");
+  await button("Search").click();
+  await page.getByLabel("Question").fill("LANTERN-905");
+  await button("Find sources").click();
+  await evidence
+    .getByRole("button", { name: /inspection-note.pdf/ })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("November 23, 2026");
+  await page.keyboard.press("Escape");
   await button("Document library").click();
   const filter = page.getByLabel("Filter documents");
   await filter.fill("ZZZ no document match ZZZ");

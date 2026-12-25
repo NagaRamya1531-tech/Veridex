@@ -8,12 +8,18 @@ import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from email import policy
+from email.message import EmailMessage
 from pathlib import Path
 from tempfile import mkdtemp
+from uuid import UUID
 
 import httpx
 import psycopg
-from demo_pipeline import ROLES
+from demo_pipeline import EMAIL_SUBJECT, MAILBOX, RESTRICTED_EMAIL_SUBJECT, ROLES
+
+from veridex.ingestion.contracts import Problem
+from veridex.mailbox import sync_export
 
 
 @contextmanager
@@ -51,6 +57,87 @@ def running(root: Path) -> Iterator[str]:
             raise RuntimeError("unclean shutdown")
 
 
+def incremental_email(
+    owner: httpx.Client, reader: httpx.Client, root: Path, corpus: UUID
+) -> None:
+    directory = root / "incremental-mailbox"
+    directory.mkdir()
+    for path in (root / "fixtures/mailbox").glob("*.eml"):
+        shutil.copyfile(path, directory / path.name)
+    message = EmailMessage(policy=policy.SMTP)
+    message["Message-ID"] = "<horizon-3@meridian.example.invalid>"
+    message["In-Reply-To"] = "<horizon-1@meridian.example.invalid>"
+    message["References"] = "<horizon-1@meridian.example.invalid>"
+    message["From"] = "Facilities <facilities@meridian.example.invalid>"
+    message["To"] = "Project <project@meridian.example.invalid>"
+    message["Date"] = "21 Nov 2026 12:00:00 +0000"
+    message["Subject"] = "Synthetic logistics follow-up"
+    message.set_content("AMBER-832 logistics follow-up is ready for approval.")
+    path = directory / "horizon-3.eml"
+    path.write_bytes(message.as_bytes())
+    before = owner.get("/v1/workspace").raise_for_status().json()["documents"]
+    existing = {d["id"] for d in before}
+    imports = sync_export(owner, directory, corpus, MAILBOX)
+    assert len(imports) == 3
+    (new,) = (r for r in imports if str(r.document_id) not in existing)
+    assert sync_export(owner, directory, corpus, MAILBOX) == imports
+    assert (
+        len(owner.get("/v1/workspace").raise_for_status().json()["documents"])
+        == len(before) + 1
+    )
+    query = {"corpus_id": str(corpus), "mode": "search", "question": "AMBER-832"}
+    assert not any(
+        s["id"].startswith(str(new.document_id))
+        for s in owner.post("/v1/query", json=query)
+        .raise_for_status()
+        .json()["sources"]
+    )
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        doc = next(
+            d
+            for d in owner.get("/v1/workspace").raise_for_status().json()["documents"]
+            if d["id"] == str(new.document_id)
+        )
+        jobs = doc["versions"][0]["jobs"]
+        if any(
+            j["stage"] == "normalize_document" and j["status"] == "succeeded"
+            for j in jobs
+        ):
+            break
+        time.sleep(0.2)
+    else:
+        raise RuntimeError("new email was not normalized")
+    assert owner.post("/v1/demo/approve/" + str(new.version_id)).status_code == 200
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        sources = (
+            owner.post("/v1/query", json=query).raise_for_status().json()["sources"]
+        )
+        matches = [s for s in sources if s["id"].startswith(str(new.document_id))]
+        if matches:
+            break
+        time.sleep(0.2)
+    else:
+        raise RuntimeError("approved email was not indexed")
+    source_path = "/v1/sources/" + matches[0]["id"]
+    assert "AMBER-832" in owner.get(source_path).raise_for_status().json()["text"]
+    assert reader.get(source_path).status_code == 404
+    message.set_content("Changed same identity; must not replace the message.")
+    path.write_bytes(message.as_bytes())
+    try:
+        sync_export(owner, directory, corpus, MAILBOX)
+    except Problem as exc:
+        assert exc.status == 409
+    else:
+        raise AssertionError("changed message was silently imported")
+    assert "AMBER-832" in owner.get(source_path).raise_for_status().json()["text"]
+    assert (
+        len(owner.get("/v1/workspace").raise_for_status().json()["documents"])
+        == len(before) + 1
+    )
+
+
 def gate() -> None:
     root = Path(mkdtemp(prefix="m16-", dir="/tmp"))
     try:
@@ -61,7 +148,89 @@ def gate() -> None:
                 headers={"Authorization": "Bearer reader"},
             ) as client:
                 workspace = client.get("/v1/workspace").raise_for_status().json()
-                assert len(workspace["documents"]) == 10
+                assert len(workspace["documents"]) == 11
+                titles = {record["title"] for record in workspace["documents"]}
+                assert "Email · " + EMAIL_SUBJECT in titles
+                assert "Email · " + RESTRICTED_EMAIL_SUBJECT not in titles
+                corpus = UUID(workspace["corpora"][0]["id"])
+                email_query = {
+                    "corpus_id": str(corpus),
+                    "mode": "search",
+                    "question": "LANTERN-905",
+                }
+                email_result = (
+                    client.post("/v1/query", json=email_query).raise_for_status().json()
+                )
+                email_source = next(
+                    s
+                    for s in email_result["sources"]
+                    if "inspection-note.pdf" in s["locator"]
+                )
+                email_path = "/v1/sources/" + email_source["id"]
+                assert (
+                    "November 23, 2026"
+                    in client.get(email_path).raise_for_status().json()["text"]
+                )
+                with httpx.Client(
+                    base_url=url,
+                    trust_env=False,
+                    headers={"Authorization": "Bearer owner"},
+                ) as owner:
+                    initial = (
+                        owner.get("/v1/workspace")
+                        .raise_for_status()
+                        .json()["documents"]
+                    )
+                    receipts = sync_export(
+                        owner, root / "fixtures/mailbox", corpus, MAILBOX
+                    )
+                    assert len(receipts) == 2 and receipts == sync_export(
+                        owner, root / "fixtures/mailbox", corpus, MAILBOX
+                    )
+                    assert (
+                        owner.get("/v1/workspace")
+                        .raise_for_status()
+                        .json()["documents"]
+                        == initial
+                    )
+                    private_query = email_query | {"question": "NIGHTFALL-512"}
+                    private_result = (
+                        owner.post("/v1/query", json=private_query)
+                        .raise_for_status()
+                        .json()
+                    )
+                    private_source = next(
+                        s
+                        for s in private_result["sources"]
+                        if RESTRICTED_EMAIL_SUBJECT in s["title"]
+                    )
+                    private_path = "/v1/sources/" + private_source["id"]
+                    assert (
+                        "NIGHTFALL-512"
+                        in owner.get(private_path).raise_for_status().json()["text"]
+                    )
+                    assert client.get(private_path).status_code == 404
+                    assert not any(
+                        RESTRICTED_EMAIL_SUBJECT in s["title"]
+                        for s in client.post("/v1/query", json=private_query)
+                        .raise_for_status()
+                        .json()["sources"]
+                    )
+                    incremental_email(owner, client, root, corpus)
+                with psycopg.connect(
+                    f"host={root.resolve()} dbname=postgres user=postgres",
+                    autocommit=True,
+                ) as db:
+                    params = (email_source["id"].split(".")[0], ROLES["reader"])
+                    db.execute(
+                        "DELETE FROM veridex.document_grants WHERE document_id=%s AND actor_id=%s",
+                        params,
+                    )
+                    assert client.get(email_path).status_code == 404
+                    db.execute(
+                        "INSERT INTO veridex.document_grants VALUES (%s,%s,false)",
+                        params,
+                    )
                 body = {
                     "corpus_id": workspace["corpora"][0]["id"],
                     "mode": "chat",

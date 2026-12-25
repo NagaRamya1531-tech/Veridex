@@ -7,15 +7,19 @@ from collections.abc import Callable
 from datetime import date, datetime, time
 from importlib.metadata import version
 from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
 from typing import Any
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from pypdf import PdfReader
 
+from veridex.ingestion.email import MAX_MESSAGE_BYTES, parse_email
+
 from .contracts import (
     Cell,
     Element,
+    Email,
     Extraction,
     Format,
     Page,
@@ -578,8 +582,109 @@ def word(path: Path) -> Extraction:
     return result
 
 
+def email_message(path: Path) -> Extraction:
+    with path.open("rb") as stream:
+        mail = parse_email(stream.read(MAX_MESSAGE_BYTES + 1))
+    metadata: dict[str, Scalar] = {
+        "message_id": mail.message_id,
+        "thread_id": mail.thread_id,
+        "references": " ".join(mail.references),
+        "in_reply_to": mail.in_reply_to,
+        "subject": mail.subject,
+        "sender": mail.sender,
+        "recipients": mail.recipients,
+        "date": mail.date,
+    }
+    result = Extraction(
+        format="eml",
+        toolchain={"veridex-email": "m18-v1"},
+        metadata=metadata,
+        expected=1 + len(mail.parts),
+        covered=1,
+        elements=[
+            Element(
+                kind="heading",
+                locator=Email(
+                    message_id=mail.message_id, thread_id=mail.thread_id, part="headers"
+                ),
+                method="rfc5322",
+                text=f"Subject: {mail.subject}\nFrom: {mail.sender}\nTo: {mail.recipients}\nDate: {mail.date}",
+            )
+        ],
+    )
+    for part in mail.parts:
+        if part.filename is None:
+            if part.text:
+                result.elements.append(
+                    Element(
+                        kind="paragraph",
+                        locator=Email(
+                            message_id=mail.message_id,
+                            thread_id=mail.thread_id,
+                            part=part.path,
+                        ),
+                        method="mime-text"
+                        if part.content_type == "text/plain"
+                        else "mime-html-text",
+                        text=part.text,
+                        parent=0,
+                    )
+                )
+            result.covered += 1
+            continue
+        suffix = PurePosixPath(part.filename).suffix.lower()
+        parser = {".pdf": pdf, ".xlsx": excel, ".pptx": powerpoint, ".docx": word}[
+            suffix
+        ]
+        with TemporaryDirectory(
+            prefix="mail-attachment-", dir=path.parent
+        ) as directory:
+            attachment = Path(directory) / ("input" + suffix)
+            attachment.write_bytes(part.body)
+            content = parser(attachment)
+        if (
+            content.completeness != "complete"
+            or not content.elements
+            or content.covered != content.expected
+            or any(
+                e.locator.kind != content.format
+                or (e.parent is not None and not 0 <= e.parent < i)
+                or (isinstance(e.locator, Page) and e.locator.page > content.expected)
+                for i, e in enumerate(content.elements)
+            )
+        ):
+            result.completeness = "partial"
+            result.warnings.append("email_attachment_partial")
+            continue
+        result.toolchain.update(content.toolchain)
+        offset = len(result.elements)
+        for element in content.elements:
+            anchor = element.locator
+            if isinstance(anchor, Email):
+                raise ValueError("nested message attachments unsupported")
+            result.elements.append(
+                element.model_copy(
+                    update={
+                        "locator": Email(
+                            message_id=mail.message_id,
+                            thread_id=mail.thread_id,
+                            part=part.path,
+                            filename=part.filename,
+                            attachment_anchor=anchor,
+                        ),
+                        "parent": 0
+                        if element.parent is None
+                        else offset + element.parent,
+                    }
+                )
+            )
+        result.covered += 1
+    return result
+
+
 PARSERS: dict[Format, Tool] = {
     "pdf": pdf,
+    "eml": email_message,
     "xlsx": excel,
     "pptx": powerpoint,
     "docx": word,

@@ -16,12 +16,13 @@ from pydantic import ValidationError
 from veridex.ingestion.files import FORMATS
 from veridex.processing.worker import Claim, Outcome, Queue
 
-from .contracts import Extraction, Format, Page
+from .contracts import Email, Extraction, Format, Page
 from .isolation import run_parser
 from .parsers import MAX_INPUT, MAX_OUTPUT, PROFILE
 
 FORMATS_BY_TYPE: dict[str, Format] = {
     FORMATS[".pdf"][0]: "pdf",
+    FORMATS[".eml"][0]: "eml",
     FORMATS[".xlsx"][0]: "xlsx",
     FORMATS[".pptx"][0]: "pptx",
     FORMATS[".docx"][0]: "docx",
@@ -170,6 +171,11 @@ def valid_elements(artifact: Extraction) -> bool:
     for index, element in enumerate(artifact.elements):
         if element.locator.kind != artifact.format:
             return False
+        if isinstance(element.locator, Email) and (
+            element.locator.message_id != artifact.metadata.get("message_id")
+            or element.locator.thread_id != artifact.metadata.get("thread_id")
+        ):
+            return False
         if element.parent is not None and not 0 <= element.parent < index:
             return False
         if (
@@ -177,7 +183,12 @@ def valid_elements(artifact: Extraction) -> bool:
             and element.locator.page > artifact.expected
         ):
             return False
-        box = element.locator.box if isinstance(element.locator, Page) else None
+        anchor = (
+            element.locator.attachment_anchor
+            if isinstance(element.locator, Email)
+            else element.locator
+        )
+        box = anchor.box if isinstance(anchor, Page) else None
         for bounds in [box, *(cell.box for cell in element.cells)]:
             if bounds is not None and (
                 not all(math.isfinite(value) for value in bounds)
