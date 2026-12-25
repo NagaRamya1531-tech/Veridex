@@ -43,6 +43,13 @@ The serving path deliberately retains a conventional BM25-based approach. Advanc
 
 ## Interactive demo
 
+The existing hosted staging is authenticated. M23 adds a separately gated,
+read-only public showcase on the synthetic Meridian corpus; the release is
+not available until owner, CI and hosted acceptance pass. See
+[M23 release evidence](docs/milestones/M23.md). Live public retrieval uses BM25,
+not paid inference. The M19 live provider benchmark is reported separately in
+[its milestone evidence](docs/milestones/M19.md).
+
 ![Veridex owner dashboard with twelve visible documents after a verified browser test](docs/images/m16/overview.png)
 
 The local React workspace lets reviewers explore synthetic enterprise records, search or ask supported demo questions, inspect citations and version history, switch scoped demo identities, process approved uploads, compare retrieval experiments and view system health.

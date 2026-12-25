@@ -1,5 +1,9 @@
 # Changelog
 
+## M23 — public showcase candidate
+
+- Added pinned synthetic read-only retrieval and source preview, separate public capacity controls, guided evidence UI, and release gates. Hosted acceptance pending.
+
 ## M22 · Observability and reliability · Verified
 
 - Batch hosted authoritative reads without changing the accepted retrieval algorithms or privileges. Recheck current authorization and source integrity before release; add fixed-phase trace telemetry and an independent derived-index restore drill. Actual persistent-session sequential p95 3.55 s across 12 searches; 12 concurrent searches and all authorization checks passed evidence parity. Fresh proxy connections exceeded the target. Real restart retained all 13 publications/24 points. See [M22](docs/milestones/M22.md).

@@ -24,7 +24,7 @@ from uuid import UUID, uuid4
 import httpx
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg import Error as DatabaseError
 from psycopg_pool import ConnectionPool, PoolTimeout
@@ -49,7 +49,7 @@ from veridex.ingestion.files import CHUNK
 from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore, SupabaseStore
 
-from . import cloud_query, workspace
+from . import cloud_query, public_showcase, workspace
 from .security import CSP, WindowLimiter
 from .settings import Settings
 
@@ -225,12 +225,16 @@ def create_app(
             raise ValueError(
                 "Cloud index publishing requires the isolated production contract."
             )
+        if config.showcase_actor is not None and not cloud_index_dsn:
+            raise ValueError("Public showcase requires the cloud index publisher.")
         app.state.settings = config
         app.state.upload_slots = asyncio.Semaphore(config.concurrent_uploads)
         app.state.request_slots = asyncio.Semaphore(config.concurrent_requests)
         app.state.peer_limits = WindowLimiter(
             config.requests_per_peer_minute, global_limit=config.requests_global_minute
         )
+        app.state.showcase_limits = WindowLimiter(24, global_limit=24)
+        app.state.showcase_slots = asyncio.Semaphore(1)
         app.state.actor_limits = WindowLimiter(
             config.requests_per_actor_minute, global_limit=config.requests_global_minute
         )
@@ -385,6 +389,22 @@ def create_app(
             # Do not accept caller-controlled forwarded IP headers.
             if origin is not None and origin != config.public_origin:
                 response = await problem(request, Problem(403, "origin_denied"))
+            elif request.url.path.startswith("/v1/showcase"):
+                if config.showcase_actor is None:
+                    response = await problem(
+                        request, Problem(404, "target_unavailable")
+                    )
+                elif not request.app.state.showcase_limits.admit(peer):
+                    response = await problem(
+                        request, Problem(429, "request_rate_limited")
+                    )
+                elif request.app.state.showcase_slots.locked():
+                    response = await problem(
+                        request, Problem(503, "request_capacity_reached")
+                    )
+                else:
+                    async with request.app.state.showcase_slots:
+                        response = await call_next(request)
             elif not request.app.state.peer_limits.admit(peer):
                 response = await problem(request, Problem(429, "request_rate_limited"))
             elif request.app.state.request_slots.locked():
@@ -488,6 +508,8 @@ def create_app(
         if not match:
             raise Problem(401, "invalid_identity")
         actor = deps.identity(match[1])
+        if actor == request.app.state.settings.showcase_actor:
+            raise Problem(403, "identity_not_admitted")
         if request.app.state.settings.profile == "production":
             if not request.app.state.actor_limits.admit(str(actor)):
                 raise Problem(429, "request_rate_limited")
@@ -609,11 +631,7 @@ def create_app(
                 raise Problem(404, "target_unavailable")
         return {"status": "queued"}
 
-    @app.post("/v1/query")
-    async def ask(
-        request: Request,
-        actor: Annotated[UUID, Depends(identity)],
-    ) -> workspace.Result:
+    async def query_body(request: Request) -> bytes:
         if (
             request.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
             != "application/json"
@@ -626,13 +644,21 @@ def create_app(
                     if len(raw) + len(piece) > 8192:
                         raise Problem(413, "request_too_large")
                     raw.extend(piece)
-            q = workspace.Question.model_validate_json(bytes(raw))
-        except ValidationError as exc:
-            raise Problem(422, "invalid_request") from exc
         except TimeoutError as exc:
             raise Problem(408, "request_timeout") from exc
         except ClientDisconnect as exc:
             raise Problem(400, "client_disconnected") from exc
+        return bytes(raw)
+
+    @app.post("/v1/query")
+    async def ask(
+        request: Request,
+        actor: Annotated[UUID, Depends(identity)],
+    ) -> workspace.Result:
+        try:
+            q = workspace.Question.model_validate_json(await query_body(request))
+        except ValidationError as exc:
+            raise Problem(422, "invalid_request") from exc
         deps = current_services(request)
         if deps.index is None or deps.encoder is None:
             raise Problem(503, "index_unavailable")
@@ -672,8 +698,103 @@ def create_app(
             except ValueError as exc:
                 raise Problem(503, "index_unavailable") from exc
 
+    def public_scope(request: Request) -> tuple[Services, UUID, UUID, str]:
+        config: Settings | None = getattr(request.app.state, "settings", settings)
+        if (
+            config is None
+            or config.profile != "production"
+            or config.showcase_actor is None
+            or config.showcase_corpus is None
+            or config.showcase_scope_sha256 is None
+            or not cloud_index_dsn
+            or request.headers.getlist("Authorization")
+        ):
+            raise Problem(404, "target_unavailable")
+        deps = current_services(request)
+        if (
+            not deps.registry.production
+            or deps.index is None
+            or deps.encoder is None
+            or deps.index_lock is None
+        ):
+            raise Problem(503, "index_unavailable")
+        return (
+            deps,
+            config.showcase_actor,
+            config.showcase_corpus,
+            config.showcase_scope_sha256,
+        )
+
+    @app.get("/v1/showcase")
+    def public_overview(request: Request) -> public_showcase.Overview:
+        deps, actor, corpus, pinned = public_scope(request)
+        try:
+            result = public_showcase.read(
+                deps.registry, actor, corpus, pinned, UUID(request.state.trace_id)
+            )
+        except (ValueError, RuntimeError, KeyError) as exc:
+            raise Problem(503, "index_unavailable") from exc
+        assert isinstance(result, public_showcase.Overview)
+        return result
+
+    @app.post("/v1/showcase/query")
+    async def public_query(request: Request) -> workspace.Result:
+        deps, actor, corpus, pinned = public_scope(request)
+        try:
+            question = public_showcase.Search.model_validate_json(
+                await query_body(request)
+            )
+        except ValidationError as exc:
+            raise Problem(422, "invalid_request") from exc
+
+        def locked_query() -> workspace.Result:
+            assert (
+                deps.index is not None
+                and deps.encoder is not None
+                and deps.index_lock is not None
+            )
+            with deps.index_lock:
+                return cloud_query.query(
+                    deps.registry,
+                    actor,
+                    workspace.Question(
+                        corpus_id=corpus, question=question.question, mode="search"
+                    ),
+                    deps.index,
+                    deps.encoder,
+                    UUID(request.state.trace_id),
+                    pinned_scope=pinned,
+                )
+
+        try:
+            return await run_in_threadpool(locked_query)
+        except (ValueError, RuntimeError, KeyError) as exc:
+            raise Problem(503, "index_unavailable") from exc
+
+    @app.get("/v1/showcase/sources/{doc}.{chunk}")
+    def public_source(doc: UUID, chunk: UUID, request: Request) -> workspace.Preview:
+        deps, actor, corpus, pinned = public_scope(request)
+        try:
+            result = public_showcase.read(
+                deps.registry,
+                actor,
+                corpus,
+                pinned,
+                UUID(request.state.trace_id),
+                (doc, chunk),
+            )
+        except (ValueError, RuntimeError, KeyError) as exc:
+            raise Problem(503, "index_unavailable") from exc
+        assert isinstance(result, workspace.Preview)
+        return result
+
     dist = Path("apps/web/dist")
     if (dist / "index.html").is_file():
+
+        @app.get("/showcase", include_in_schema=False)
+        def showcase_page() -> FileResponse:
+            return FileResponse(dist / "index.html")
+
         app.mount("/", StaticFiles(directory=dist, html=True))
     return app
 
