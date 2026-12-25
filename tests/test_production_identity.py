@@ -289,3 +289,53 @@ def test_production_api_origin_rate_and_revocation(database, monkeypatch, tmp_pa
             == 429
         )
         assert len(calls) == 4
+
+
+@pytest.mark.anyio
+async def test_unstarted_production_never_admits_request():
+    app = create_app(production_settings())
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="https://workspace.example.invalid",
+    ) as client:
+        result = await client.get(
+            "/v1/workspace", headers={"Authorization": "Bearer test"}
+        )
+        assert result.status_code == 503
+        assert result.json()["code"] == "service_not_initialized"
+        assert result.headers["cache-control"] == "no-store"
+        assert result.headers["x-frame-options"] == "DENY"
+
+
+@pytest.mark.parametrize("role", ["veridex_app", "veridex_indexer", "veridex_job_ops"])
+def test_nested_actor_policy_roles_have_only_predicate_access(database, role):
+    from psycopg import sql
+
+    admin, _, _ = database
+    actor, unadmitted = uuid4(), uuid4()
+    admin.execute(
+        "INSERT INTO veridex.production_principals VALUES (%s,true)", (actor,)
+    )
+    with admin.transaction():
+        admin.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(role)))
+        for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE"):
+            assert admin.execute(
+                "SELECT has_table_privilege('veridex.production_principals', %s)",
+                (privilege,),
+            ).fetchone() == (False,)
+        # Both development and production actor checks must remain valid under
+        # the actual effective role of existing SECURITY DEFINER functions.
+        admin.execute(
+            "SELECT set_config('veridex.actor', %s, true)", (str(unadmitted),)
+        )
+        admin.execute("SELECT set_config('veridex.production', 'off', true)")
+        assert admin.execute("SELECT veridex.actor()").fetchone() == (unadmitted,)
+        admin.execute("SELECT set_config('veridex.production', 'on', true)")
+        assert admin.execute("SELECT veridex.actor()").fetchone() == (None,)
+        admin.execute("SELECT set_config('veridex.actor', %s, true)", (str(actor),))
+        assert admin.execute("SELECT veridex.actor()").fetchone() == (actor,)
+    with admin.transaction():
+        admin.execute("SET LOCAL ROLE veridex_worker")
+        assert admin.execute(
+            "SELECT has_function_privilege('veridex.production_actor_enabled()', 'EXECUTE')"
+        ).fetchone() == (False,)

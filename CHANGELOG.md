@@ -2,6 +2,8 @@
 
 ## M20 · Production identity and security · Candidate
 
+- M20.1: preserve nested actor-policy execution for constrained index and job roles without direct principal-table grants, fail closed on uninitialized production services, and add safe SQLSTATE diagnostics and regression tests. The original failed owner and hosted gates must be rerun on the corrected head.
+
 - Production profile enforces verified Supabase identities and administrator-managed principal admission with transaction-level revocation, bounded request/rate/concurrency controls and security headers. No production auth/cloud account changes or paid calls. [M20](docs/milestones/M20.md).
 
 ## M19 · Production RAG · Accepted

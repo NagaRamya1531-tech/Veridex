@@ -6,7 +6,8 @@ CREATE TABLE veridex.production_principals (
     enabled boolean NOT NULL DEFAULT false
 );
 ALTER TABLE veridex.production_principals ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON veridex.production_principals FROM PUBLIC, veridex_app, veridex_worker;
+REVOKE ALL ON veridex.production_principals
+    FROM PUBLIC, veridex_app, veridex_worker, veridex_indexer, veridex_job_ops;
 
 -- The isolated definer can answer only whether the current trusted actor is
 -- enabled; it cannot disclose or modify principal rows.
@@ -21,7 +22,12 @@ AS $$
     )
 $$;
 REVOKE ALL ON FUNCTION veridex.production_actor_enabled() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION veridex.production_actor_enabled() TO veridex_app;
+-- Existing SECURITY DEFINER index/preview and retry functions execute
+-- actor-mediated policies as these constrained NOLOGIN roles. PostgreSQL
+-- can check the nested function privilege while planning even in local
+-- mode. Grant only the boolean predicate, never access to the table.
+GRANT EXECUTE ON FUNCTION veridex.production_actor_enabled()
+    TO veridex_app, veridex_indexer, veridex_job_ops;
 
 -- Preserve the established local development path; production's server-owned
 -- transaction marker makes every existing actor-mediated RLS policy fail closed.

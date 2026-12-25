@@ -330,16 +330,23 @@ def create_app(
     async def trace(request: Request, call_next: Any) -> Response:
         request.state.trace_id = str(uuid4())
         started = monotonic()
-        config: Settings = request.app.state.settings
-        production = config.profile == "production"
-        if production and request.url.path.startswith("/v1/"):
+        # Explicit development settings support the isolated demo boundary
+        # tests even when ASGI lifespan has not run. An uninitialized or
+        # production app without established services never admits requests.
+        config: Settings | None = getattr(request.app.state, "settings", settings)
+        production = config is not None and config.profile == "production"
+        if config is None or (
+            production and not hasattr(request.app.state, "services")
+        ):
+            response: Response = await problem(
+                request, Problem(503, "service_not_initialized")
+            )
+        elif production and request.url.path.startswith("/v1/"):
             origin = request.headers.get("Origin")
             peer = request.client.host if request.client else "unknown"
             # Do not accept caller-controlled forwarded IP headers.
             if origin is not None and origin != config.public_origin:
-                response: Response = await problem(
-                    request, Problem(403, "origin_denied")
-                )
+                response = await problem(request, Problem(403, "origin_denied"))
             elif not request.app.state.peer_limits.admit(peer):
                 response = await problem(request, Problem(429, "request_rate_limited"))
             elif request.app.state.request_slots.locked():
@@ -397,13 +404,29 @@ def create_app(
         return await problem(request, Problem(422, "invalid_request"))
 
     async def dependency_failure(request: Request, error: Exception) -> JSONResponse:
+        if isinstance(error, DatabaseError):
+            sqlstate = error.sqlstate
+            logger.warning(
+                json.dumps(
+                    {
+                        "event": "database_dependency_failed",
+                        "trace_id": request.state.trace_id,
+                        "sqlstate": sqlstate
+                        if isinstance(sqlstate, str)
+                        and re.fullmatch(r"[A-Z0-9]{5}", sqlstate)
+                        else "unknown",
+                    }
+                )
+            )
         return await problem(request, Problem(503, "dependency_unavailable"))
 
     for error_type in (httpx.HTTPError, DatabaseError, PoolTimeout, OSError):
         app.add_exception_handler(error_type, dependency_failure)
 
     def current_services(request: Request) -> Services:
-        result: Services = request.app.state.services
+        result: Services | None = getattr(request.app.state, "services", None)
+        if result is None:
+            raise Problem(503, "service_not_initialized")
         return result
 
     @app.get("/healthz")
