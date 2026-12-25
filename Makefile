@@ -125,3 +125,14 @@ gate-M20:
 	$(M07_RUN) mypy src scripts/verify_provider_evidence.py
 	$(M07_RUN) python scripts/verify_provider_evidence.py
 	apps/web/node_modules/.bin/prettier --check apps/web/src/api.ts
+
+.PHONY: cloud-M21
+# Candidate container and non-superuser migration contract. Does not certify live
+# TLS connectivity, corpus, worker recovery or a public production release.
+cloud-M21:
+	$(M07_RUN) mypy src scripts/cloud_migrations.py scripts/cloud_seed.py scripts/cloud_parser_smoke.py
+	$(M07_RUN) pytest -q tests/test_cloud.py
+	sh ops/cloud-migration-smoke.sh
+	docker build -f ops/cloud.Dockerfile -t veridex-cloud-m21-test .
+	$(M07_RUN) python scripts/cloud_parser_smoke.py
+	@output=$$(docker run --rm veridex-cloud-m21-test 2>&1); status=$$?; test $$status -eq 78 && test "$$output" = cloud_persistent_volume_required

@@ -34,6 +34,10 @@ def main() -> int:
             return 2
         with args.output.open("xb") as stream:
             stream.write(payload)
+    except MemoryError:
+        return 3
+    except ImportError:
+        return 4
     except Exception:
         # Parser exceptions can include original text, filenames, or internal data.
         return 2

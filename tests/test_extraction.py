@@ -313,6 +313,27 @@ def test_parser_deadline_terminates_process(tmp_path):
     assert time.monotonic() - start < 5
 
 
+def test_parser_limits_native_thread_pools(tmp_path, monkeypatch):
+    import sys
+
+    from veridex.extraction.isolation import run_parser
+
+    names = (
+        "OMP_THREAD_LIMIT",
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "BLIS_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+    )
+    for name in names:
+        monkeypatch.setenv(name, "64")
+    code = (
+        "import os; assert all(os.environ[name] == '1' for name in " + repr(names) + ")"
+    )
+    run_parser([sys.executable, "-I", "-c", code], tmp_path, 5)
+
+
 def test_parser_rejects_corrupt_input_and_oversize_resource(tmp_path):
     import subprocess
     import sys

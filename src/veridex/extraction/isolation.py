@@ -19,7 +19,15 @@ def run_parser(
             "PATH": PARSER_PATH,
             "HOME": str(root),
             "TMPDIR": str(root),
+            # Optional numerical libraries imported by spreadsheet parsers may
+            # size native thread pools from the host rather than the container.
+            # Bound them before imports, without relaxing parser memory limits.
             "OMP_THREAD_LIMIT": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "BLIS_NUM_THREADS": "1",
+            "NUMEXPR_NUM_THREADS": "1",
         },
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE if measure else subprocess.DEVNULL,

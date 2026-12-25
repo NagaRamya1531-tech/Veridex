@@ -14,7 +14,7 @@ from psycopg.conninfo import conninfo_to_dict
 from pydantic import ValidationError
 
 from veridex.ingestion.files import FORMATS
-from veridex.processing.worker import Claim, Outcome, Queue
+from veridex.processing.worker import Claim, Outcome, Queue, log
 
 from .contracts import Email, Extraction, Format, Page
 from .isolation import run_parser
@@ -95,7 +95,24 @@ class ExtractionQueue(Queue):
                 extraction = Extraction.model_validate_json(output.read_bytes())
             except subprocess.TimeoutExpired:
                 return "deadline_exceeded", None
-            except (subprocess.CalledProcessError, ValidationError):
+            except subprocess.CalledProcessError as exc:
+                # A fixed numeric status and job trace are safe diagnostics.
+                # Do not log subprocess output, paths, content or exception text.
+                log(
+                    "extraction_parser_failed",
+                    job_id=str(claim.job_id),
+                    trace_id=str(claim.trace),
+                    format=fmt,
+                    exit_code=exc.returncode,
+                )
+                return "permanent_failure", None
+            except ValidationError:
+                log(
+                    "extraction_contract_invalid",
+                    job_id=str(claim.job_id),
+                    trace_id=str(claim.trace),
+                    format=fmt,
+                )
                 return "permanent_failure", None
             except OSError:
                 return "temporary_failure", None
