@@ -26,7 +26,7 @@ Each milestone requires explicit authorization before implementation.
 | M18 | Email intelligence · accepted | [Exact-head hosted and owner cumulative gates passed, email/attachment parsing, local export sync and isolation](milestones/M18.md) |
 | M19 | Production RAG · accepted | [Exact-head hosted and owner live gates passed on 24 frozen synthetic cases](milestones/M19.md) |
 | M20 | Production identity and security · accepted | [Production principal admission, revocation and bounded abuse controls](milestones/M20.md) |
-| M21 | Cloud infrastructure · candidate | Independently authorized hosting, worker persistence, TLS and rollback |
+| M21 | Cloud infrastructure · accepted | [Exact-head owner and CI gates, real hosted synthetic processing, TLS, persistent restart and rollback](milestones/M21.md) |
 | M22 | Observability and reliability · planned | Tracing, evaluation regression, cost/load and restore checks |
 | M23 | Portfolio release · planned | Verified public synthetic workspace, guided demo, smoke and release evidence |
 

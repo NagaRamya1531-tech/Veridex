@@ -69,8 +69,11 @@ candidate values into CI. The scan does not inspect history or ignored files.
 Require the full gate and reviewed CI evidence. Hosted Quality runs synthetic
 checks without the untracked corpus. Keep the full corpus gate on the
 controlled host. Pin reviewed image digests before promotion. Current base
-image tags can move. No worker daemon, managed login, TLS ingress, remote
-inference or production service is deployed. Before any separately approved
+image tags can move. At the M14 rehearsal no worker daemon, managed login, TLS ingress, remote
+inference or production service was deployed. M21 subsequently qualified an
+authenticated synthetic-only staging deployment with managed TLS, a durable
+worker, persistent index and actual rollback. See [M21](milestones/M21.md).
+M22 reliability and M23 public-release checks remain separate. Before any separately approved
 deployment isolate environments, rotate managed secrets, review TLS and
 egress, test worker capacity and recovery objectives and repeat load with
 representative traffic. No availability guarantee follows from this rehearsal.
