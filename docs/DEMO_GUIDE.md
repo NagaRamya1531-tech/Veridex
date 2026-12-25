@@ -33,3 +33,16 @@ uv run --locked --group dataset --group embeddings python -m veridex.mailbox \
 ```
 
 This scans at most 100 local message files per run. It replays existing registry receipts rather than duplicating documents; it is not a provider delta API or a remote mailbox connection. Newly registered messages remain quarantined until the approved local worker and explicit owner publication workflow finish. The import stops on errors, preserves already committed receipts, and may safely be re-run with identical inputs. No personal or organizational mail in the demo. Run `make gate-M18` to verify all inherited gates and the new email tests.
+
+
+## Public live answer-first demo (M25)
+
+Open the [public document assistant](https://workspace-showcase.up.railway.app/showcase).
+Ask “What is the approved amount for CR-017?” and open the USD 500,000 citation.
+Ask “When is LANTERN-905 inspection scheduled?” to verify the email attachment.
+Ask “What is the invoice total for INV-072?” to see conflicting sources.
+Ask “What is the approved amount for CR-999?” to see insufficient evidence.
+Search evidence is a separate ranked-passage mode. Desktop and mobile
+citations expose current source excerpts, not unrestricted document access.
+Only supported synthetic questions are answered; no LLM requests are made.
+For the cumulative release gate run `make gate-M25`; see [M25](milestones/M25.md).

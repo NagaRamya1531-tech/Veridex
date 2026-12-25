@@ -30,6 +30,11 @@ Each milestone requires explicit authorization before implementation.
 | M22 | Observability and reliability · verified | [Batched verified retrieval, privacy-safe traces, real load and independent restore gates](milestones/M22.md) |
 | M23 | Portfolio release · verified | [Scoped public workspace, guided search and release gates](milestones/M23.md) |
 | M24 | Evidence workspace redesign · verified | [Live redesign, responsive inspector, owner/CI and hosted verification](milestones/M24.md) |
+| M25 | Answer-first public assistant · verified | [10/10 hosted cases, owner/CI, access regression and desktop/mobile verification](milestones/M25.md) |
+| M26 | General provider RAG serving · planned | Real serving qualification, verified citations and separately authorized budget |
+| M27 | Authenticated ingestion and research workflow · planned | Synthetic upload/email workflow, isolation and publication gates |
+| M28 | Evaluation and observability · planned | Measured and traceable quality/cost/latency evidence |
+| M29 | Final portfolio release · planned | Cumulative gates, hosted smoke, rollback and documented limitations |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
