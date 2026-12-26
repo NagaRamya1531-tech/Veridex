@@ -49,8 +49,8 @@ from veridex.ingestion.files import CHUNK
 from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore, SupabaseStore
 
-from . import cloud_query, public_showcase, showcase_groq, workspace
-from .security import CSP, WindowLimiter
+from . import browser_auth, cloud_query, public_showcase, showcase_groq, workspace
+from .security import WindowLimiter
 from .settings import Settings
 
 logger = logging.getLogger("veridex.api")
@@ -442,7 +442,10 @@ def create_app(
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Trace-ID"] = request.state.trace_id
         if production:
-            response.headers["Content-Security-Policy"] = CSP
+            assert config is not None
+            response.headers["Content-Security-Policy"] = browser_auth.login_csp(
+                config, request.url.path
+            )
             response.headers["Referrer-Policy"] = "no-referrer"
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["Strict-Transport-Security"] = "max-age=31536000"
@@ -508,6 +511,13 @@ def create_app(
         if result is None:
             raise Problem(503, "service_not_initialized")
         return result
+
+    @app.get("/v1/auth/browser")
+    def browser_sign_in(request: Request) -> browser_auth.BrowserAuth:
+        config = browser_auth.configuration(request.app.state.settings)
+        if config is None:
+            raise Problem(404, "target_unavailable")
+        return config
 
     @app.get("/healthz")
     def health() -> dict[str, str]:

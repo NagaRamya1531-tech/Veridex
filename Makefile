@@ -197,3 +197,19 @@ gate-M26:
 	@rm -f .veridex/showcase-ai-desktop.png .veridex/showcase-ai-mobile.png
 	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M25 provider-M26
 	@echo "M26 OWNER OFFLINE GATE PASSED"
+
+.PHONY: workflow-M27 gate-M27
+workflow-M27:
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_browser_auth.py tests/test_email.py tests/test_private_answers.py tests/test_cloud_query.py
+	npm --prefix apps/web run typecheck
+	apps/web/node_modules/.bin/prettier --check apps/web/src/api.ts apps/web/src/main.tsx apps/web/src/styles.css apps/web/workspace.spec.ts
+	@for path in workspace-signin-m27 workspace-ingestion-m27; do test -s ".veridex/$$path.png" || exit 1; done
+
+# A new provider benchmark isn't required because M27 doesn't change the
+# qualified provider. Re-run all prior offline gates and keep the owner and
+# hosted authenticated workflow as separate, mandatory acceptance checks.
+gate-M27:
+	@rm -f .veridex/workspace-signin-m27.png .veridex/workspace-ingestion-m27.png
+	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M26 workflow-M27
+	@echo "M27 OWNER OFFLINE GATE PASSED"

@@ -76,7 +76,7 @@ worker, persistent index and actual rollback. See [M21](milestones/M21.md).
 M22 verified the established-session sequential 5-second target (3.55 s p95),
 exact evidence parity, denied access, phase telemetry, and persistent restart.
 Fresh proxy connections and concurrent p95 remain above 5 seconds. See
-[M22](milestones/M22.md). M23 verified the scoped public synthetic release; see the [live release checks and kill switch](milestones/M23.md). M25 verified bounded source-derived answers (10/10 hosted cases), inherited parity and access checks, and desktop/mobile evidence flows; see [M25](milestones/M25.md). M26 verified separately enabled, consent-bound Groq Free source selection, retained snapshot/ACLs, and persistent quota on restart; see [M26](milestones/M26.md). Before any separately approved
+[M22](milestones/M22.md). M23 verified the scoped public synthetic release; see the [live release checks and kill switch](milestones/M23.md). M25 verified bounded source-derived answers (10/10 hosted cases), inherited parity and access checks, and desktop/mobile evidence flows; see [M25](milestones/M25.md). M26 verified separately enabled, consent-bound Groq Free source selection, retained snapshot/ACLs, and persistent quota on restart; see [M26](milestones/M26.md). M27 verified real Supabase sign-in, reviewed synthetic email/attachment publication, private structured answers, independent reader grants and retained public quota/publication after restart; see [M27](milestones/M27.md). Before any separately approved
 deployment isolate environments, rotate managed secrets, review TLS and
 egress, test worker capacity and recovery objectives and repeat load with
 representative traffic. No availability guarantee follows from this rehearsal.

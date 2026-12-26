@@ -550,3 +550,47 @@ dialog > pre {
     padding: 16px;
   }
 }
+
+/* The private sign-in shares the public research desk's editorial palette. */
+.login {
+  color: #f6f2e8;
+  background: radial-gradient(ellipse at 5% 100%, #416653, #172e26 73%);
+}
+.login h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.12;
+}
+.login form {
+  --accent: #315c46;
+  --ink: #172d25;
+  --surface: #fbfaf5;
+  --line: #d5d9cc;
+  --muted: #4c5b52;
+  border-radius: 5px;
+}
+.login form p[role="alert"] {
+  color: #9a2525;
+  margin: 0;
+}
+.login-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.7rem;
+}
+.login-options button[aria-pressed="true"] {
+  background: #e3eae0;
+  color: #214a35;
+  border-color: #789280;
+}
+.upload-policy,
+.pending-review {
+  color: #46594a;
+  font-size: 0.85rem;
+}
+.pending-review {
+  font-weight: 650;
+}

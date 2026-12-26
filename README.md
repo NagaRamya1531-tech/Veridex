@@ -15,6 +15,7 @@ Veridex is an independent AI engineering portfolio project for **Finance, Legal,
 | Measured result | Scope |
 |---|---|
 | **Live public demo** | 11 reviewed synthetic documents / 21 current indexed passages; 10/10 hosted direct-answer/conflict/abstention cases and verified citations (M25) |
+| **6 / 6 processing stages** | Real authenticated synthetic email + PDF attachment; independent review, private answer, read-only grant transition and restart (M27) |
 | **12 / 12 + 5 / 5** | Groq Free frozen synthetic qualification + actual hosted source-selection/fallback checks (M26); not a general accuracy guarantee |
 | **24 / 24 cases passed** | Frozen synthetic OpenAI RAG qualification; citation support, abstention and correctness 1.00 (M19) |
 | **2.49–2.89 s** | Three public HTTPS retrieval samples, established client; not a latency SLA (M25) |

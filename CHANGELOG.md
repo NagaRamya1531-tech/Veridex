@@ -1,5 +1,9 @@
 # Changelog
 
+## M27 · Authenticated ingestion and research workflow · Verified
+
+- Add opt-in Supabase password sign-in, memory-only access token, stricter browser configuration, and explicit quarantine and synthetic-email upload states. Existing authority and approval contracts retained. First owner/CI and hosted identity/ingestion passed; hosted private Chat failed and was rolled back. Corrected local private answer path and explicit current-publication status; exact-head cumulative and hosted requalification passed, including real grant transition, model regression, restart persistence and rollback. [M27](docs/milestones/M27.md).
+
 ## M26 · Evidence-selected AI research · Verified
 
 - Qualified Groq Free on 12 frozen cases, added explicit synthetic-only consent and source-line selection, and redesigned the research desk. Exact owner/CI, five hosted provider cases, 21 parity/admission checks, ten authenticated checks, ten golden answers, responsive citations and durable quota restart passed. Existing trial service updated in place; see [M26](docs/milestones/M26.md).

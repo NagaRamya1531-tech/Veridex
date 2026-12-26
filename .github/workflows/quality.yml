@@ -114,6 +114,8 @@ jobs:
             .veridex/showcase-answer-mobile.png
             .veridex/showcase-ai-desktop.png
             .veridex/showcase-ai-mobile.png
+            .veridex/workspace-signin-m27.png
+            .veridex/workspace-ingestion-m27.png
           if-no-files-found: error
       - name: Check the public Make commands on an isolated runner
         run: |
@@ -151,3 +153,5 @@ jobs:
         run: make answers-M25
       - name: Verify M26 bounded provider and research workspace without external inference
         run: make provider-M26
+      - name: Verify M27 authentication, email and real browser workflow evidence
+        run: make workflow-M27

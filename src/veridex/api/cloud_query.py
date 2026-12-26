@@ -23,7 +23,7 @@ from veridex.indexing import _ids_digest, _require_fresh_reads, collection
 from veridex.ingestion.contracts import Problem
 from veridex.ingestion.registry import Registry
 
-from . import showcase_answers, showcase_groq, workspace
+from . import private_answers, showcase_answers, showcase_groq, workspace
 
 logger = logging.getLogger("veridex.api")
 MAX_DOCUMENTS = 100
@@ -257,7 +257,7 @@ def assemble(
     start = monotonic()
     ranked = context.order(q.question, [lookup[h.key] for h in hits], True)
     if complete_scope:
-        # The small pinned public scope may contain a competing record with no
+        # The bounded authorized scope may contain a competing record with no
         # matching keywords. Keep ranking, then admit every verified group.
         ranked = list({item.key: item for item in [*ranked, *lookup.values()]}.values())
     result = context.pack(ranked, groups, encoder, budget=32000, limit=100)
@@ -316,7 +316,13 @@ def query(
                 require_scope(initial, pinned_scope)
             fresh = Fresh(db, q.corpus_id, initial, meter)
             loaded = assemble(
-                index, q, encoder, initial, fresh, meter, complete_scope=public_answer
+                index,
+                q,
+                encoder,
+                initial,
+                fresh,
+                meter,
+                complete_scope=public_answer or q.mode == "chat",
             )
 
             def load() -> context.Context:
@@ -339,7 +345,9 @@ def query(
                         )
                     result = outcome.answer
             elif q.mode == "chat":
-                result = generation.answer(q.question, load, workspace.extract)
+                result = private_answers.answer(q.question, load().items)
+                if result.status == "insufficient":
+                    result = generation.answer(q.question, load, workspace.extract)
             else:
                 result = (
                     generation.Answer("retrieval_only", sources=loaded.items)

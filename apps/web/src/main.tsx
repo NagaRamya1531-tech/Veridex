@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Search,
@@ -21,6 +21,9 @@ import {
   request,
   upload,
   failure,
+  browserAuth,
+  signInEmail,
+  type BrowserAuth,
   type Preview,
   type Workspace,
   type Result,
@@ -30,7 +33,7 @@ import "./styles.css";
 import { Demo, Panel, pages, prompts } from "./demo";
 import { Showcase } from "./showcase";
 
-type Session = { token: string; workspace: Workspace };
+type Session = { token: string; workspace: Workspace; hosted?: boolean };
 type Mode = "search" | "chat";
 
 function Brand() {
@@ -46,6 +49,20 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const current = useRef<Session | undefined>(undefined);
+  const [auth, setAuth] = useState<BrowserAuth>();
+  const [loginMode, setLoginMode] = useState<"email" | "token">("token");
+  useEffect(() => {
+    const controller = new AbortController();
+    void browserAuth(controller.signal)
+      .then((config) => {
+        if (config && !controller.signal.aborted) {
+          setAuth(config);
+          setLoginMode("email");
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   if (session)
     return (
       <Desk
@@ -67,39 +84,105 @@ function App() {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            const token = String(
-              new FormData(e.currentTarget).get("token"),
-            ).trim();
+            const form = e.currentTarget;
+            const data = new FormData(form);
             setBusy(true);
             setError("");
             try {
+              const token =
+                auth && loginMode === "email"
+                  ? await signInEmail(
+                      auth,
+                      String(data.get("email")).trim(),
+                      String(data.get("password")),
+                    )
+                  : String(data.get("token")).trim();
               const workspace = await request<Workspace>(token, "workspace");
-              current.current = { token, workspace };
+              current.current = { token, workspace, hosted: Boolean(auth) };
               setSession(current.current);
             } catch (status) {
               setError(failure(Number(status)));
             } finally {
+              form.reset();
               setBusy(false);
             }
           }}
         >
-          <label>
-            Access token
-            <input
-              name="token"
-              type="password"
-              required
-              autoComplete="off"
-              maxLength={8192}
-            />
-          </label>
+          {auth && (
+            <div className="login-options" aria-label="Sign-in method">
+              <button
+                type="button"
+                className="plain"
+                aria-pressed={loginMode === "email"}
+                disabled={busy}
+                onClick={() => {
+                  setLoginMode("email");
+                  setError("");
+                }}
+              >
+                Email and password
+              </button>
+              <button
+                type="button"
+                className="plain"
+                aria-pressed={loginMode === "token"}
+                disabled={busy}
+                onClick={() => {
+                  setLoginMode("token");
+                  setError("");
+                }}
+              >
+                Access token
+              </button>
+            </div>
+          )}
+          {auth && loginMode === "email" ? (
+            <>
+              <label>
+                Email
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="username"
+                  required
+                  maxLength={254}
+                  disabled={busy}
+                />
+              </label>
+              <label>
+                Password
+                <input
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  maxLength={1024}
+                  disabled={busy}
+                />
+              </label>
+            </>
+          ) : (
+            <label>
+              Access token
+              <input
+                name="token"
+                type="password"
+                required
+                autoComplete="off"
+                maxLength={8192}
+              />
+            </label>
+          )}
           {error && <p role="alert">{error}</p>}
           <button disabled={busy}>
             Sign in <ArrowRight />
           </button>
         </form>
         <small>
-          <ShieldCheck /> Your token stays in memory until sign out or reload.
+          <ShieldCheck />{" "}
+          {auth && loginMode === "email"
+            ? "Credentials go directly to Supabase. Your access token stays in memory until sign out or reload."
+            : "Your token stays in memory until sign out or reload."}
         </small>
         <a className="showcase-login-link" href="/showcase">
           Explore the public evidence demo <ArrowRight />
@@ -369,7 +452,9 @@ function Desk({
                       <ShieldCheck />{" "}
                       {mode === "search"
                         ? "Search current publications only."
-                        : "Each question is checked independently against current evidence."}
+                        : session.hosted
+                          ? "Local, source-derived answers for supported structured questions. Unsupported questions abstain; use Search to inspect the evidence."
+                          : "Each question is checked independently against current evidence."}
                     </small>
                   </div>
                   {response ? (
@@ -514,7 +599,9 @@ function Desk({
                         );
                         await refresh();
                         setNotice(
-                          "Upload received. Refresh to check processing status.",
+                          session.hosted
+                            ? "Upload received and quarantined. A separate operator must review the synthetic file and approve each processing stage. Refresh to check status."
+                            : "Upload received. Refresh to check processing status.",
                         );
                       });
                     }}
@@ -544,11 +631,20 @@ function Desk({
                         disabled={busy}
                       />
                     </label>
-                    {page >= 0 && (
+                    {(page >= 0 || session.hosted) && (
                       <label>
                         <input type="checkbox" required />I confirm this
                         synthetic file may be extracted and normalized locally.
                       </label>
+                    )}
+                    {session.hosted && (
+                      <p className="upload-policy">
+                        PDF, Word, PowerPoint, spreadsheet or exported .eml
+                        email with attachments. New files are quarantined until
+                        a separate operator verifies their provenance and clears
+                        the processing stages. No private material is sent to
+                        Groq.
+                      </p>
                     )}
                     {progress !== undefined && (
                       <label>
@@ -620,10 +716,19 @@ function Desk({
                         <strong>Version {v.ordinal}</strong>{" "}
                         {v.active && <span className="active">Current</span>}{" "}
                         <span>
-                          {page >= 0 ? "Original file · " : ""}
+                          {page >= 0 || session.hosted
+                            ? "Original file · "
+                            : ""}
                           {v.status}
                         </span>
-                        {page >= 0 && v.active && (
+                        {session.hosted &&
+                          !v.active &&
+                          v.status === "quarantined" && (
+                            <span className="pending-review">
+                              Awaiting operator review or processing
+                            </span>
+                          )}
+                        {(page >= 0 || session.hosted) && v.active && (
                           <span>Published · Chunked · Indexed</span>
                         )}
                         {page >= 0 &&
