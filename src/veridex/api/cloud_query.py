@@ -23,7 +23,7 @@ from veridex.indexing import _ids_digest, _require_fresh_reads, collection
 from veridex.ingestion.contracts import Problem
 from veridex.ingestion.registry import Registry
 
-from . import showcase_answers, workspace
+from . import showcase_answers, showcase_groq, workspace
 
 logger = logging.getLogger("veridex.api")
 MAX_DOCUMENTS = 100
@@ -97,15 +97,18 @@ Phase = Literal["snapshot", "index", "rank", "pack", "release", "total"]
 class Meter:
     """Only server-generated correlation ID, fixed phase and bounded counts."""
 
-    def __init__(self, trace_id: UUID) -> None:
+    def __init__(self, trace_id: UUID, deadline: float | None = None) -> None:
         self.trace_id = trace_id
         self.started = monotonic()
+        self.deadline = deadline
         self.reads = 0
         self.documents = 0
         self.points = 0
 
     def check(self) -> None:
-        if monotonic() - self.started > QUERY_SECONDS:
+        if monotonic() - self.started > (
+            QUERY_SECONDS if self.deadline is None else self.deadline
+        ):
             raise Problem(503, "query_deadline_exceeded")
 
     def emit(self, phase: Phase, started: float, *, ok: bool = True) -> None:
@@ -290,9 +293,10 @@ def query(
     *,
     pinned_scope: str | None = None,
     public_answer: bool = False,
+    groq: showcase_groq.Groq | None = None,
 ) -> workspace.Result:
     """Caller must hold the single index owner's lock for the full request."""
-    meter = Meter(trace_id)
+    meter = Meter(trace_id, 22.0 if groq is not None else None)
     ok = False
     try:
         with registry.pool.connection() as db, registry.transaction(db, actor):
@@ -302,7 +306,9 @@ def query(
             ).fetchone():
                 raise Problem(404, "target_unavailable")
             initial = snapshot(db, q.corpus_id, meter)
-            if public_answer and pinned_scope is None:
+            if (public_answer or groq is not None) and pinned_scope is None:
+                raise Problem(404, "target_unavailable")
+            if groq is not None and not public_answer:
                 raise Problem(404, "target_unavailable")
             if pinned_scope is not None:
                 if q.mode != "search" or not registry.production:
@@ -319,8 +325,19 @@ def query(
                 fresh.check()
                 return loaded
 
+            outcome: showcase_groq.Outcome | None = None
             if public_answer:
                 result = showcase_answers.answer(q.question, load().items)
+                if groq is not None:
+                    if result.status in {"answered", "conflict"}:
+                        outcome = showcase_groq.Outcome(result, "deterministic")
+                    else:
+                        # The complete pinned scope was verified above; never
+                        # dispatch partial evidence or any private query.
+                        outcome = groq.select(
+                            q.question, load().items, encoder, fresh.check, trace_id
+                        )
+                    result = outcome.answer
             elif q.mode == "chat":
                 result = generation.answer(q.question, load, workspace.extract)
             else:
@@ -343,11 +360,23 @@ def query(
             fresh.check()
             meter.emit("release", start)
             meter.check()
-            response = workspace.Result(
+            response: workspace.Result = workspace.Result(
                 status=result.status,
                 text=result.answer or " ".join(result.limitations),
                 sources=sources,
             )
+            if outcome is not None:
+                response = workspace.AIResult(
+                    **response.model_dump(),
+                    method=(
+                        "model"
+                        if outcome.reason == "selected"
+                        else "extractive"
+                        if outcome.reason == "deterministic"
+                        else "unavailable"
+                    ),
+                    reason=outcome.reason,
+                )
         ok = True
         return response
     finally:

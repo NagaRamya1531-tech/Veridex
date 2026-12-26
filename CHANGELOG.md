@@ -1,5 +1,9 @@
 # Changelog
 
+## M26 · Evidence-selected AI research · Verified
+
+- Qualified Groq Free on 12 frozen cases, added explicit synthetic-only consent and source-line selection, and redesigned the research desk. Exact owner/CI, five hosted provider cases, 21 parity/admission checks, ten authenticated checks, ten golden answers, responsive citations and durable quota restart passed. Existing trial service updated in place; see [M26](docs/milestones/M26.md).
+
 ## M25 · Answer-first public showcase · Verified
 
 - Default to direct, source-derived answers and explicit conflict or insufficient-evidence states; retain separate lexical search and current-source inspection. Exact-code owner/CI, 10 live answer cases, 21 inherited HTTPS checks, ten authenticated checks, seven answer admission probes and desktop/mobile flows passed with zero provider calls. Existing trial service updated in place. See [M25](docs/milestones/M25.md).

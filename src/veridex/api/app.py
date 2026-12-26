@@ -49,7 +49,7 @@ from veridex.ingestion.files import CHUNK
 from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore, SupabaseStore
 
-from . import cloud_query, public_showcase, workspace
+from . import cloud_query, public_showcase, showcase_groq, workspace
 from .security import CSP, WindowLimiter
 from .settings import Settings
 
@@ -66,6 +66,7 @@ class Services:
     index: QdrantClient | None = None
     encoder: Encoding | None = None
     index_lock: AbstractContextManager[object] | None = None
+    groq: showcase_groq.Groq | None = None
 
 
 def verify_identity(
@@ -354,6 +355,26 @@ def create_app(
                     publisher = stack.enter_context(
                         IndexPublisher(cloud_index_dsn, index).active()
                     )
+            provider = None
+            if (
+                config.showcase_groq_free_confirmed
+                and config.showcase_groq_key is not None
+            ):
+                client = stack.enter_context(
+                    httpx.Client(
+                        base_url=showcase_groq.ORIGIN,
+                        headers={
+                            "Authorization": "Bearer "
+                            + config.showcase_groq_key.get_secret_value()
+                        },
+                        timeout=showcase_groq.TIMEOUT,
+                        trust_env=False,
+                        follow_redirects=False,
+                    )
+                )
+                provider = showcase_groq.Groq(
+                    client, showcase_groq.Quota(Path("/data/groq-quota.sqlite3"))
+                )
             app.state.services = Services(
                 Registry(pool, production=config.profile == "production"),
                 store,
@@ -363,6 +384,7 @@ def create_app(
                 index,
                 encoder,
                 publisher.lock if publisher else None,
+                provider,
             )
             yield
 
@@ -735,7 +757,7 @@ def create_app(
         except (ValueError, RuntimeError, KeyError) as exc:
             raise Problem(503, "index_unavailable") from exc
         assert isinstance(result, public_showcase.Overview)
-        return result
+        return result.model_copy(update={"ai_available": deps.groq is not None})
 
     @app.post("/v1/showcase/answer")
     @app.post("/v1/showcase/query")
@@ -770,6 +792,47 @@ def create_app(
 
         try:
             return await run_in_threadpool(locked_query)
+        except (ValueError, RuntimeError, KeyError) as exc:
+            raise Problem(503, "index_unavailable") from exc
+
+    @app.post("/v1/showcase/generate")
+    async def public_generate(request: Request) -> workspace.AIResult:
+        deps, actor, corpus, pinned = public_scope(request)
+        if deps.groq is None:
+            raise Problem(404, "target_unavailable")
+        try:
+            question = public_showcase.Generate.model_validate_json(
+                await query_body(request)
+            )
+        except ValidationError as exc:
+            raise Problem(422, "invalid_request") from exc
+
+        def locked_generate() -> workspace.AIResult:
+            assert (
+                deps.index is not None
+                and deps.encoder is not None
+                and deps.index_lock is not None
+                and deps.groq is not None
+            )
+            with deps.index_lock:
+                result = cloud_query.query(
+                    deps.registry,
+                    actor,
+                    workspace.Question(
+                        corpus_id=corpus, question=question.question, mode="search"
+                    ),
+                    deps.index,
+                    deps.encoder,
+                    UUID(request.state.trace_id),
+                    pinned_scope=pinned,
+                    public_answer=True,
+                    groq=deps.groq,
+                )
+            assert isinstance(result, workspace.AIResult)
+            return result
+
+        try:
+            return await run_in_threadpool(locked_generate)
         except (ValueError, RuntimeError, KeyError) as exc:
             raise Problem(503, "index_unavailable") from exc
 

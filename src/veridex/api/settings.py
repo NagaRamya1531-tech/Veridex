@@ -35,6 +35,9 @@ class Settings(BaseModel):
     showcase_corpus: UUID | None = None
     showcase_scope_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
+    showcase_groq_key: SecretStr | None = None
+    showcase_groq_free_confirmed: bool = False
+
     @model_validator(mode="after")
     def validate_mode(self) -> "Settings":
         if self.auth_mode == "supabase" or self.mode == "managed":
@@ -90,6 +93,15 @@ class Settings(BaseModel):
             raise ValueError(
                 "Public showcase requires a complete isolated production scope."
             )
+        if self.showcase_groq_free_confirmed:
+            if (
+                not all(public)
+                or self.showcase_groq_key is None
+                or not self.showcase_groq_key.get_secret_value().strip()
+            ):
+                raise ValueError(
+                    "Groq requires a pinned public scope and confirmed Free plan."
+                )
         return self
 
     @property

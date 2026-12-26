@@ -35,6 +35,4 @@ read-only, synthetic retrieval app over an unrestricted hosted chatbot.
 that boundary: eight direct answers, one detected conflict, one abstention and
 independent source previews passed all ten hosted cases. A separate BM25 mode
 remains available. The bounded source-derived baseline costs no inference
-quota; it cannot generalize to arbitrary questions. General provider serving
-is a separate qualification decision. This is portfolio evidence, not an
-enterprise SLA.
+quota; it cannot generalize to arbitrary questions. [M26](milestones/M26.md) separately qualified opt-in Groq Free evidence selection: 12/12 frozen synthetic cases and 5/5 hosted cases, including three actual model selections. Hosted model-case HTTP latency was 5.77–6.12 seconds; evaluator mean was 486 ms, a different measurement. The source inspector, permission checks, rate reservation and persistent restart were verified. This is portfolio evidence, not an enterprise SLA.

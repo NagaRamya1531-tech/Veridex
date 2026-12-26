@@ -182,3 +182,18 @@ gate-M25:
 	@rm -f .veridex/showcase-answer-desktop.png .veridex/showcase-answer-mobile.png
 	env -u OPENAI_API_KEY $(MAKE) gate-M24 answers-M25
 	@echo "M25 OWNER GATE PASSED"
+
+.PHONY: provider-M26 gate-M26
+# No inference or key in hosted CI. Real external acceptance is a separate
+# owner gate and deployed HTTPS gate; neither is waived by this target.
+provider-M26:
+	$(M07_RUN) mypy src scripts/evaluate_showcase_groq.py scripts/showcase_groq_smoke.py
+	$(M07_RUN) pytest -q tests/test_showcase_groq.py tests/test_public_showcase.py tests/test_showcase_answers.py
+	npm --prefix apps/web run typecheck
+	apps/web/node_modules/.bin/prettier --check apps/web/src/showcase.tsx apps/web/src/showcase.css apps/web/showcase.spec.ts
+	@for path in showcase-ai-desktop showcase-ai-mobile; do test -s ".veridex/$$path.png" || exit 1; done
+
+gate-M26:
+	@rm -f .veridex/showcase-ai-desktop.png .veridex/showcase-ai-mobile.png
+	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M25 provider-M26
+	@echo "M26 OWNER OFFLINE GATE PASSED"

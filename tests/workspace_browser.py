@@ -1,5 +1,6 @@
 """Exercise the real two-version pipeline with loopback-only test identities."""
 
+import json
 import os
 import socket
 import subprocess
@@ -8,13 +9,14 @@ from pathlib import Path
 from threading import RLock, Thread
 from uuid import uuid4
 
+import httpx
 import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
 from veridex import context, retrieval
-from veridex.api import cloud_query, public_showcase, workspace
+from veridex.api import cloud_query, public_showcase, showcase_groq, workspace
 from veridex.api.app import Services, create_app
 from veridex.api.settings import Settings
 from veridex.ingestion.contracts import Problem
@@ -254,6 +256,56 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
             public_config = config(public, corpus, pinned).model_copy(
                 update={"public_origin": url}
             )
+
+            # Only the external model transport is stubbed. Browser -> FastAPI ->
+            # current RLS publication -> real index -> quote validation stays real.
+            def select_fixture(req: httpx.Request) -> httpx.Response:
+                body = json.loads(req.content)
+                payload = json.loads(body["messages"][1]["content"])
+                assert (
+                    payload["question"]
+                    == "What event is listed in the handover record?"
+                )
+                for evidence in payload["evidence"]:
+                    for number, line in enumerate(evidence["lines"], 1):
+                        if "MS-123 Project handover is due December 31, 2026." in line:
+                            return httpx.Response(
+                                200,
+                                json={
+                                    "model": showcase_groq.MODEL,
+                                    "choices": [
+                                        {
+                                            "finish_reason": "stop",
+                                            "message": {
+                                                "content": json.dumps(
+                                                    {
+                                                        "status": "answered",
+                                                        "selections": [
+                                                            {
+                                                                "source": evidence[
+                                                                    "id"
+                                                                ],
+                                                                "first": number,
+                                                                "last": number,
+                                                            }
+                                                        ],
+                                                    }
+                                                )
+                                            },
+                                        }
+                                    ],
+                                    "usage": {
+                                        "prompt_tokens": 200,
+                                        "completion_tokens": 50,
+                                    },
+                                },
+                            )
+                raise AssertionError("Expected real current handover evidence")
+
+            provider_client = httpx.Client(
+                base_url=showcase_groq.ORIGIN,
+                transport=httpx.MockTransport(select_fixture),
+            )
             public_services = Services(
                 registry,
                 services.store,
@@ -263,6 +315,10 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
                 index,
                 encoder,
                 RLock(),
+                showcase_groq.Groq(
+                    provider_client,
+                    showcase_groq.Quota(tmp_path / "browser-groq-quota.sqlite"),
+                ),
             )
             public_app = fixture_app(public_config, public_services)
             public_server = uvicorn.Server(
@@ -289,6 +345,7 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
                 )
             finally:
                 public_server.should_exit = True
+                provider_client.close()
                 public_thread.join(10)
                 assert not public_thread.is_alive()
         # Only in the dedicated fresh browser cluster. Exercise a real worker failure.

@@ -46,3 +46,7 @@ Search evidence is a separate ranked-passage mode. Desktop and mobile
 citations expose current source excerpts, not unrestricted document access.
 Only supported synthetic questions are answered; no LLM requests are made.
 For the cumulative release gate run `make gate-M25`; see [M25](milestones/M25.md).
+
+## AI research (M26)
+
+In the live demo select **AI research**, type “What termination notice does the latest supplier agreement require?”, and check the fictional-corpus consent box. The actual hosted model selected the current contract's 30-calendar-day notice and the citation opened the exact line in CTR-044 v2. Use **Ask a question** for deterministic answers and **Search evidence** for ranked passages without provider calls. Do not enter confidential or personal information. If the model quota is exhausted, use the other two modes. The account-level Free allowance and hosting trial are not permanent guarantees. See [M26](milestones/M26.md) for evaluation and operational evidence.

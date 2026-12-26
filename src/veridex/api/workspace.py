@@ -40,6 +40,20 @@ class Result(BaseModel):
     sources: list[Source]
 
 
+class AIResult(Result):
+    method: Literal["model", "extractive", "unavailable"]
+    reason: Literal[
+        "selected",
+        "deterministic",
+        "question_rejected",
+        "missing_reference",
+        "context_limit",
+        "quota",
+        "provider_unavailable",
+        "invalid_response",
+    ]
+
+
 def workspace(registry: Registry, actor: UUID, mode: str) -> dict[str, object]:
     with registry.pool.connection() as db, registry.transaction(db, actor):
         row = db.execute(
