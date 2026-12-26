@@ -291,3 +291,63 @@ test("AI research requires consent, releases exact current evidence and works on
   await page.getByRole("button", { name: "AI research", exact: true }).click();
   await expect(ask).toBeDisabled();
 });
+
+test("quality view separates frozen evidence from the current request trace", async ({
+  page,
+}) => {
+  const url = process.env.SHOWCASE_URL!;
+  expect(url).toBeTruthy();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url + "/showcase");
+  await expect(page.getByText("Live demo", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Quality & traces" }).click();
+  const quality = page.getByRole("main", { name: "Engineering evidence" });
+  await expect(
+    quality.getByText("Run a question or evidence search", { exact: false }),
+  ).toBeVisible();
+  await expect(quality.getByText("Historical", { exact: true })).toBeVisible();
+  await expect(quality.getByText("24/24", { exact: true })).toBeVisible();
+  await expect(quality.getByText("12/12", { exact: true })).toBeVisible();
+  await expect(quality.getByText("5/5", { exact: true })).toBeVisible();
+  await quality.getByRole("button", { name: "Back to research" }).click();
+  await page
+    .getByRole("button", { name: "Search evidence", exact: true })
+    .click();
+  await page.getByLabel("Question or keywords").fill("budget");
+  const response = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/v1/showcase/query") && r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Find evidence" }).click();
+  const trace = (await response).headers()["x-trace-id"];
+  expect(trace).toMatch(/^[0-9a-f-]{36}$/);
+  await expect(page.getByText(/Live results for/)).toBeVisible();
+  await page.getByRole("button", { name: "Quality & traces" }).click();
+  await expect(quality.getByText(trace, { exact: true })).toBeVisible();
+  await expect(
+    quality.getByText("retrieval only", { exact: true }),
+  ).toBeVisible();
+  await expect(quality.getByText("budget", { exact: true })).toHaveCount(0);
+  await page.screenshot({
+    path: "../../.veridex/showcase-quality-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  await expect(quality.getByText(trace, { exact: true })).toBeVisible();
+  await page.screenshot({
+    path: "../../.veridex/showcase-quality-mobile.png",
+    fullPage: true,
+  });
+  await quality.getByRole("button", { name: "Back to research" }).click();
+  await expect(page.getByText(/Live results for/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Quality & traces" }).click();
+  await expect(
+    quality.getByText("Run a question or evidence search", { exact: false }),
+  ).toBeVisible();
+  await expect(quality.getByText(trace, { exact: true })).toHaveCount(0);
+});

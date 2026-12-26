@@ -9,6 +9,7 @@ import {
   Database,
   FileText,
   GitBranch,
+  Gauge,
   Layers,
   Mail,
   Menu,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { type Preview, type Result } from "./api";
 import "./showcase.css";
+import { Quality, type LiveTrace } from "./quality";
 
 type Overview = {
   documents: { title: string; version: number; passages: number }[];
@@ -75,7 +77,11 @@ const scenarios = [
 
 const compactQuery = "(max-width: 1099px)";
 
-async function request<T>(path = "", question?: string): Promise<T> {
+async function request<T>(
+  path = "",
+  question?: string,
+  observe?: (response: Response) => void,
+): Promise<T> {
   const response = await fetch("/v1/showcase" + path, {
     method: question === undefined ? "GET" : "POST",
     ...(question === undefined
@@ -93,6 +99,7 @@ async function request<T>(path = "", question?: string): Promise<T> {
     redirect: "error",
     signal: AbortSignal.timeout(30000),
   });
+  observe?.(response);
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -152,6 +159,8 @@ export function Showcase() {
   const [libraryFilter, setLibraryFilter] = useState("");
   const [navOpen, setNavOpen] = useState(false);
   const [engineering, setEngineering] = useState(false);
+  const [qualityMode, setQualityMode] = useState(false);
+  const [liveTrace, setLiveTrace] = useState<LiveTrace>();
   const compact = useViewport(compactQuery);
   const mobile = useViewport("(max-width: 760px)");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -255,6 +264,7 @@ export function Showcase() {
     closePreview();
     setQuestion(value);
     setSearched(value.trim());
+    setQualityMode(false);
     setMode(requestedMode);
     if (requestedMode !== "generate") setConsent(false);
     setSearchedMode(requestedMode);
@@ -264,13 +274,50 @@ export function Showcase() {
     setBusy(true);
     setNavOpen(false);
     const started = performance.now();
+    let http: number | null = null;
+    let trace: string | null = null;
+    setLiveTrace(undefined);
     try {
-      setResult(
-        await request<ShowcaseResult>("/" + requestedMode, value.trim()),
+      const reply = await request<ShowcaseResult>(
+        "/" + requestedMode,
+        value.trim(),
+        (response) => {
+          http = response.status;
+          const id = response.headers.get("x-trace-id");
+          trace =
+            id &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+              id,
+            )
+              ? id
+              : null;
+        },
       );
-      setElapsed(Math.round(performance.now() - started));
+      const duration = Math.round(performance.now() - started);
+      setResult(reply);
+      setElapsed(duration);
+      setLiveTrace({
+        trace,
+        http,
+        elapsed: duration,
+        mode: requestedMode,
+        status: reply.status,
+        method:
+          reply.method ??
+          (requestedMode === "query" ? "retrieval" : "extractive"),
+        citations: reply.sources.length,
+      });
     } catch (reason) {
       setError(message(reason));
+      setLiveTrace({
+        trace,
+        http,
+        elapsed: Math.round(performance.now() - started),
+        mode: requestedMode,
+        status: "request_failed",
+        method: "unavailable",
+        citations: null,
+      });
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -465,14 +512,34 @@ export function Showcase() {
 
           <nav className="showcase-nav" aria-label="Workspace">
             <button
-              className="showcase-nav-item is-active"
+              className={
+                "showcase-nav-item" + (!qualityMode ? " is-active" : "")
+              }
               type="button"
+              aria-current={!qualityMode ? "page" : undefined}
               onClick={() => {
+                setQualityMode(false);
                 setNavOpen(false);
                 questionInput.current?.focus();
               }}
             >
               <Search aria-hidden="true" /> Ask Veridex
+              <ChevronRight aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={
+                "showcase-nav-item" + (qualityMode ? " is-active" : "")
+              }
+              aria-current={qualityMode ? "page" : undefined}
+              disabled={busy || previewBusy}
+              onClick={() => {
+                closePreview();
+                setQualityMode(true);
+                setNavOpen(false);
+              }}
+            >
+              <Gauge aria-hidden="true" /> Quality & traces
               <ChevronRight aria-hidden="true" />
             </button>
             <div className="showcase-library">
@@ -623,11 +690,13 @@ export function Showcase() {
               <span className="showcase-breadcrumb-product">Workspace</span>
               <ChevronRight aria-hidden="true" />
               <strong>
-                {mode === "generate"
-                  ? "AI research"
-                  : mode === "answer"
-                    ? "Ask Veridex"
-                    : "Evidence search"}
+                {qualityMode
+                  ? "Quality & traces"
+                  : mode === "generate"
+                    ? "AI research"
+                    : mode === "answer"
+                      ? "Ask Veridex"
+                      : "Evidence search"}
               </strong>
               <span className="showcase-mobile-brand">
                 veridex<span>.</span>
@@ -649,7 +718,10 @@ export function Showcase() {
             </div>
           </header>
 
-          <main className="showcase-content">
+          {qualityMode && (
+            <Quality trace={liveTrace} back={() => setQualityMode(false)} />
+          )}
+          <main className="showcase-content" hidden={qualityMode}>
             <div className="showcase-work">
               <div className="showcase-intro">
                 <p className="showcase-eyebrow">

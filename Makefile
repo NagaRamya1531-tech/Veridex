@@ -213,3 +213,17 @@ gate-M27:
 	@rm -f .veridex/workspace-signin-m27.png .veridex/workspace-ingestion-m27.png
 	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M26 workflow-M27
 	@echo "M27 OWNER OFFLINE GATE PASSED"
+
+.PHONY: evidence-M28 gate-M28
+evidence-M28:
+	$(M07_RUN) mypy src scripts/quality_evidence.py scripts/showcase_trace_smoke.py
+	$(M07_RUN) pytest -q tests/test_quality_evidence.py tests/test_cloud_query.py
+	$(M07_RUN) python scripts/quality_evidence.py
+	npm --prefix apps/web run typecheck
+	apps/web/node_modules/.bin/prettier --check apps/web/src/quality.tsx apps/web/src/quality.css apps/web/src/quality-data.json apps/web/src/showcase.tsx apps/web/showcase.spec.ts
+	@for path in showcase-quality-desktop showcase-quality-mobile; do test -s ".veridex/$$path.png" || exit 1; done
+
+gate-M28:
+	@rm -f .veridex/showcase-quality-desktop.png .veridex/showcase-quality-mobile.png
+	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M27 evidence-M28
+	@echo "M28 OWNER OFFLINE GATE PASSED"
