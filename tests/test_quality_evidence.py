@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from scripts.quality_evidence import MANIFEST, PHASES, verify_manifest, verify_trace
+from veridex.quality_evidence import MANIFEST, PHASES, verify_manifest, verify_trace
 
 
 def test_frozen_evidence_and_quota():
@@ -88,7 +88,7 @@ def test_trace_requires_request_and_all_phases():
 def test_hosted_capture_correlates_independent_preview_without_provider():
     import httpx
 
-    from scripts.showcase_trace_smoke import run
+    from veridex.showcase_trace_smoke import run
 
     trace, preview_trace = str(uuid4()), str(uuid4())
     doc, chunk = str(uuid4()), str(uuid4())
