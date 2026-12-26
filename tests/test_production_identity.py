@@ -251,6 +251,10 @@ def test_production_api_origin_rate_and_revocation(database, monkeypatch, tmp_pa
         requests_per_actor_minute=2,
     )
     with TestClient(create_app(config)) as client:
+        # Exercise a single fixed window regardless of the runner's uptime.
+        # The assertions still use the real production admission controls.
+        monkeypatch.setattr(client.app.state.peer_limits, "clock", lambda: 1.0)
+        monkeypatch.setattr(client.app.state.actor_limits, "clock", lambda: 1.0)
         headers = {"Authorization": "Bearer test-token", "Origin": config.public_origin}
         denied = client.get(
             "/v1/workspace", headers=headers | {"Origin": "https://other.invalid"}
