@@ -33,7 +33,7 @@ Each milestone requires explicit authorization before implementation.
 | M25 | Answer-first public assistant · verified | [10/10 hosted cases, owner/CI, access regression and desktop/mobile verification](milestones/M25.md) |
 | M26 | General provider RAG serving · verified | [Exact owner, CI and hosted real Groq evidence-selection, citation, privacy, quota and restart gates](milestones/M26.md) |
 | M27 | Authenticated ingestion and research workflow · verified | [Owner/CI, real login, synthetic email publication, citation-backed private answers, grant isolation and persistence](milestones/M27.md) |
-| M28 | Evaluation and observability · candidate | [Frozen benchmark evidence, privacy-safe request correlation, hosted and owner gates pending](milestones/M28.md) |
+| M28 | Evaluation and observability · verified | [Exact owner/CI, live trace correlation, responsive UI, hosted provider, authorization and restart regression](milestones/M28.md) |
 | M29 | Final portfolio release · planned | Cumulative gates, hosted smoke, rollback and documented limitations |
 
 

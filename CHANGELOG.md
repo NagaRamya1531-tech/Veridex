@@ -1,8 +1,8 @@
 # Changelog
 
-## M28 · Evaluation and observability · Candidate
+## M28 · Evaluation and observability · Verified
 
-- Add a distinct Quality & traces view, reviewed historical metric manifest, session-only real request trace and privacy-safe operator correlation verifier. Cumulative owner, CI and hosted gates still required. [M28](docs/milestones/M28.md).
+- Add a distinct Quality & traces view, reviewed historical metric manifest, session-only real request trace and privacy-safe operator correlation verifier. Exact owner/CI, real hosted trace correlation, responsive UI, 21 public and 22 private checks, 10 deterministic and 5 provider cases, quota and evidence restart passed. [M28](docs/milestones/M28.md).
 
 ## M27 · Authenticated ingestion and research workflow · Verified
 
