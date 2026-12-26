@@ -32,7 +32,7 @@ export type Result = {
 export type Preview = { title: string; locator: string; text: string };
 
 export function failure(status: number) {
-  if (status === 401) return "Invalid or expired access token. Sign in again.";
+  if (status === 401) return "Invalid or expired credentials. Sign in again.";
   if (status === 403 || status === 404)
     return "Access denied or resource unavailable.";
   if (status === 422 || status === 415)
@@ -90,4 +90,68 @@ export function upload(
     xhr.onload = () => (xhr.status === 202 ? resolve() : reject(xhr.status));
     xhr.send(data);
   });
+}
+
+export type BrowserAuth = { origin: string; publishable_key: string };
+
+export async function browserAuth(
+  signal: AbortSignal,
+): Promise<BrowserAuth | undefined> {
+  const response = await fetch("/v1/auth/browser", {
+    signal,
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (!response.ok) return undefined;
+  const value: unknown = await response.json();
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("origin" in value) ||
+    !("publishable_key" in value)
+  )
+    return undefined;
+  if (
+    typeof value.origin !== "string" ||
+    !/^https:\/\/[a-z0-9]{10,40}\.supabase\.co$/.test(value.origin) ||
+    typeof value.publishable_key !== "string" ||
+    !/^sb_publishable_[A-Za-z0-9_-]{16,128}$/.test(value.publishable_key)
+  )
+    return undefined;
+  return { origin: value.origin, publishable_key: value.publishable_key };
+}
+
+export async function signInEmail(
+  config: BrowserAuth,
+  email: string,
+  password: string,
+): Promise<string> {
+  const response = await fetch(
+    config.origin + "/auth/v1/token?grant_type=password",
+    {
+      method: "POST",
+      headers: {
+        apikey: config.publishable_key,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password }),
+      cache: "no-store",
+      redirect: "error",
+      credentials: "omit",
+      signal: AbortSignal.timeout(15000),
+    },
+  );
+  if (!response.ok)
+    throw response.status === 429 ? 429 : response.status >= 500 ? 503 : 401;
+  const data: unknown = await response.json();
+  if (
+    !data ||
+    typeof data !== "object" ||
+    !("access_token" in data) ||
+    typeof data.access_token !== "string" ||
+    !/^\S{1,8192}$/.test(data.access_token)
+  )
+    throw 503;
+  // Discard every other response field, including refresh_token.
+  return data.access_token;
 }

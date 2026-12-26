@@ -38,8 +38,10 @@ if __name__ == "__main__":
     # M20 adds the public accepted Git commit ID for M19 evidence replay.
     # M21: add one exact-reviewed mock-only test value (test_cloud.py); all
     # previous 70 findings match unchanged. No new exclusions.
+    # M27: one reviewed mock-only password used in an intercepted .invalid
+    # browser sign-in test; all 71 previous findings match exactly.
     expected = (
-        38231765693887830674250739197444304670444169604532622188126228327220147744220
+        107733218045302855193116420757361802942158980015178455899944854325266775628879
     )
     if int.from_bytes(sha256(json.dumps(actual).encode()).digest()) != expected:
         raise SystemExit("Secret findings changed. Review locally.")

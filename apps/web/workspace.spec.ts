@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 test("published PDF, role boundaries, abstention and version history", async ({
   page,
@@ -117,4 +118,141 @@ test("published PDF, role boundaries, abstention and version history", async ({
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test("password sign-in uses only configured Supabase, then private API admission", async ({
+  page,
+}) => {
+  const origin = "https://abcdefghijklmnopqrst.supabase.co";
+  const key = "sb_publishable_" + "x".repeat(24);
+  const workspaceUrl = process.env.WORKSPACE_URL!;
+  const site = new URL(workspaceUrl).origin;
+  let exchanges = 0;
+  await page.route("**/v1/auth/browser", async (route) => {
+    await route.fulfill({ json: { origin, publishable_key: key } });
+  });
+  await page.route(
+    origin + "/auth/v1/token?grant_type=password",
+    async (route) => {
+      const headers = {
+        "Access-Control-Allow-Origin": site,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "apikey, content-type",
+      };
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({ status: 204, headers });
+        return;
+      }
+      expect(route.request().method()).toBe("POST");
+      expect(route.request().headers().apikey).toBe(key);
+      expect(route.request().postDataJSON()).toEqual({
+        email: "reader@example.invalid",
+        password: "fixture-password",
+      });
+      exchanges++;
+      await route.fulfill({
+        status: exchanges === 1 ? 401 : 200,
+        headers,
+        json:
+          exchanges === 1
+            ? { error: "invalid" }
+            : { access_token: "reader", refresh_token: "must-discard" },
+      });
+    },
+  );
+  await page.goto(workspaceUrl);
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "../../.veridex/workspace-signin-m27.png" });
+  const signIn = async () => {
+    await page
+      .getByLabel("Email", { exact: true })
+      .fill("reader@example.invalid");
+    await page.getByLabel("Password", { exact: true }).fill("fixture-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  };
+  await signIn();
+  await expect(page.getByRole("alert")).toContainText("Invalid");
+  const workspace = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/v1/workspace") &&
+      r.request().headers().authorization === "Bearer reader",
+  );
+  await signIn();
+  expect((await workspace).status()).toBe(200);
+  await expect(
+    page.getByRole("button", { name: "Sign out", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Upload document" }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(() => [localStorage.length, sessionStorage.length]),
+  ).toEqual([0, 0]);
+  expect(exchanges).toBe(2);
+  await page.reload();
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+  // Access-token fallback still enters the real editor workspace. The test
+  // exercises the actual ingestion API, not a mocked upload response.
+  await page.getByRole("button", { name: "Access token", exact: true }).click();
+  await page.getByLabel("Access token", { exact: true }).fill("editor");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Upload document" }).click();
+  await page.getByLabel("Document title").fill("M27 email workflow fixture");
+  const attachment = readFileSync(process.env.FIXTURE_PDF!)
+    .toString("base64")
+    .match(/.{1,76}/g)!
+    .join("\r\n");
+  const email = [
+    "From: synthetic@example.invalid",
+    "To: review@example.invalid",
+    "Date: Thu, 24 Dec 2026 10:00:00 +0000",
+    "Message-ID: <m27-workflow@example.invalid>",
+    "Subject: Synthetic email workflow",
+    "MIME-Version: 1.0",
+    'Content-Type: multipart/mixed; boundary="m27-fixture"',
+    "",
+    "--m27-fixture",
+    "Content-Type: text/plain; charset=utf-8",
+    "",
+    "Synthetic review fixture. See the attached document.",
+    "--m27-fixture",
+    'Content-Type: application/pdf; name="table.pdf"',
+    'Content-Disposition: attachment; filename="table.pdf"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    attachment,
+    "--m27-fixture--",
+    "",
+  ].join("\r\n");
+  await page.getByLabel("File", { exact: true }).setInputFiles({
+    name: "m27-workflow.eml",
+    mimeType: "message/rfc822",
+    buffer: Buffer.from(email),
+  });
+  await expect(
+    page.getByText(/No private material is sent to Groq/),
+  ).toBeVisible();
+  const consent = page.getByRole("checkbox", {
+    name: /I confirm this synthetic file/,
+  });
+  await expect(consent).not.toBeChecked();
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(consent).toBeVisible();
+  await consent.check();
+  const registered = page.waitForResponse(
+    (r) => r.url().endsWith("/v1/documents") && r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  expect((await registered).status()).toBe(202);
+  await expect(page.getByRole("status")).toContainText(
+    "Upload received and quarantined",
+  );
+  await expect(
+    page.getByRole("heading", { name: "M27 email workflow fixture" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Awaiting operator review or processing").last(),
+  ).toBeVisible();
+  await page.screenshot({ path: "../../.veridex/workspace-ingestion-m27.png" });
 });

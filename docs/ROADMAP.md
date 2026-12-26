@@ -32,7 +32,7 @@ Each milestone requires explicit authorization before implementation.
 | M24 | Evidence workspace redesign · verified | [Live redesign, responsive inspector, owner/CI and hosted verification](milestones/M24.md) |
 | M25 | Answer-first public assistant · verified | [10/10 hosted cases, owner/CI, access regression and desktop/mobile verification](milestones/M25.md) |
 | M26 | General provider RAG serving · verified | [Exact owner, CI and hosted real Groq evidence-selection, citation, privacy, quota and restart gates](milestones/M26.md) |
-| M27 | Authenticated ingestion and research workflow · planned | Synthetic upload/email workflow, isolation and publication gates |
+| M27 | Authenticated ingestion and research workflow · candidate | [Strict password sign-in, synthetic upload/email workflow; CI, owner and hosted publication gates pending](milestones/M27.md) |
 | M28 | Evaluation and observability · planned | Measured and traceable quality/cost/latency evidence |
 | M29 | Final portfolio release · planned | Cumulative gates, hosted smoke, rollback and documented limitations |
 
