@@ -201,7 +201,7 @@ gate-M26:
 .PHONY: workflow-M27 gate-M27
 workflow-M27:
 	$(M07_RUN) mypy src
-	$(M07_RUN) pytest -q tests/test_browser_auth.py tests/test_email.py
+	$(M07_RUN) pytest -q tests/test_browser_auth.py tests/test_email.py tests/test_private_answers.py tests/test_cloud_query.py
 	npm --prefix apps/web run typecheck
 	apps/web/node_modules/.bin/prettier --check apps/web/src/api.ts apps/web/src/main.tsx apps/web/src/styles.css apps/web/workspace.spec.ts
 	@for path in workspace-signin-m27 workspace-ingestion-m27; do test -s ".veridex/$$path.png" || exit 1; done

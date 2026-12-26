@@ -452,7 +452,9 @@ function Desk({
                       <ShieldCheck />{" "}
                       {mode === "search"
                         ? "Search current publications only."
-                        : "Each question is checked independently against current evidence."}
+                        : session.hosted
+                          ? "Local, source-derived answers for supported structured questions. Unsupported questions abstain; use Search to inspect the evidence."
+                          : "Each question is checked independently against current evidence."}
                     </small>
                   </div>
                   {response ? (
@@ -714,7 +716,9 @@ function Desk({
                         <strong>Version {v.ordinal}</strong>{" "}
                         {v.active && <span className="active">Current</span>}{" "}
                         <span>
-                          {page >= 0 ? "Original file · " : ""}
+                          {page >= 0 || session.hosted
+                            ? "Original file · "
+                            : ""}
                           {v.status}
                         </span>
                         {session.hosted &&
@@ -724,7 +728,7 @@ function Desk({
                               Awaiting operator review or processing
                             </span>
                           )}
-                        {page >= 0 && v.active && (
+                        {(page >= 0 || session.hosted) && v.active && (
                           <span>Published · Chunked · Indexed</span>
                         )}
                         {page >= 0 &&
