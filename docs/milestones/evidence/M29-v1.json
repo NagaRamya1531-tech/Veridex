@@ -2,9 +2,6 @@
   "revision": "m29-portfolio-release-v1",
   "verified_on": "2026-12-26",
   "scope": "reviewed synthetic portfolio, single existing trial service; no production SLA",
-  "runtime_commit": "a97d0ded2902b1c7ad31c00e01755a6051e35813",
-  "runtime_tree": "acc890e32afa9edee05d52943ae05afc8ffbe389",
-  "m28_main_commit": "72cf51bb0e92143e93fde78bf761307bcf66bc60",
   "quality_runs": {
     "runtime": 51996700067,
     "m28_documentation": 52004775942,
@@ -27,14 +24,12 @@
     "quota_restart": true
   },
   "rollback": {
-    "commit": "d05d882dd612e74f175c734600ad954ecfc5faea",
     "deployment": "0d591ffb-1193-4d5e-9120-cac996928c43",
     "checks": 18,
     "retrieval_ms": 2637.86,
     "passed": true
   },
   "rollforward": {
-    "commit": "a97d0ded2902b1c7ad31c00e01755a6051e35813",
     "deployment": "b33b7a09-563d-4506-a025-a0c878e1a92d",
     "checks": 20,
     "retrieval_ms": 2493.61,
@@ -69,5 +64,6 @@
     "private structured answers only; no external private inference",
     "email EML and attachments, not live Gmail/Outlook OAuth",
     "no HA, capacity SLA, multi-region recovery or commercial deployment claim"
-  ]
+  ],
+  "revision_provenance": "docs/milestones/M29.md"
 }
