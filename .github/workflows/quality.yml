@@ -159,3 +159,14 @@ jobs:
         run: make workflow-M27
       - name: Verify M28 public frozen evidence, privacy-safe trace and responsive evidence view
         run: make evidence-M28
+      - name: Verify M30 source inspector presentation and responsive evidence
+        run: make ui-M30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m30-evidence-screenshots
+          include-hidden-files: true
+          path: |
+            .veridex/m30-workbook-desktop.png
+            .veridex/m30-workbook-mobile.png
+            .veridex/m30-email-desktop.png
+          if-no-files-found: error

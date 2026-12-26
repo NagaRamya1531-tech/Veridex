@@ -1580,3 +1580,29 @@
     padding: 17px;
   }
 }
+
+/* M30: reserve usable space for actual evidence instead of treating the
+   inspector as a decorative secondary card. Mobile retains the native modal. */
+@media (min-width: 1100px) {
+  .showcase-content {
+    grid-template-columns: minmax(0, 1.28fr) minmax(330px, 1fr);
+    gap: clamp(18px, 2.2vw, 32px);
+  }
+  .showcase-inspector {
+    min-width: 0;
+  }
+  .showcase-intro h1 {
+    font-size: clamp(2.15rem, 3.2vw, 3.2rem);
+  }
+}
+.showcase-inspector-body .evidence-reader {
+  margin-top: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-showcase *,
+  .public-showcase *::before,
+  .public-showcase *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

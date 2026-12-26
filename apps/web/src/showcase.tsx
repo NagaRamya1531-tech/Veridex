@@ -22,6 +22,8 @@ import {
 import { type Preview, type Result } from "./api";
 import "./showcase.css";
 import { Quality, type LiveTrace } from "./quality";
+import { EvidenceReader } from "./evidence-reader";
+import { displayTitle } from "./evidence-model";
 
 type Overview = {
   documents: { title: string; version: number; passages: number }[];
@@ -354,7 +356,9 @@ export function Showcase() {
 
   const disabled = busy || previewBusy || !overview;
   const documents = overview?.documents.filter((doc) =>
-    doc.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
+    (doc.title + " " + displayTitle(doc.title))
+      .toLowerCase()
+      .includes(libraryFilter.trim().toLowerCase()),
   );
 
   function switchMode(next: Mode) {
@@ -433,7 +437,9 @@ export function Showcase() {
             <span className="showcase-source-chip">
               <SourceIcon source={selected} /> Source passage
             </span>
-            <h3>{preview?.title ?? selected.title}</h3>
+            <h3 title={preview?.title ?? selected.title}>
+              {displayTitle(preview?.title ?? selected.title)}
+            </h3>
             <p className="showcase-locator">
               {preview?.locator ?? selected.locator}
             </p>
@@ -459,9 +465,14 @@ export function Showcase() {
                 <div className="showcase-verified">
                   <CheckCircle2 aria-hidden="true" /> Verified current source
                 </div>
-                <pre>{preview.text}</pre>
+                <EvidenceReader
+                  key={selected.id}
+                  preview={preview}
+                  question={searched}
+                  answer={result?.status === "answered" ? result.text : ""}
+                />
                 <p className="showcase-inspector-note">
-                  Exact source excerpt · Authorization rechecked on access
+                  Authorized source excerpt · Original text preserved
                 </p>
               </>
             )}
@@ -588,7 +599,9 @@ export function Showcase() {
                         >
                           <FileText aria-hidden="true" />
                           <span>
-                            <strong>{doc.title}</strong>
+                            <strong title={doc.title}>
+                              {displayTitle(doc.title)}
+                            </strong>
                             <small>
                               Version {doc.version} · {doc.passages} passages
                             </small>
@@ -1038,7 +1051,9 @@ export function Showcase() {
                               )}
                             </span>
                             <span className="showcase-citation-text">
-                              <strong>{source.title}</strong>
+                              <strong title={source.title}>
+                                {displayTitle(source.title)}
+                              </strong>
                               <small>{source.locator}</small>
                             </span>
                             <ChevronRight aria-hidden="true" />

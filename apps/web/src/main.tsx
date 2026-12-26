@@ -32,6 +32,7 @@ import {
 import "./styles.css";
 import { Demo, Panel, pages, prompts } from "./demo";
 import { Showcase } from "./showcase";
+import { EvidenceReader } from "./evidence-reader";
 
 type Session = { token: string; workspace: Workspace; hosted?: boolean };
 type Mode = "search" | "chat";
@@ -825,7 +826,12 @@ function Desk({
           </div>
           <h2>{preview?.title}</h2>
           <small>{preview?.locator}</small>
-          <pre>{preview?.text}</pre>
+          {preview && (
+            <EvidenceReader
+              key={preview.title + preview.locator}
+              preview={preview}
+            />
+          )}
         </dialog>
       </main>
     </>

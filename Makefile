@@ -227,3 +227,17 @@ gate-M28:
 	@rm -f .veridex/showcase-quality-desktop.png .veridex/showcase-quality-mobile.png
 	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M27 evidence-M28
 	@echo "M28 OWNER OFFLINE GATE PASSED"
+
+.PHONY: ui-M30 gate-M30
+# Isolated presentation fixture checks use the built application and Chromium.
+# The inherited gate separately verifies the actual API, database and index.
+ui-M30:
+	npm --prefix apps/web run build
+	apps/web/node_modules/.bin/prettier --check apps/web/src/evidence-model.ts apps/web/src/evidence-reader.tsx apps/web/src/evidence-reader.css apps/web/src/main.tsx apps/web/src/showcase.tsx apps/web/src/showcase.css apps/web/evidence-reader.spec.ts apps/web/m30.playwright.config.ts
+	npm --prefix apps/web test -- --config=m30.playwright.config.ts
+	@for path in m30-workbook-desktop m30-workbook-mobile m30-email-desktop; do test -s ".veridex/$$path.png" || exit 1; done
+
+gate-M30:
+	@rm -f .veridex/m30-workbook-desktop.png .veridex/m30-workbook-mobile.png .veridex/m30-email-desktop.png
+	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M28 ui-M30
+	@echo "M30 OWNER OFFLINE GATE PASSED"

@@ -215,12 +215,12 @@ uv run --locked --group dataset --group embeddings pytest
 Configure a disposable database and restricted role connections as described in the [worker guide](docs/workers.md). For the full cumulative gate, prepare the verified local raw release, tokenizer, PostgreSQL tools, Chromium and Docker as described in the [release guide](docs/release.md), stop the demo and run:
 
 ```bash
-make gate-M26
+make gate-M28
 ```
 
 M25 extends the cumulative M24 owner and CI gates with direct-answer, conflict, abstention and citation checks, plus real PDF-backed desktop/mobile browser validation. Inherited tests include a cloud image and replay of previously accepted M19 evidence (no new provider calls). Focused reruns overlap the main test suite and are not added to its count. M26 adds the Groq serving boundary, persistent quota, responsive consent and independent source-selection tests. Hosted checks and operational evidence are documented in [M25](docs/milestones/M25.md) and [M26](docs/milestones/M26.md).
 
-[Final host evidence](docs/milestones/M16.md) · [Verified main Quality run](https://github.com/NagaRamya1531-tech/Veridex/actions/runs/50673498683)
+[Final host evidence](docs/milestones/M16.md) · [Verified final main Quality run](https://github.com/NagaRamya1531-tech/Veridex/actions/runs/52007313904)
 
 ## Known limitations & next steps
 
