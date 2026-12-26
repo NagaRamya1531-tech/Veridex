@@ -14,6 +14,7 @@ import {
   Menu,
   Search,
   ShieldCheck,
+  Sparkles,
   Table2,
   X,
 } from "lucide-react";
@@ -23,10 +24,30 @@ import "./showcase.css";
 type Overview = {
   documents: { title: string; version: number; passages: number }[];
   passage_count: number;
+  ai_available?: boolean;
 };
 
 type Source = Result["sources"][number];
-type Mode = "answer" | "query";
+type Mode = "answer" | "query" | "generate";
+type ShowcaseResult = Result & {
+  method?: "model" | "extractive" | "unavailable";
+  reason?: string;
+};
+
+const aiNotices: Record<string, string> = {
+  quota:
+    "The shared free-model allowance is temporarily exhausted. Use exact answers or evidence search.",
+  provider_unavailable:
+    "The model is temporarily unavailable. Exact answers and evidence search are still available.",
+  invalid_response:
+    "The model response failed source validation and was withheld.",
+  question_rejected:
+    "This question cannot be sent to the external model. Use only fictional project questions without personal details, links or credentials.",
+  context_limit:
+    "The complete reviewed evidence exceeds the model's bounded context. Use evidence search.",
+  missing_reference:
+    "The requested record identifier was not found in reviewed current evidence.",
+};
 
 const scenarios = [
   {
@@ -61,7 +82,11 @@ async function request<T>(path = "", question?: string): Promise<T> {
       ? {}
       : {
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question }),
+          body: JSON.stringify(
+            path === "/generate"
+              ? { question, synthetic_only: true }
+              : { question },
+          ),
         }),
     cache: "no-store",
     credentials: "omit",
@@ -112,7 +137,8 @@ export function Showcase() {
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("answer");
   const [searchedMode, setSearchedMode] = useState<Mode>("answer");
-  const [result, setResult] = useState<Result>();
+  const [result, setResult] = useState<ShowcaseResult>();
+  const [consent, setConsent] = useState(false);
   const [searched, setSearched] = useState("");
   const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -143,6 +169,7 @@ export function Showcase() {
       (value) => {
         if (active) {
           setOverview(value);
+          if (value.ai_available && overviewAttempt === 0) setMode("generate");
           setOverviewLoading(false);
         }
       },
@@ -216,13 +243,20 @@ export function Showcase() {
   }
 
   async function search(value: string, requestedMode: Mode = mode) {
-    if (!value.trim() || inFlight.current || !overview || value.length > 512)
+    if (
+      !value.trim() ||
+      inFlight.current ||
+      !overview ||
+      value.length > 512 ||
+      (requestedMode === "generate" && (!overview.ai_available || !consent))
+    )
       return;
     inFlight.current = true;
     closePreview();
     setQuestion(value);
     setSearched(value.trim());
     setMode(requestedMode);
+    if (requestedMode !== "generate") setConsent(false);
     setSearchedMode(requestedMode);
     setResult(undefined);
     setError("");
@@ -231,7 +265,9 @@ export function Showcase() {
     setNavOpen(false);
     const started = performance.now();
     try {
-      setResult(await request<Result>("/" + requestedMode, value.trim()));
+      setResult(
+        await request<ShowcaseResult>("/" + requestedMode, value.trim()),
+      );
       setElapsed(Math.round(performance.now() - started));
     } catch (reason) {
       setError(message(reason));
@@ -278,6 +314,7 @@ export function Showcase() {
     if (inFlight.current) return;
     closePreview();
     setMode(next);
+    if (next !== "generate") setConsent(false);
     setSearched("");
     setResult(undefined);
     setError("");
@@ -337,8 +374,11 @@ export function Showcase() {
             <div className="showcase-empty-icon">
               <FileText aria-hidden="true" />
             </div>
-            <h3>Evidence, in context.</h3>
-            <p>Select a search result to inspect the exact source passage.</p>
+            <h3>Review the record.</h3>
+            <p>
+              Open a citation to inspect the original passage, approved version
+              and source location.
+            </p>
           </div>
         )}
         {selected && (
@@ -583,7 +623,11 @@ export function Showcase() {
               <span className="showcase-breadcrumb-product">Workspace</span>
               <ChevronRight aria-hidden="true" />
               <strong>
-                {mode === "answer" ? "Ask Veridex" : "Evidence search"}
+                {mode === "generate"
+                  ? "AI research"
+                  : mode === "answer"
+                    ? "Ask Veridex"
+                    : "Evidence search"}
               </strong>
               <span className="showcase-mobile-brand">
                 veridex<span>.</span>
@@ -617,9 +661,9 @@ export function Showcase() {
                   <span>Verify every answer.</span>
                 </h1>
                 <p className="showcase-description">
-                  Get verified answers from approved contracts, financial
-                  records, spreadsheets and email attachments. Inspect the
-                  original passage behind each answer.
+                  Research the current contracts, budgets and email records in
+                  Project Horizon. Every cited source opens to the original
+                  evidence.
                 </p>
                 {overview && (
                   <p className="showcase-mobile-metrics">
@@ -634,6 +678,16 @@ export function Showcase() {
                 role="group"
                 aria-label="Query mode"
               >
+                {overview?.ai_available && (
+                  <button
+                    type="button"
+                    disabled={busy || previewBusy}
+                    aria-pressed={mode === "generate"}
+                    onClick={() => switchMode("generate")}
+                  >
+                    <Sparkles aria-hidden="true" /> AI research
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={busy || previewBusy}
@@ -671,12 +725,21 @@ export function Showcase() {
                     placeholder="Ask a question about Project Horizon…"
                     onChange={(event) => choose(event.target.value)}
                   />
-                  <button type="submit" disabled={disabled || !question.trim()}>
+                  <button
+                    type="submit"
+                    disabled={
+                      disabled ||
+                      !question.trim() ||
+                      (mode === "generate" && !consent)
+                    }
+                  >
                     {busy
                       ? "Working…"
-                      : mode === "answer"
-                        ? "Ask Veridex"
-                        : "Find evidence"}{" "}
+                      : mode === "generate"
+                        ? "Ask AI"
+                        : mode === "answer"
+                          ? "Ask Veridex"
+                          : "Find evidence"}{" "}
                     <ArrowRight aria-hidden="true" />
                   </button>
                 </div>
@@ -685,11 +748,44 @@ export function Showcase() {
                     <ShieldCheck aria-hidden="true" /> Access-scoped retrieval
                   </span>
                   <span>
-                    {mode === "answer"
-                      ? "Extractive answers · No LLM calls"
-                      : "BM25 · Ranked passages"}
+                    {mode === "generate"
+                      ? "Groq · Bounded evidence selection"
+                      : mode === "answer"
+                        ? "Exact answers · No LLM calls"
+                        : "BM25 · Ranked passages"}
                   </span>
                 </div>
+                {mode === "generate" && (
+                  <div className="showcase-ai-settings">
+                    <label className="showcase-consent">
+                      <input
+                        type="checkbox"
+                        checked={consent}
+                        disabled={busy}
+                        onChange={(event) => setConsent(event.target.checked)}
+                      />
+                      <span>
+                        I will ask only about this fictional corpus. My question
+                        and reviewed evidence may be sent to Groq. Do not enter
+                        personal or confidential data.
+                      </span>
+                    </label>
+                    <button
+                      type="button"
+                      className="showcase-ai-example"
+                      disabled={busy || previewBusy}
+                      onClick={() => {
+                        choose(
+                          "What termination notice does the latest supplier agreement require?",
+                        );
+                        questionInput.current?.focus();
+                      }}
+                    >
+                      Try: supplier termination notice{" "}
+                      <ArrowRight aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </form>
 
               {overviewError && (
@@ -707,7 +803,7 @@ export function Showcase() {
 
               {!searched && investigations()}
 
-              {result && searchedMode === "answer" && (
+              {result && searchedMode !== "query" && (
                 <section
                   className={
                     "showcase-answer " +
@@ -724,7 +820,9 @@ export function Showcase() {
                     )}
                     <h2>
                       {result.status === "answered"
-                        ? "Verified answer"
+                        ? result.method === "model"
+                          ? "AI-selected answer"
+                          : "Verified answer"
                         : result.status === "conflict"
                           ? "Conflicting evidence"
                           : "Insufficient evidence"}
@@ -734,8 +832,22 @@ export function Showcase() {
                   <p>{result.text || "No supported answer was found."}</p>
                   {result.status === "answered" && (
                     <small>
-                      Extracted or calculated from the cited current source. No
-                      language model was called.
+                      {result.method === "model"
+                        ? "Groq selected the exact source excerpts. The application verified their line ranges and current access; check relevance in the citations."
+                        : "Extracted or calculated from the cited current source. No language model was called."}
+                    </small>
+                  )}
+                  {result.method === "model" &&
+                    result.status !== "answered" && (
+                      <small>
+                        Groq evaluated the reviewed source passages. No
+                        unsupported model text was released.
+                      </small>
+                    )}
+                  {result.method === "unavailable" && (
+                    <small role="status">
+                      {aiNotices[result.reason ?? ""] ??
+                        "AI evidence selection was withheld."}
                     </small>
                   )}
                   {result.status === "insufficient" && (
@@ -764,7 +876,7 @@ export function Showcase() {
               >
                 <div className="showcase-results-heading">
                   <h2>
-                    {searchedMode === "answer" && result
+                    {searchedMode !== "query" && result
                       ? "Cited sources"
                       : "Evidence sources"}{" "}
                     {result && <span>{result.sources.length}</span>}
@@ -790,7 +902,7 @@ export function Showcase() {
                       disabled={disabled}
                       onClick={() => void search(searched, searchedMode)}
                     >
-                      {searchedMode === "answer"
+                      {searchedMode !== "query"
                         ? "Retry question"
                         : "Retry search"}{" "}
                       <ArrowRight aria-hidden="true" />
@@ -816,11 +928,11 @@ export function Showcase() {
                     <p className="showcase-result-note">
                       {result.sources.length ? (
                         <>
-                          {searchedMode === "answer"
+                          {searchedMode !== "query"
                             ? "Supporting sources for"
                             : "Live results for"}{" "}
                           “{searched}” ·{" "}
-                          {searchedMode === "answer"
+                          {searchedMode !== "query"
                             ? "Open a citation to verify the excerpt."
                             : "Ranked source passages, not a generated answer."}
                         </>
@@ -831,7 +943,7 @@ export function Showcase() {
                     <div className="showcase-citations">
                       {result.sources
                         .slice(0, expanded ? undefined : 6)
-                        .map((source) => (
+                        .map((source, index) => (
                           <button
                             key={source.id}
                             type="button"
@@ -843,8 +955,15 @@ export function Showcase() {
                             aria-pressed={selected?.id === source.id}
                             onClick={() => void openSource(source)}
                           >
-                            <span className="showcase-result-icon">
-                              <SourceIcon source={source} />
+                            <span
+                              className="showcase-result-icon"
+                              aria-hidden="true"
+                            >
+                              {searchedMode !== "query" ? (
+                                index + 1
+                              ) : (
+                                <SourceIcon source={source} />
+                              )}
                             </span>
                             <span className="showcase-citation-text">
                               <strong>{source.title}</strong>
@@ -875,7 +994,10 @@ export function Showcase() {
               </section>
               {searched && investigations()}
               <footer className="showcase-footer">
-                Fictional data · No uploads or paid inference
+                Fictional data · Read-only public workspace ·{" "}
+                {overview?.ai_available
+                  ? "Free-tier AI when enabled"
+                  : "No paid inference"}
               </footer>
             </div>
             {!compact && (

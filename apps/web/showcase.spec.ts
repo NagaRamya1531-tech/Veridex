@@ -229,3 +229,65 @@ test("explicit reconnect and retry preserve evidence and request scope", async (
   await expect(preview.locator("pre")).toContainText(/budget/i);
   expect(overviewFailed && queryFailed && sourceFailed).toBeTruthy();
 });
+
+test("AI research requires consent, releases exact current evidence and works on mobile", async ({
+  page,
+}) => {
+  const url = process.env.SHOWCASE_URL!;
+  let calls = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/v1/showcase/generate")) {
+      calls++;
+      expect(request.postDataJSON()).toEqual({
+        question: "What event is listed in the handover record?",
+        synthetic_only: true,
+      });
+      expect(request.headers().authorization).toBeUndefined();
+    }
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url + "/showcase");
+  await page.getByRole("button", { name: "AI research", exact: true }).click();
+  await page
+    .getByLabel("Question or keywords")
+    .fill("What event is listed in the handover record?");
+  const ask = page.getByRole("button", { name: "Ask AI", exact: true });
+  await expect(ask).toBeDisabled();
+  expect(calls).toBe(0);
+  await page.getByRole("checkbox", { name: /fictional corpus/ }).check();
+  await ask.click();
+  const answer = page.getByRole("region", { name: "Answer" });
+  await expect(
+    answer.getByRole("heading", { name: "AI-selected answer" }),
+  ).toBeVisible();
+  await expect(answer).toContainText(
+    "MS-123 Project handover is due December 31, 2026.",
+  );
+  expect(calls).toBe(1);
+  await page.locator(".showcase-citation").first().click();
+  const desktopPreview = page.getByRole("complementary", {
+    name: "Source preview",
+  });
+  await expect(desktopPreview.locator("pre")).toContainText(
+    "MS-123 Project handover is due December 31, 2026.",
+  );
+  await page.screenshot({ path: "../../.veridex/showcase-ai-desktop.png" });
+  await desktopPreview.getByRole("button", { name: "Close preview" }).click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(answer).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  await page.screenshot({ path: "../../.veridex/showcase-ai-mobile.png" });
+  await page.locator(".showcase-citation").first().click();
+  const preview = page.getByRole("dialog", { name: "Source preview" });
+  await expect(preview.locator("pre")).toContainText(
+    "MS-123 Project handover is due December 31, 2026.",
+  );
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "Ask a question", exact: true })
+    .click();
+  await page.getByRole("button", { name: "AI research", exact: true }).click();
+  await expect(ask).toBeDisabled();
+});

@@ -1,8 +1,9 @@
 """Public read-only access to the exact operator-reviewed synthetic snapshot."""
 
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from veridex import context
 from veridex.chunking.contracts import ChunkSet
@@ -18,6 +19,17 @@ class Search(BaseModel):
     question: str = Field(min_length=1, max_length=512)
 
 
+class Generate(Search):
+    synthetic_only: Literal[True]
+
+    @field_validator("synthetic_only", mode="before")
+    @classmethod
+    def explicit_consent(cls, value: object) -> object:
+        if value is not True:
+            raise ValueError("Explicit synthetic-only consent required.")
+        return value
+
+
 class Document(BaseModel):
     title: str
     version: int
@@ -27,6 +39,7 @@ class Document(BaseModel):
 class Overview(BaseModel):
     documents: list[Document]
     passage_count: int
+    ai_available: bool = False
 
 
 def read(

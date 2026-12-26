@@ -289,3 +289,156 @@ def test_answer_route_reuses_public_boundary():
     finally:
         client.close()
     assert not registry.mock_calls
+
+
+def test_groq_settings_reject_unconfirmed_enablement():
+    raw = config(uuid4(), uuid4(), "a" * 64).model_dump()
+    assert not Settings.model_validate(
+        raw | {"showcase_groq_key": "fixture"}
+    ).showcase_groq_free_confirmed
+    with pytest.raises(ValueError, match="Groq requires"):
+        Settings.model_validate(raw | {"showcase_groq_free_confirmed": True})
+    enabled = Settings.model_validate(
+        raw | {"showcase_groq_free_confirmed": True, "showcase_groq_key": "fixture"}
+    )
+    assert enabled.showcase_groq_free_confirmed
+    assert "fixture" not in repr(enabled.showcase_groq_key)
+    with pytest.raises(ValueError, match="Groq requires"):
+        Settings.model_validate(
+            {
+                "database_url": "unused",
+                "auth_mode": "disabled",
+                "showcase_groq_free_confirmed": True,
+                "showcase_groq_key": "fixture",
+            }
+        )
+
+
+def test_generate_route_requires_consent_and_exact_public_boundary():
+    actor, corpus = uuid4(), uuid4()
+    registry = Mock()
+    registry.production = True
+    provider = Mock()
+    services = Services(
+        registry,
+        Mock(),
+        lambda _: actor,
+        lambda: None,
+        "local",
+        Mock(),
+        Mock(),
+        RLock(),
+    )
+    path = "/v1/showcase/generate"
+    # Exercise the injected isolated ASGI state without starting cloud services.
+    app = fixture_app(config(actor, corpus, "a" * 64), services)
+    client = TestClient(app)
+    try:
+        body = {"question": "What notice applies?", "synthetic_only": True}
+        assert client.post(path, json=body).status_code == 404
+        app.state.services = replace(services, groq=provider)
+        for data in (
+            {"question": "x"},
+            body | {"synthetic_only": False},
+            body | {"synthetic_only": 1},
+            body | {"synthetic_only": "true"},
+            body | {"actor": str(actor)},
+            body | {"corpus_id": str(corpus)},
+            body | {"mode": "chat"},
+        ):
+            assert client.post(path, json=data).status_code == 422
+        assert (
+            client.post(
+                path, json=body, headers={"Authorization": "Bearer test"}
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(
+                path, json=body, headers={"Origin": "https://outside.invalid"}
+            ).status_code
+            == 403
+        )
+        assert (
+            client.post(
+                path, content=b" " * 8193, headers={"Content-Type": "application/json"}
+            ).status_code
+            == 413
+        )
+    finally:
+        client.close()
+    assert not registry.mock_calls and not provider.mock_calls
+
+
+def test_generate_requires_pin_before_dispatch(loaded, source, encoder):
+    index, p = loaded
+    q = workspace.Question(
+        corpus_id=source.corpus_id, mode="search", question="What does the record say?"
+    )
+    provider = Mock()
+    for pin in (None, "0" * 64):
+        _, registry = mocked(p, source.corpus_id)
+        registry.production = True
+        with pytest.raises(Problem, match="target_unavailable"):
+            cloud_query.query(
+                registry,
+                uuid4(),
+                q,
+                index,
+                encoder,
+                uuid4(),
+                pinned_scope=pin,
+                public_answer=True,
+                groq=provider,
+            )
+    assert not provider.mock_calls
+
+
+@pytest.mark.parametrize("revoke", [False, True])
+def test_generate_revalidates_scope_after_provider(loaded, source, encoder, revoke):
+    from veridex import generation
+    from veridex.api import showcase_groq
+
+    index, p = loaded
+    db, registry = mocked(p, source.corpus_id)
+    registry.production = True
+    q = workspace.Question(
+        corpus_id=source.corpus_id, mode="search", question="What does the record say?"
+    )
+    provider = Mock()
+
+    def select(question, items, tokenizer, fresh, trace):
+        assert question == q.question and tokenizer is encoder and items
+        fresh()
+        if revoke:
+            db.execute.return_value.fetchall.return_value = []
+        return showcase_groq.Outcome(
+            generation.Answer("answered", items[0].text, sources=items[:1]),
+            "selected",
+            True,
+        )
+
+    provider.select.side_effect = select
+
+    def run():
+        return cloud_query.query(
+            registry,
+            uuid4(),
+            q,
+            index,
+            encoder,
+            uuid4(),
+            pinned_scope=cloud_query.scope_sha256((p,)),
+            public_answer=True,
+            groq=provider,
+        )
+
+    if revoke:
+        with pytest.raises(Problem, match="target_unavailable"):
+            run()
+    else:
+        result = run()
+        assert isinstance(result, workspace.AIResult)
+        assert result.method == "model" and result.status == "answered"
+        assert result.sources
+    provider.select.assert_called_once()
