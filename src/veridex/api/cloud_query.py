@@ -97,7 +97,7 @@ Phase = Literal["snapshot", "index", "rank", "pack", "release", "total"]
 class Meter:
     """Only server-generated correlation ID, fixed phase and bounded counts."""
 
-    def __init__(self, trace_id: UUID, deadline: float = QUERY_SECONDS) -> None:
+    def __init__(self, trace_id: UUID, deadline: float | None = None) -> None:
         self.trace_id = trace_id
         self.started = monotonic()
         self.deadline = deadline
@@ -106,7 +106,9 @@ class Meter:
         self.points = 0
 
     def check(self) -> None:
-        if monotonic() - self.started > self.deadline:
+        if monotonic() - self.started > (
+            QUERY_SECONDS if self.deadline is None else self.deadline
+        ):
             raise Problem(503, "query_deadline_exceeded")
 
     def emit(self, phase: Phase, started: float, *, ok: bool = True) -> None:
@@ -294,7 +296,7 @@ def query(
     groq: showcase_groq.Groq | None = None,
 ) -> workspace.Result:
     """Caller must hold the single index owner's lock for the full request."""
-    meter = Meter(trace_id, 22.0 if groq is not None else QUERY_SECONDS)
+    meter = Meter(trace_id, 22.0 if groq is not None else None)
     ok = False
     try:
         with registry.pool.connection() as db, registry.transaction(db, actor):
