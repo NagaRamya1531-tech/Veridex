@@ -8,6 +8,8 @@ Veridex is an independent AI engineering portfolio project for **Finance, Legal,
 
 **[Open the live Veridex showcase](https://workspace-showcase.up.railway.app/showcase)** — no account or API key required.
 
+**Verified synthetic portfolio release:** [M29 acceptance, deployment and limitations](docs/milestones/M29.md) · [Five-minute reviewer walkthrough](docs/DEMO_GUIDE.md#hiring-manager-walkthrough--final-live-release) · [Engineering case study](docs/PORTFOLIO_CASE_STUDY.md). Hosting and Groq are free/trial-dependent; no commercial SLA.
+
 [Problem & solution](#problem--solution) · [Demo](#interactive-demo) · [Architecture](#architecture) · [Benchmarks](#verified-benchmarks) · [Engineering documentation](#engineering-documentation)
 
 ## At a glance
