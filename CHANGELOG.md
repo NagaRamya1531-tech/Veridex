@@ -1,5 +1,9 @@
 # Changelog
 
+## M28 · Evaluation and observability · Verified
+
+- Add a distinct Quality & traces view, reviewed historical metric manifest, session-only real request trace and privacy-safe operator correlation verifier. Exact owner/CI, real hosted trace correlation, responsive UI, 21 public and 22 private checks, 10 deterministic and 5 provider cases, quota and evidence restart passed. [M28](docs/milestones/M28.md).
+
 ## M27 · Authenticated ingestion and research workflow · Verified
 
 - Add opt-in Supabase password sign-in, memory-only access token, stricter browser configuration, and explicit quarantine and synthetic-email upload states. Existing authority and approval contracts retained. First owner/CI and hosted identity/ingestion passed; hosted private Chat failed and was rolled back. Corrected local private answer path and explicit current-publication status; exact-head cumulative and hosted requalification passed, including real grant transition, model regression, restart persistence and rollback. [M27](docs/milestones/M27.md).

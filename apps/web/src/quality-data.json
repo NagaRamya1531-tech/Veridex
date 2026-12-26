@@ -1,0 +1,40 @@
+{
+  "revision": "m28-public-evidence-v1",
+  "verified_on": "2026-12-26",
+  "openai": {
+    "correct": 24,
+    "cases": 24,
+    "citation_support": 1.0,
+    "query_p95_ms": 1587.181,
+    "estimated_usd": "0.01153478",
+    "source": "M19"
+  },
+  "groq_frozen": {
+    "correct": 12,
+    "cases": 12,
+    "model": "openai/gpt-oss-120b",
+    "source": "M26"
+  },
+  "hosted": {
+    "provider_cases": 5,
+    "provider_correct": 5,
+    "model_cases": 3,
+    "model_request_ms": [5854.27, 5987.83, 7393.82],
+    "exact_cases": 10,
+    "exact_correct": 10,
+    "conflict_cases": 1,
+    "abstention_cases": 1,
+    "retrieval_checks": 21,
+    "private_before_checks": 22,
+    "private_after_checks": 22,
+    "ingestion_stages": 6,
+    "source": "M27"
+  },
+  "limits": {
+    "calls_per_minute": 3,
+    "tokens_per_minute": 7000,
+    "calls_per_day": 24,
+    "tokens_per_day": 120000,
+    "public_concurrency": 1
+  }
+}
