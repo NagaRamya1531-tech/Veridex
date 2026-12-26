@@ -1,5 +1,9 @@
 # Changelog
 
+## M29 · Final portfolio release
+
+- Freeze M28 verified app runtime and document cumulative owner/CI; perform real M27 rollback and M28 roll-forward (18/18 then 20/20 hosted assertions, linked trace and real Groq excerpt), retain exact pinned deployment and publish the release evidence and hiring-manager walkthrough. No runtime or paid infrastructure changes. [M29](docs/milestones/M29.md).
+
 ## M28 · Evaluation and observability · Verified
 
 - Add a distinct Quality & traces view, reviewed historical metric manifest, session-only real request trace and privacy-safe operator correlation verifier. Exact owner/CI, real hosted trace correlation, responsive UI, 21 public and 22 private checks, 10 deterministic and 5 provider cases, quota and evidence restart passed. [M28](docs/milestones/M28.md).

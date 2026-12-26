@@ -34,7 +34,7 @@ Each milestone requires explicit authorization before implementation.
 | M26 | General provider RAG serving · verified | [Exact owner, CI and hosted real Groq evidence-selection, citation, privacy, quota and restart gates](milestones/M26.md) |
 | M27 | Authenticated ingestion and research workflow · verified | [Owner/CI, real login, synthetic email publication, citation-backed private answers, grant isolation and persistence](milestones/M27.md) |
 | M28 | Evaluation and observability · verified | [Exact owner/CI, live trace correlation, responsive UI, hosted provider, authorization and restart regression](milestones/M28.md) |
-| M29 | Final portfolio release · planned | Cumulative gates, hosted smoke, rollback and documented limitations |
+| M29 | Final portfolio release · verified runtime | [Exact owner/CI, rollback and roll-forward, live smoke, limitations and reviewer walkthrough](milestones/M29.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

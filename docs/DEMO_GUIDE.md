@@ -50,3 +50,24 @@ For the cumulative release gate run `make gate-M25`; see [M25](milestones/M25.md
 ## AI research (M26)
 
 In the live demo select **AI research**, type “What termination notice does the latest supplier agreement require?”, and check the fictional-corpus consent box. The actual hosted model selected the current contract's 30-calendar-day notice and the citation opened the exact line in CTR-044 v2. Use **Ask a question** for deterministic answers and **Search evidence** for ranked passages without provider calls. Do not enter confidential or personal information. If the model quota is exhausted, use the other two modes. The account-level Free allowance and hosting trial are not permanent guarantees. See [M26](milestones/M26.md) for evaluation and operational evidence.
+
+
+## Hiring-manager walkthrough — final live release
+
+Open [Veridex](https://workspace-showcase.up.railway.app/showcase) without a
+login. Use fictional data only.
+
+| Time | Interaction | What it demonstrates |
+| --- | --- | --- |
+| 0:00–1:00 | Select **Ask a question**. Ask “What is the approved amount for CR-017?” Verify USD 500,000.00 in the workbook citation. | Schema-preserving extraction, version-aware retrieval, exact financial values and source visibility. |
+| 1:00–2:00 | Ask “When is LANTERN-905 inspection scheduled?” Verify November 23, 2026 in the email attachment. | MIME and attachment parsing, provenance and original-page evidence. |
+| 2:00–3:00 | Ask “What is the invoice total for INV-072?” Compare the conflicting citations; “What is the approved amount for CR-999?” abstains. | Conflict handling, missing-evidence behavior, avoiding fabricated answers. |
+| 3:00–4:00 | Select **AI research**, consent to synthetic-only provider use, and ask “What termination notice does the latest supplier agreement require?” Verify 30 calendar days in the current contract. If quota is unavailable, switch to exact answers or retrieval. | Real bounded Groq evidence selection, validated citations, admission and cost limits. |
+| 4:00–5:00 | Open **Quality & traces**. Compare the live HTTP result and trace ID with the separate historical evaluations. | Observability, evaluation design, reproducibility, honest metric boundaries, and operational controls. |
+
+The protected workspace is for the authorized owner/readers; do not share
+test credentials or enable anonymous document writes. In an interview, explain
+the independently reviewed synthetic email/PDF ingestion, grant transition,
+and exact verified private answer recorded in [M27](milestones/M27.md).
+Discuss the rollback and final release [M29](milestones/M29.md), including
+why only the accepted runtime is pinned. A browser trace is session-only.

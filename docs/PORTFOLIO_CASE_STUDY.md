@@ -40,3 +40,21 @@ quota; it cannot generalize to arbitrary questions. [M26](milestones/M26.md) sep
 [M27](milestones/M27.md) demonstrates the full authenticated vertical slice: real password sign-in, owner-only synthetic email upload, quarantine and six reviewed processing stages, a cited local PDF inspection date, a read-only document grant transition, public isolation and persistent restart. The initial deployed candidate failed the private answer gate and was rolled back; a corrected exact candidate passed the full owner, CI and hosted gates. Private answers intentionally remain local and bounded, and no private uploads are sent to the external provider.
 
 [M28](milestones/M28.md) adds a distinct Quality & traces workbench: small historical evaluations remain clearly labeled while the most recent actual browser request exposes only status, elapsed time, citation count and its server correlation ID. A live budget search correlated all ten sanitized processing phases; desktop/mobile, public/private regression, provider checks and durable quota restart passed. This is a reproducible evidence trail, not an uptime or commercial accuracy claim.
+
+
+## Engineering decisions and tradeoffs
+
+| Decision | Evidence and consequence |
+| --- | --- |
+| Evidence before generation | M12 exposed the gap between Recall@10 and final-context coverage. M15 showed more searches could reduce coverage. Retain an inspectable conservative baseline instead of claiming an improvement that the experiments did not show. |
+| Deterministic financial answers before AI | Decimal-safe computations and known source fields remove model arithmetic risk; unsupported cases abstain. Separately qualify provider selection over reviewed evidence, never treat an LLM output as authority. |
+| Publication and access are separate | Quarantine originals, check processing contracts and source hashes, publish only explicitly reviewed versions; re-evaluate grants at query and preview. Stronger authority checks cost reads and latency but prevent stale or forbidden evidence release. |
+| Durable, bounded operations | Worker leases, fenced jobs, idempotent registration, scoped credentials, provider quota and strict per-request limits. The free-tier demo favors isolation over throughput and availability. |
+| Release evidence over success badges | Exact-runtime owner/CI, real database/browser and hosted integration checks, restart, public/private access probes, rollback/roll-forward, sanitized traces. M29 restores the previous known-good revision then the accepted release with 18/18 and 20/20 smoke checks. |
+
+The [M29 release report](milestones/M29.md) and its machine-readable synthetic
+summary are the final decision record. Explain the distinction between a
+verified deployed portfolio application and a commercial production system:
+no enterprise SLA, high availability, general model-accuracy claim or live
+mailbox connection. This is an end-to-end engineering demonstration with
+known limitations rather than a promise made from test coverage alone.

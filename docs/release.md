@@ -80,3 +80,16 @@ Fresh proxy connections and concurrent p95 remain above 5 seconds. See
 deployment isolate environments, rotate managed secrets, review TLS and
 egress, test worker capacity and recovery objectives and repeat load with
 representative traffic. No availability guarantee follows from this rehearsal.
+
+
+## Final synthetic portfolio release (M29)
+
+The [M29 release report](milestones/M29.md) records the verified application
+commit, exact owner/CI evidence, rollback deployment, restored live version,
+real smoke and trace verification, cost observations and production limits.
+The live service is pinned to the tested runtime; documentation commits do
+not automatically redeploy. Any runtime or configuration change requires
+fresh candidate gates and a separately scoped deployment. Do not treat trial
+billing, readiness or frozen small-sample metrics as a service guarantee.
+Use the [reviewer walkthrough](DEMO_GUIDE.md#hiring-manager-walkthrough--final-live-release)
+to reproduce the public experience without private credentials.

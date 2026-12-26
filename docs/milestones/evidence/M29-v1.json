@@ -1,0 +1,73 @@
+{
+  "revision": "m29-portfolio-release-v1",
+  "verified_on": "2026-12-26",
+  "scope": "reviewed synthetic portfolio, single existing trial service; no production SLA",
+  "runtime_commit": "a97d0ded2902b1c7ad31c00e01755a6051e35813",
+  "runtime_tree": "acc890e32afa9edee05d52943ae05afc8ffbe389",
+  "m28_main_commit": "72cf51bb0e92143e93fde78bf761307bcf66bc60",
+  "quality_runs": {
+    "runtime": 51996700067,
+    "m28_documentation": 52004775942,
+    "m28_main": 52005434730,
+    "steps_each": 37
+  },
+  "owner_reported": {
+    "gate": "gate-M28",
+    "focused_tests": 29,
+    "cumulative_passed": true
+  },
+  "m28_https": {
+    "public": 21,
+    "authenticated": 10,
+    "private_post_grant": 22,
+    "direct_answer_cases": 10,
+    "groq_cases": 5,
+    "provider_negative": 9,
+    "private_restart": 8,
+    "quota_restart": true
+  },
+  "rollback": {
+    "commit": "d05d882dd612e74f175c734600ad954ecfc5faea",
+    "deployment": "0d591ffb-1193-4d5e-9120-cac996928c43",
+    "checks": 18,
+    "retrieval_ms": 2637.86,
+    "passed": true
+  },
+  "rollforward": {
+    "commit": "a97d0ded2902b1c7ad31c00e01755a6051e35813",
+    "deployment": "b33b7a09-563d-4506-a025-a0c878e1a92d",
+    "checks": 20,
+    "retrieval_ms": 2493.61,
+    "model_answer_and_preview_ms": 5379.97,
+    "passed": true
+  },
+  "trace": {
+    "request_ms": 2388.7,
+    "query_ms": 2383.84,
+    "snapshot_reads": 5,
+    "documents": 11,
+    "points": 21,
+    "phase_events": 10,
+    "passed": true
+  },
+  "public_origin": "https://workspace-showcase.up.railway.app/showcase",
+  "public_documents": 11,
+  "public_passages": 21,
+  "hosting_observation": {
+    "plan": "trial",
+    "usage_usd": 0.17,
+    "current_bill_usd": 0,
+    "projected_bill_usd": 0,
+    "credit_balance_usd": 5,
+    "billing_period_end_utc": "2026-12-26T23:59:59.999Z",
+    "no_paid_upgrade": true
+  },
+  "limitations": [
+    "reviewed fictional corpus only",
+    "one concurrent public request",
+    "bounded quota and provider free-plan availability",
+    "private structured answers only; no external private inference",
+    "email EML and attachments, not live Gmail/Outlook OAuth",
+    "no HA, capacity SLA, multi-region recovery or commercial deployment claim"
+  ]
+}
