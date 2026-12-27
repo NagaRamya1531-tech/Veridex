@@ -170,3 +170,11 @@ jobs:
             .veridex/m30-workbook-mobile.png
             .veridex/m30-email-desktop.png
           if-no-files-found: error
+      - name: Verify M31 grouped synthetic corpus and isolated extraction benchmark
+        run: make corpus-M31
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m31-extraction-evidence
+          include-hidden-files: true
+          path: .veridex/m31-extraction.json
+          if-no-files-found: error
