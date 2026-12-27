@@ -1,0 +1,28 @@
+{
+  "revision": "m30-hosted-v1",
+  "runtime": "See M30 report and PR #32",
+  "owner_gate": "owner-reported pass",
+  "code_ci_steps_passed": 39,
+  "browser_fixture_tests_passed": 4,
+  "hosted": {
+    "documents": 11,
+    "passages": 21,
+    "non_inference_checks": 22,
+    "non_inference_checks_passed": 22,
+    "source_hashes_matched": 2,
+    "provider_posts_attempted": 1,
+    "provider_answers_correct": 1,
+    "citation_previews_verified": 1,
+    "consent_denied_status": 422,
+    "elapsed_ms_single_full_probe": 13409.0,
+    "trace_request_ms": 2482.12,
+    "trace_query_ms": 2479.99,
+    "trace_phase_events": 10,
+    "trace_snapshot_reads": 5,
+    "passed": true
+  },
+  "limitations": [
+    "Small synthetic scope; one live model request is not a quality benchmark or capacity guarantee.",
+    "M36 final release and README not yet complete."
+  ]
+}
