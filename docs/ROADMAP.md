@@ -35,7 +35,7 @@ Each milestone requires explicit authorization before implementation.
 | M27 | Authenticated ingestion and research workflow · verified | [Owner/CI, real login, synthetic email publication, citation-backed private answers, grant isolation and persistence](milestones/M27.md) |
 | M28 | Evaluation and observability · verified | [Exact owner/CI, live trace correlation, responsive UI, hosted provider, authorization and restart regression](milestones/M28.md) |
 | M29 | Final portfolio release · verified runtime | [Exact owner/CI, rollback and roll-forward, live smoke, limitations and reviewer walkthrough](milestones/M29.md) |
-| M30 | Evidence-first product experience · candidate | [Readable citations, exact source fallback and UI/release gates](milestones/M30.md) |
+| M30 | Evidence-first product experience · verified runtime | [Readable citations, exact source fallback and UI/release gates](milestones/M30.md) |
 | M31 | Dataset and extraction engineering · planned | Versioned representative corpus and independently reviewed test split |
 | M32 | Retrieval and context experiments · planned | Compare baselines and promote only measured improvements |
 | M33 | AI evaluation and experimentation · planned | Held-out evaluation, faithfulness, abstention, latency and cost regression |

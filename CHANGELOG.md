@@ -1,8 +1,8 @@
 # Changelog
 
-## M30 · Evidence-first product experience · Candidate
+## M30 · Evidence-first product experience · Verified runtime
 
-- Add a shared, bounded readable cell grid, exact source switching, presentation-only highlights, expandable repeated email lines and corrections for two reviewed public fixture labels. Preserve authorized API and source bytes; no backend or provider changes. Owner, CI and hosted acceptance remain pending. [M30](docs/milestones/M30.md).
+- Add a shared, bounded readable cell grid, exact source switching, presentation-only highlights, expandable repeated email lines and corrections for two reviewed public fixture labels. Preserve authorized API and source bytes; no backend or provider changes. Exact-head owner, 39-step CI and hosted browser gates passed; after quota recovery, one real Groq answer and exact source preview passed, with 22/22 non-inference HTTPS checks and verified trace. Documentation-only release CI and merge remain required. [M30](docs/milestones/M30.md).
 
 ## M29 · Final portfolio release
 

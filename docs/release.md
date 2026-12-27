@@ -93,3 +93,13 @@ fresh candidate gates and a separately scoped deployment. Do not treat trial
 billing, readiness or frozen small-sample metrics as a service guarantee.
 Use the [reviewer walkthrough](DEMO_GUIDE.md#hiring-manager-walkthrough--final-live-release)
 to reproduce the public experience without private credentials.
+
+
+## M30 evidence-reader release
+
+See [M30](milestones/M30.md) for the exact pinned runtime, owner/CI and hosted
+acceptance, previously rehearsed rollback, quota recovery and real citation
+round-trip. Use `make gate-M30` for cumulative owner qualification. The
+public service continues to be a bounded synthetic showcase, not a commercial
+availability promise. The non-inference hosted checks and one real model
+request were repeated on the exact reviewed code after quota recovery.
