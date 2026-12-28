@@ -273,3 +273,28 @@ def test_provider_context_limit_before_dispatch(tmp_path):
     assert result.reason == "context_limit" and not result.called
     handler.assert_not_called()
     assert not groq.quota.path.exists()
+
+
+@pytest.mark.parametrize("status", [401, 403, 413, 429, 503])
+def test_provider_diagnostic_is_status_only(tmp_path, caplog, status):
+    def handler(req):
+        return httpx.Response(
+            status,
+            text="untrusted detail",
+            headers={"X-Detail": "response header detail"},
+        )
+
+    client, groq, encoder = adapter(tmp_path, handler)
+    with client, caplog.at_level("INFO", logger="veridex.api"):
+        result = groq.select("What notice applies?", ITEMS, encoder, Mock(), uuid4())
+    assert result.reason == "provider_unavailable"
+    events = [json.loads(r.message) for r in caplog.records if r.name == "veridex.api"]
+    assert len(events) == 1 and events[0]["provider_status"] == status
+    assert not result.answer.sources
+    for forbidden in (
+        "untrusted detail",
+        "response header detail",
+        "What notice applies?",
+        "CTR-044",
+    ):
+        assert forbidden not in caplog.text
