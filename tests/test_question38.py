@@ -132,3 +132,12 @@ def test_invalid_calendar_day(day, tmp_path):
         )
     assert not outcome.called
     handler.assert_not_called()
+
+
+def test_month_precision_and_unrelated_record_types():
+    assert understand("2026-07").supported_by("July 10, 2026")
+    assert understand("July 2026").supported_by("2026-07-05")
+    assert not understand("2026-07").supported_by("August 2026")
+    assert not understand("CTR-044 in Q3 2026").supported_by(
+        "CTR-044 Q1 2026 35 days\nINV-072 Q3 2026 USD 200"
+    )

@@ -33,17 +33,15 @@ class Constraints:
 
         def matches(part: Constraints) -> bool:
             if self.periods and self.references:
-                prefixes = {ref.split("-")[0] for ref in self.references}
-                if any(
-                    ref.split("-")[0] in prefixes and ref not in self.references
-                    for ref in part.references
-                ):
+                # A second record may own the date even if it has a different type.
+                if set(part.references) - set(self.references):
                     return False
             available = set(part.periods)
             for value in part.periods:
                 if "-Q" in value:
                     available.update(value.split("-"))
-                if re.fullmatch(r"20\d\d-\d\d-\d\d", value):
+                if re.fullmatch(r"20\d\d-\d\d(?:-\d\d)?", value):
+                    available.add(value[:7])
                     available.add(value[:4])
             return set(self.periods) <= available
 
@@ -74,14 +72,18 @@ def understand(text: str) -> Constraints:
         except ValueError:
             periods.add("invalid-date")
     rest = DATE.sub(" ", rest)
+    for name, year in re.findall(rf"\b({MONTH}) (20\d{{2}})\b", rest):
+        number = next(i for i, month in enumerate(MONTHS, 1) if month.startswith(name))
+        periods.add(f"{year}-{number:02}")
+    rest = re.sub(rf"\b{MONTH} 20\d{{2}}\b", " ", rest)
     periods.update(
         v.upper()
-        for v in re.findall(r"\b(?:20\d{2}-\d{2}-\d{2}|20\d{2}|q[1-4])\b", rest)
+        for v in re.findall(r"\b(?:20\d{2}-\d{2}(?:-\d{2})?|20\d{2}|q[1-4])\b", rest)
     )
     for period in tuple(periods):
-        if len(period) == 10:
+        if len(period) in {7, 10} and "-Q" not in period:
             try:
-                date.fromisoformat(period)
+                date.fromisoformat(period + "-01" if len(period) == 7 else period)
             except ValueError:
                 periods.add("invalid-date")
     topics = tuple(
