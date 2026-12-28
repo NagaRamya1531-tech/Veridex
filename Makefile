@@ -338,3 +338,10 @@ claims-M41:
 	$(M07_RUN) pytest -q tests/test_claims41.py tests/test_showcase_groq.py tests/test_public_showcase.py
 
 gate-M41: gate-M40 claims-M41
+
+.PHONY: finance-M42 gate-M42
+finance-M42:
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_financial42.py tests/test_showcase_answers.py
+
+gate-M42: gate-M41 finance-M42

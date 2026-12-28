@@ -15,6 +15,7 @@ from veridex import generation
 from veridex.context import Passage
 from veridex.extraction.contracts import Email, Sheet, Word
 
+from . import financial
 from .question import horizon_balance
 
 MAX_TEXT = 65536
@@ -355,10 +356,9 @@ def _horizon(items: tuple[Passage, ...]) -> generation.Answer:
 
 
 def public_answer(question: str, items: tuple[Passage, ...]) -> generation.Answer:
-    if (
-        items
-        and all(len(p.text) <= MAX_TEXT for p in items)
-        and horizon_balance(question)
-    ):
-        return _horizon(items)
+    if items and all(len(p.text) <= MAX_TEXT for p in items):
+        if horizon_balance(question):
+            return _horizon(items)
+        if op := financial.operation(question):
+            return financial.calculate(op, _horizon(items))
     return answer(question, items)

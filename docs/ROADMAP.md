@@ -47,6 +47,7 @@ Each milestone requires explicit authorization before implementation.
 | M39 | Optional public hybrid search | [Paired retrieval results](milestones/M39.md) |
 | M40 | Hybrid context selection | [Paired coverage and tradeoffs](milestones/M40.md) |
 | M41 | Groq claim composition | [Validated multi-source answers](milestones/M41.md) |
+| M42 | Financial scenarios | [Evaluate an additional expense or compare spending against the approved budget](milestones/M42.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
