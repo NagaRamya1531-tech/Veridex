@@ -1,5 +1,9 @@
 # Changelog
 
+## M33 · Held-out answer and citation evaluation
+
+[Measured results, decisions and reproduction](docs/milestones/M33.md)
+
 ## M32 · Retrieval and context comparison
 
 [Measured results, decisions and reproduction](docs/milestones/M32.md)

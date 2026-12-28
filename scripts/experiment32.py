@@ -14,6 +14,7 @@ from tiktoken import Encoding
 from veridex.chunking.tokenizer import VOCAB_PATH, load_tokenizer
 from veridex.context import Passage, order, pack
 from veridex.corpus31 import Split, build_assets, checks, load_release
+from veridex.extraction.contracts import Page, Slide, Word
 from veridex.extraction.parsers import PARSERS
 from veridex.retrieval import Mode, rank
 
@@ -62,7 +63,20 @@ def corpus(split: Split) -> tuple[dict[str, str], list[Question]]:
                     body = next(
                         e.text
                         for e in parsed.elements
-                        if e.text and e.text != record.project
+                        if e.text
+                        and (
+                            (
+                                isinstance(e.locator, Page)
+                                and e.locator.page == 1
+                                and e.method == "native_layout"
+                            )
+                            or (
+                                isinstance(e.locator, Slide)
+                                and e.locator.slide == 1
+                                and e.locator.shape == 3
+                            )
+                            or (isinstance(e.locator, Word) and e.locator.block == 2)
+                        )
                     )
                 docs[key] = f"{record.project} | {body}"
                 cases.append(

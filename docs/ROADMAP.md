@@ -38,7 +38,7 @@ Each milestone requires explicit authorization before implementation.
 | M30 | Evidence-first product experience · verified runtime | [Readable citations, exact source fallback and UI/release gates](milestones/M30.md) |
 | M31 | Dataset and extraction engineering · verified | [Grouped original synthetic corpus, extraction benchmark and review gates](milestones/M31.md) |
 | M32 | Retrieval and context comparison | [Evidence and limits](milestones/M32.md) |
-| M33 | AI evaluation and experimentation · planned | Held-out evaluation, faithfulness, abstention, latency and cost regression |
+| M33 | Held-out answer and citation evaluation | [Evidence and limits](milestones/M33.md) |
 | M34 | Enterprise backend and security · planned | Adversarial access, prompt-injection, job and version consistency evidence |
 | M35 | Performance and reliability · planned | Isolated concurrency and resource targets; recovery and capacity evidence |
 | M36 | Portfolio release · planned | Cumulative gates, architecture decisions, hosted smoke, rollback and reviewer guide |
