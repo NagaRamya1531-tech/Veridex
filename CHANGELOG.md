@@ -1,5 +1,9 @@
 # Changelog
 
+## M40 · Evidence ranking
+
+Prefer explicit identifiers and source formats during [hybrid search](docs/milestones/M40.md).
+
 ## M39 · Optional hybrid search
 
 Compare [pretrained static embeddings and fusion](docs/milestones/M39.md) against default BM25.

@@ -23,7 +23,14 @@ from veridex.indexing import _ids_digest, _require_fresh_reads, collection
 from veridex.ingestion.contracts import Problem
 from veridex.ingestion.registry import Registry
 
-from . import private_answers, semantic, showcase_answers, showcase_groq, workspace
+from . import (
+    private_answers,
+    rerank,
+    semantic,
+    showcase_answers,
+    showcase_groq,
+    workspace,
+)
 
 logger = logging.getLogger("veridex.api")
 MAX_DOCUMENTS = 100
@@ -265,6 +272,8 @@ def assemble(
     fresh.check()
     start = monotonic()
     ranked = context.order(q.question, [lookup[h.key] for h in hits], not hybrid)
+    if hybrid:
+        ranked = rerank.focus(q.question, ranked, groups)
     if complete_scope:
         # The bounded authorized scope may contain a competing record with no
         # matching keywords. Keep ranking, then admit every verified group.

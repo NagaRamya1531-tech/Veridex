@@ -11,7 +11,9 @@ from veridex.indexing import frequencies
 from veridex.retrieval import Candidate, bm25
 
 
-def documents(texts: dict[str, str] | None = None) -> dict[str, list[Candidate]]:
+def documents(
+    texts: dict[str, str] | None = None, formats: dict[str, set[str]] | None = None
+) -> dict[str, list[Candidate]]:
     records, labels = load_release()
     docs: dict[str, list[Candidate]] = {}
     with TemporaryDirectory() as tmp:
@@ -28,6 +30,8 @@ def documents(texts: dict[str, str] | None = None) -> dict[str, list[Candidate]]
                     if e.text:
                         text.append(e.text)
                     text.extend(str(c.value) for c in e.cells if c.value is not None)
+                if formats is not None:
+                    formats[asset.id] = {e.locator.kind for e in parsed.elements}
                 if texts is not None:
                     texts[asset.id] = " ".join(text)
                 docs[record.id].append(
