@@ -15,6 +15,8 @@ from veridex import generation
 from veridex.context import Passage
 from veridex.extraction.contracts import Email, Sheet, Word
 
+from .question import horizon_balance
+
 MAX_TEXT = 65536
 IDENTIFIER = re.compile(r"\b[A-Z][A-Z0-9]*-[0-9]{3,}\b", re.I)
 MONEY = r"(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3}){0,4})(?:\.[0-9]{2})?"
@@ -296,15 +298,8 @@ def answer(question: str, items: tuple[Passage, ...]) -> generation.Answer:
     if identifier.startswith("PRJ-") and re.fullmatch(
         rf"what (?:are|is) the remaining budget and utilization for {key} in 2026-q3", q
     ):
-        reports = [
-            p
-            for p in items
-            if _word(p)
-            and "FIN-PRJ001-2026Q3" in p.text
-            and "2. Financial position" in p.text.splitlines()
-        ]
         if identifier == "PRJ-001":
-            return generation._reconcile(reports)
+            return _horizon(items)
     if re.fullmatch(
         rf"when is {key}(?: ventilation)? inspection(?: scheduled)?|when is the {key} inspection|(?:what is the )?inspection date for {key}",
         q,
@@ -346,3 +341,24 @@ def answer(question: str, items: tuple[Passage, ...]) -> generation.Answer:
             suffix=".",
         )
     return generation.MISSING
+
+
+def _horizon(items: tuple[Passage, ...]) -> generation.Answer:
+    reports = [
+        p
+        for p in items
+        if _word(p)
+        and "FIN-PRJ001-2026Q3" in p.text
+        and "2. Financial position" in p.text.splitlines()
+    ]
+    return generation._reconcile(reports)
+
+
+def public_answer(question: str, items: tuple[Passage, ...]) -> generation.Answer:
+    if (
+        items
+        and all(len(p.text) <= MAX_TEXT for p in items)
+        and horizon_balance(question)
+    ):
+        return _horizon(items)
+    return answer(question, items)

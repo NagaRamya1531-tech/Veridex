@@ -220,3 +220,5 @@ jobs:
           include-hidden-files: true
           path: .veridex/m37.json
           if-no-files-found: error
+      - name: Verify M38 question constraints without live inference
+        run: make questions-M38
