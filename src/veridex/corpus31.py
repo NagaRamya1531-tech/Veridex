@@ -215,6 +215,8 @@ def build_assets(record: Record, root: Path) -> list[Asset]:
     _stable_zip(path)
     deck = importlib.import_module("pptx").Presentation()
     deck.core_properties.created = stamp
+    deck.core_properties.last_modified_by = "Veridex"
+    deck.core_properties.author = "Veridex"
     deck.core_properties.modified = stamp
     slide = deck.slides.add_slide(deck.slide_layouts[5])
     slide.shapes.title.text = record.project
@@ -307,8 +309,12 @@ def checks(asset: Asset, result: Extraction, label: Label) -> dict[str, bool]:
             "ocr" if kind == "contract-scan" else "native_layout",
         )
         other = label.current_notice if kind == "prior-contract" else label.prior_notice
-        outcome["other_version_absent"] = not _text(
-            result, f"Termination notice: {other}.", Page, 1
+        outcome["other_version_absent"] = not any(
+            re.search(
+                r"(?<!\w)" + re.escape(other) + r"(?!\w)",
+                " ".join((e.text or "").split()),
+            )
+            for e in result.elements
         )
     elif kind == "approval-sheet":
         # The sheet extent includes the hidden row, but extracted cells must

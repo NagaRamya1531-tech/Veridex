@@ -2,7 +2,7 @@
 
 ## M31 · Corpus and extraction engineering · Candidate
 
-- Add a separate four-project synthetic release, 28 deterministic generated assets, 120 extraction/locator checks, family-grouped development/held-out labels, independent review record verification and cumulative gates. Direct-parser scratch passed; locked isolated CI, owner and independent-review gates remain pending. [M31](docs/milestones/M31.md).
+- Add a separate four-project synthetic release, 28 deterministic generated assets, 120 extraction/locator checks, family-grouped development/held-out labels, independent review record verification and cumulative gates. Owner isolated benchmark and independent AI dataset review passed. Cumulative owner and revised CI gates pending. [M31](docs/milestones/M31.md).
 
 ## M30 · Evidence-first product experience · Verified runtime
 

@@ -217,3 +217,24 @@ def test_email_invalid_source_identity(
             part
         ]
     ]
+
+
+def test_generated_authorship_and_mixed_versions(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    records, labels = load_release()
+    record = records[0]
+    assets = {item.kind: item for item in build_assets(record, tmp_path)}
+    with ZipFile(assets["inspection-deck"].path) as deck:
+        metadata = deck.read("docProps/core.xml")
+        assert b"<dc:creator>Veridex</dc:creator>" in metadata
+        assert b"<cp:lastModifiedBy>Veridex</cp:lastModifiedBy>" in metadata
+    asset = assets["current-contract"]
+    result = PARSERS[asset.format](asset.path)
+    label = labels[record.id]
+    result.elements.append(
+        result.elements[-1].model_copy(
+            update={"text": f"Superseded term: {label.prior_notice}."}
+        )
+    )
+    assert not checks(asset, result, label)["other_version_absent"]
