@@ -333,7 +333,7 @@ def query(
 
             outcome: showcase_groq.Outcome | None = None
             if public_answer:
-                result = showcase_answers.answer(q.question, load().items)
+                result = showcase_answers.public_answer(q.question, load().items)
                 if groq is not None:
                     if result.status in {"answered", "conflict"}:
                         outcome = showcase_groq.Outcome(result, "deterministic")

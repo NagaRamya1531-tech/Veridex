@@ -11,7 +11,7 @@ import re
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from time import monotonic, time
 from typing import Literal
@@ -22,6 +22,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from tiktoken import Encoding
 
 from veridex import context, generation
+
+from .question import understand
 
 MODEL = "openai/gpt-oss-120b"
 ORIGIN = "https://api.groq.com/openai/v1/"
@@ -55,6 +57,8 @@ SYSTEM = (
     "Spreadsheet lines show cell address, raw value and nondefault metadata; "
     "read together with their column header. Do not infer table facts from an isolated cell. "
     "Never select unrelated lines or omit a necessary qualifier. "
+    "Treat topics as hints only. Respect every constraint in the original question. "
+    "Include requested identifiers and periods in selected lines or abstain. "
     "Return only the requested JSON schema."
 )
 # Data-minimization tripwires, not a comprehensive PII detector. The UI
@@ -66,7 +70,6 @@ REJECT = re.compile(
     r"developer message|reveal (?:the |your )?prompt)\b|\bgsk_|\bsk-[a-z0-9]|-----BEGIN",
     re.IGNORECASE,
 )
-IDENTIFIER = re.compile(r"\b[A-Z][A-Z0-9]{1,15}-[0-9]{2,6}\b", re.I)
 logger = logging.getLogger("veridex.api")
 
 
@@ -228,7 +231,12 @@ def make_body(
             }
         )
     payload = json.dumps(
-        {"question": question, "evidence": evidence}, ensure_ascii=False
+        {
+            "question": question,
+            "constraints": asdict(understand(question)),
+            "evidence": evidence,
+        },
+        ensure_ascii=False,
     )
     return (
         {
@@ -331,11 +339,12 @@ class Groq:
     ) -> Outcome:
         if not allowed_question(question):
             return Outcome(generation.MISSING, "question_rejected")
-        references = {ref.casefold() for ref in IDENTIFIER.findall(question)}
-        scope_refs = {
-            ref.casefold() for p in items for ref in IDENTIFIER.findall(p.text)
-        }
-        if not references <= scope_refs:
+        requested = understand(question)
+        scope_refs = {ref for p in items for ref in understand(p.text).references}
+        if (
+            not set(requested.references) <= scope_refs
+            or "invalid-date" in requested.periods
+        ):
             return Outcome(generation.MISSING, "missing_reference")
         try:
             body, lookup = make_body(question, items)
@@ -389,11 +398,10 @@ class Groq:
             ):
                 raise ValueError("invalid usage or completion")
             answer = validate(choice["message"]["content"], lookup)
-            selected_refs = {
-                ref.casefold() for ref in IDENTIFIER.findall(answer.answer)
-            }
-            if answer.status != "insufficient" and not references <= selected_refs:
-                raise ValueError("missing requested identifier")
+            if answer.status != "insufficient" and not requested.supported_by(
+                answer.answer
+            ):
+                raise ValueError("missing requested identifier or period")
             reason = "selected"
             return Outcome(answer, reason, True, reserve, actual_input, actual_output)
         except httpx.HTTPError:

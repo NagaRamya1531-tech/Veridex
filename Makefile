@@ -304,3 +304,11 @@ experiment-M37:
 	$(M07_RUN) python scripts/experiment37.py
 
 gate-M37: gate-M36 experiment-M37
+
+.PHONY: questions-M38 gate-M38
+questions-M38:
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_question38.py tests/test_showcase_groq.py tests/test_showcase_answers.py tests/test_private_answers.py
+
+# Groq Free owner qualification is separate and never runs on Actions.
+gate-M38: gate-M37 questions-M38

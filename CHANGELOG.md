@@ -1,5 +1,9 @@
 # Changelog
 
+## M38 · Question understanding candidate
+
+Recognize additional Horizon budget questions and [validate Groq evidence constraints](docs/milestones/M38.md).
+
 ## M37 · Question benchmark
 
 Freeze 200 project-scoped questions and measure [development retrieval](docs/milestones/M37.md).
