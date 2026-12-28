@@ -243,3 +243,5 @@ jobs:
         run: make claims-M41
       - name: Verify M42 Financial scenarios
         run: make finance-M42
+      - name: Verify M43 Contextual follow-ups
+        run: make conversation-M43

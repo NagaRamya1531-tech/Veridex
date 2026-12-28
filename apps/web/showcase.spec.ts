@@ -419,3 +419,67 @@ test("hybrid evidence search is explicitly selected", async ({ page }) => {
   });
   await expect(page.locator(".showcase-citation").first()).toBeVisible();
 });
+
+import { expand, subject } from "./src/follow-up";
+
+test("follow-up expansion never overrides explicit constraints", () => {
+  const budget = subject("PRJ-001 2026-Q3 remaining USD 1.00");
+  expect(expand(budget, "What if we spend another $500,000?")).toBe(
+    "What if we spend another $500,000 for PRJ-001 in 2026-Q3?",
+  );
+  expect(expand(budget, "What percentage remains in Q2?")).toBeUndefined();
+  expect(
+    expand(subject("CTR-044 supplier: Acme"), "What notice does it require?"),
+  ).toBe("What notice does CTR-044 require?");
+  expect(expand("CTR-044", "Who supplies CTR-123?")).toBeUndefined();
+  expect(expand(undefined, "When was it approved?")).toBeUndefined();
+});
+
+test("follow-up sends one visible question and forgets unavailable evidence", async ({
+  page,
+}) => {
+  const sent: unknown[] = [];
+  await page.route("**/v1/showcase/answer", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({
+      json:
+        sent.length === 1
+          ? {
+              status: "answered",
+              text: "CR-017 approved amount: USD 20.00",
+              sources: [
+                {
+                  id: "a",
+                  title: "Change log",
+                  excerpt: "Approved",
+                  locator: "A1",
+                  ordinal: 1,
+                },
+              ],
+            }
+          : { status: "insufficient", text: "No evidence", sources: [] },
+    });
+  });
+  await page.goto(process.env.SHOWCASE_URL! + "/showcase");
+  await page
+    .getByRole("button", { name: "Ask a question", exact: true })
+    .click();
+  const input = page.getByLabel("Question or keywords");
+  await input.fill("What is the approved amount for CR-017?");
+  const ask = page
+    .locator(".showcase-search")
+    .getByRole("button", { name: "Ask Veridex" });
+  await ask.click();
+  await page.getByRole("button", { name: "Try a follow-up" }).click();
+  await expect(
+    page.getByText("Will ask “When was CR-017 approved?”"),
+  ).toBeVisible();
+  await ask.click();
+  await expect(
+    page.getByText("Insufficient evidence", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Clear context" })).toHaveCount(
+    0,
+  );
+  expect(sent[1]).toEqual({ question: "When was CR-017 approved?" });
+});

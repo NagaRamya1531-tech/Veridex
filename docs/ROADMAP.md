@@ -53,3 +53,4 @@ Each milestone requires explicit authorization before implementation.
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
 contracts can support it. Use measured results and documented tradeoffs to
 decide which capabilities to expand.
+| M43 | Contextual follow-ups | [Preview a scoped follow-up before sending a fresh question](milestones/M43.md) |

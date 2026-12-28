@@ -1817,3 +1817,28 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+
+.follow-up {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #eef7f4;
+  color: #15584b;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.follow-up span {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+.follow-up button {
+  color: inherit;
+  background: white;
+  border: 1px solid #8cb6ab;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+}
