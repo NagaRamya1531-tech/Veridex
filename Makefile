@@ -264,3 +264,11 @@ experiment-M32:
 
 gate-M32: gate-M31 review-M31 experiment-M32
 	@echo "M32 OWNER GATE PASSED"
+
+.PHONY: experiment-M33 gate-M33
+experiment-M33:
+	$(M07_RUN) mypy src scripts/experiment33.py
+	$(M07_RUN) python scripts/experiment33.py
+
+gate-M33: gate-M32 experiment-M33
+	@echo "M33 OWNER GATE PASSED"
