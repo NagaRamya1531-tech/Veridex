@@ -264,7 +264,7 @@ test("AI research requires consent, releases exact current evidence and works on
     "MS-123 Project handover is due December 31, 2026.",
   );
   expect(calls).toBe(1);
-  await page.locator(".showcase-citation").first().click();
+  await answer.getByRole("button", { name: /Verify claim 1/ }).click();
   const desktopPreview = page.getByRole("complementary", {
     name: "Source preview",
   });

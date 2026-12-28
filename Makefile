@@ -331,3 +331,10 @@ experiment-M40:
 	$(M07_RUN) python scripts/experiment40.py
 
 gate-M40: gate-M39 experiment-M40
+
+.PHONY: claims-M41 gate-M41
+claims-M41:
+	$(M07_RUN) mypy src scripts/evaluate_showcase_groq.py
+	$(M07_RUN) pytest -q tests/test_claims41.py tests/test_showcase_groq.py tests/test_public_showcase.py
+
+gate-M41: gate-M40 claims-M41

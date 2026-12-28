@@ -37,6 +37,7 @@ type Mode = "answer" | "query" | "generate";
 type ShowcaseResult = Result & {
   method?: "model" | "extractive" | "unavailable";
   reason?: string;
+  claims?: { source_id: string; focus: string; support: string }[];
 };
 
 const aiNotices: Record<string, string> = {
@@ -959,7 +960,43 @@ export function Showcase() {
                     </h2>
                     <span>{(elapsed / 1000).toFixed(1)} s</span>
                   </div>
-                  <p>{result.text || "No supported answer was found."}</p>
+                  {result.method === "model" && result.claims?.length ? (
+                    <ol className="showcase-claims">
+                      {result.claims.map((claim, i) => {
+                        const source = result.sources.find(
+                          (s) => s.id === claim.source_id,
+                        );
+                        return (
+                          <li key={claim.source_id}>
+                            <p>
+                              {claim.support.split("\n").map((line, j) => (
+                                <span key={j}>
+                                  {line === claim.focus ? (
+                                    <strong>{line}</strong>
+                                  ) : (
+                                    line
+                                  )}
+                                </span>
+                              ))}
+                            </p>
+                            {source && (
+                              <button
+                                type="button"
+                                className="showcase-subtle-button"
+                                disabled={previewBusy}
+                                onClick={() => void openSource(source)}
+                              >
+                                Verify claim {i + 1} ·{" "}
+                                {displayTitle(source.title)}
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : (
+                    <p>{result.text || "No supported answer was found."}</p>
+                  )}
                   {result.status === "answered" && (
                     <small>
                       {result.method === "model"

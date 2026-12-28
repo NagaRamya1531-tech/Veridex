@@ -46,6 +46,7 @@ Each milestone requires explicit authorization before implementation.
 | M38 | Question understanding | [Scope, provider checks and limits](milestones/M38.md) |
 | M39 | Optional public hybrid search | [Paired retrieval results](milestones/M39.md) |
 | M40 | Hybrid context selection | [Paired coverage and tradeoffs](milestones/M40.md) |
+| M41 | Groq claim composition | [Validated multi-source answers](milestones/M41.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

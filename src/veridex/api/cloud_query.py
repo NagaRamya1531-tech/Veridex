@@ -301,6 +301,40 @@ class Fresh:
             raise Problem(404, "target_unavailable")
 
 
+def cited_claims(
+    answer: generation.Answer, sources: list[workspace.Source]
+) -> list[workspace.CitedClaim]:
+    if answer.status == "insufficient":
+        if answer.sources or answer.claims or sources or answer.answer:
+            raise ValueError("unexpected abstention evidence")
+        return []
+    if not answer.claims or answer.status not in ("answered", "conflict"):
+        raise ValueError("missing grounded claims")
+    output = []
+    for claim, passage, source in zip(
+        answer.claims, answer.sources, sources, strict=True
+    ):
+        lines = passage.text.splitlines()
+        if (
+            not isinstance(claim, showcase_groq.SelectedClaim)
+            or claim.evidence_id != passage.key
+            or not passage.anchor
+            or source.id != f"{passage.anchor.document}.{passage.key}"
+            or not 1 <= claim.first <= claim.focus <= claim.last <= len(lines)
+            or claim.quote != lines[claim.focus - 1]
+        ):
+            raise ValueError("unverified claim")
+        excerpt = "\n".join(lines[claim.first - 1 : claim.last])
+        output.append(
+            workspace.CitedClaim(
+                source_id=source.id, focus=claim.quote, support=excerpt
+            )
+        )
+    if answer.answer != "\n\n".join(c.support for c in output):
+        raise ValueError("unverified composition")
+    return output
+
+
 def query(
     registry: Registry,
     actor: UUID,
@@ -406,6 +440,9 @@ def query(
                         else "unavailable"
                     ),
                     reason=outcome.reason,
+                    claims=cited_claims(result, sources)
+                    if outcome.reason == "selected"
+                    else [],
                 )
         ok = True
         return response

@@ -40,7 +40,14 @@ class Result(BaseModel):
     sources: list[Source]
 
 
+class CitedClaim(BaseModel):
+    source_id: str
+    focus: str
+    support: str
+
+
 class AIResult(Result):
+    claims: list[CitedClaim] = Field(default_factory=list, max_length=4)
     method: Literal["model", "extractive", "unavailable"]
     reason: Literal[
         "selected",

@@ -1,5 +1,9 @@
 # Changelog
 
+## M41 · Claim citations
+
+Link [Groq-selected claims](docs/milestones/M41.md) to their supporting passages with the original qualifications visible.
+
 ## M40 · Evidence ranking
 
 Prefer explicit identifiers and source formats during [hybrid search](docs/milestones/M40.md).
