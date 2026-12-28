@@ -104,3 +104,116 @@ def test_review_record_binds_exact_versions(tmp_path: Path) -> None:
     (tmp_path / "extraction-labels.json").write_text("changed")
     with pytest.raises(ValueError):
         verify(review, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "field,bad_value",
+    [
+        ("current_notice", "0 calendar days"),
+        ("prior_notice", "5 calendar days"),
+        ("inspection", "March 12, 202"),
+        ("handover", "April 16, 202"),
+        ("budget", 1),
+        ("status", "Pending"),
+        ("record", "ALD-418"),
+    ],
+)
+def test_release_rejects_mislabeled_source(
+    tmp_path: Path, field: str, bad_value: str | int
+) -> None:
+    copy_release(tmp_path)
+    path = tmp_path / "extraction-labels.json"
+    data = json.loads(path.read_text())
+    data["groups"][0][field] = bad_value
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="source and label mismatch"):
+        load_release(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "kind,field,bad_value,check",
+    [
+        ("current-contract", "current_notice", "0 calendar days", "notice_page"),
+        ("prior-contract", "prior_notice", "5 calendar days", "notice_page"),
+        ("inspection-deck", "inspection", "March 12, 202", "inspection_slide"),
+        ("handover-report", "handover", "April 16, 202", "handover_paragraph"),
+        ("inspection-mail", "inspection", "March 12, 202", "message_body"),
+        ("inspection-mail", "current_notice", "0 calendar days", "attachment_page"),
+    ],
+)
+def test_complete_field_not_substring(
+    tmp_path: Path, kind: str, field: str, bad_value: str, check: str
+) -> None:
+    records, labels = load_release()
+    record = records[0]
+    asset = next(a for a in build_assets(record, tmp_path) if a.kind == kind)
+    result = PARSERS[asset.format](asset.path)
+    label = labels[record.id]
+    assert all(checks(asset, result, label).values())
+    assert not checks(asset, result, label.model_copy(update={field: bad_value}))[check]
+
+
+@pytest.mark.parametrize(
+    "mutation", ["range", "coordinate", "duplicate", "hidden", "wrong_sheet"]
+)
+def test_sheet_invalid_source_coordinates(tmp_path: Path, mutation: str) -> None:
+    from veridex.extraction.contracts import Sheet
+
+    records, labels = load_release()
+    record = records[0]
+    asset = next(
+        a for a in build_assets(record, tmp_path) if a.kind == "approval-sheet"
+    )
+    result = PARSERS[asset.format](asset.path)
+    assert all(checks(asset, result, labels[record.id]).values())
+    element = next(e for e in result.elements if e.cells)
+    assert isinstance(element.locator, Sheet)
+    if mutation == "range":
+        element.locator.range = "Z99:Z100"
+    elif mutation == "coordinate":
+        element.cells[0].row = 2
+    elif mutation == "duplicate":
+        element.cells.append(element.cells[0].model_copy())
+    elif mutation == "hidden":
+        element.cells[0].address = "A3"
+        element.cells[0].row = 3
+    else:
+        element.locator.sheet = "Other"
+    assert not checks(asset, result, labels[record.id])["locator_kind"]
+
+
+@pytest.mark.parametrize(
+    "part,field,bad_value",
+    [
+        ("1.1", "message_id", "<other-inspection@meridian.example.invalid>"),
+        ("1.1", "thread_id", "<other-inspection@meridian.example.invalid>"),
+        ("1.1", "part", "1.99"),
+        ("1.2", "message_id", "<other-inspection@meridian.example.invalid>"),
+        ("1.2", "thread_id", "<other-inspection@meridian.example.invalid>"),
+        ("1.2", "part", "1.98"),
+        ("1.2", "filename", "other.pdf"),
+        ("headers", "thread_id", "<other-inspection@meridian.example.invalid>"),
+    ],
+)
+def test_email_invalid_source_identity(
+    tmp_path: Path, part: str, field: str, bad_value: str
+) -> None:
+    from veridex.extraction.contracts import Email
+
+    records, labels = load_release()
+    record = records[0]
+    asset = next(
+        a for a in build_assets(record, tmp_path) if a.kind == "inspection-mail"
+    )
+    result = PARSERS[asset.format](asset.path)
+    assert all(checks(asset, result, labels[record.id]).values())
+    for element in result.elements:
+        if isinstance(element.locator, Email) and element.locator.part == part:
+            setattr(element.locator, field, bad_value)
+    outcome = checks(asset, result, labels[record.id])
+    assert not outcome["locator_kind"]
+    assert not outcome[
+        {"headers": "message_header", "1.1": "message_body", "1.2": "attachment_page"}[
+            part
+        ]
+    ]

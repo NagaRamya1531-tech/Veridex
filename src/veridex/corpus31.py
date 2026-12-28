@@ -103,6 +103,17 @@ def load_release(root: Path = RELEASE) -> tuple[list[Record], dict[str, Label]]:
             or record.prior_notice == record.current_notice
         ):
             raise ValueError("group split or version mismatch")
+        label = lookup[record.id]
+        if (
+            label.prior_notice != f"{record.prior_notice} calendar days"
+            or label.current_notice != f"{record.current_notice} calendar days"
+            or label.budget != record.budget
+            or label.status != record.status
+            or label.handover != record.handover
+            or label.inspection != record.inspection
+            or label.record != record.record
+        ):
+            raise ValueError("source and label mismatch")
         for value in (record.handover, record.inspection):
             datetime.strptime(value, "%B %d, %Y")
     return records, lookup
@@ -238,6 +249,10 @@ def build_assets(record: Record, root: Path) -> list[Asset]:
     return assets
 
 
+def _field_matches(text: str | None, expected: str) -> bool:
+    return " ".join((text or "").split()) == " ".join(expected.split())
+
+
 def _text(
     result: Extraction,
     expected: str,
@@ -261,7 +276,7 @@ def _text(
         if (
             actual_index == index
             and (method is None or element.method == method)
-            and expected in " ".join((element.text or "").split())
+            and _field_matches(element.text, expected)
         ):
             return True
     return False
@@ -286,20 +301,44 @@ def checks(asset: Asset, result: Extraction, label: Label) -> dict[str, bool]:
         )
         outcome["notice_page"] = _text(
             result,
-            expected,
+            f"Termination notice: {expected}.",
             Page,
             1,
             "ocr" if kind == "contract-scan" else "native_layout",
         )
         other = label.current_notice if kind == "prior-contract" else label.prior_notice
-        outcome["other_version_absent"] = not _text(result, other, Page, 1)
+        outcome["other_version_absent"] = not _text(
+            result, f"Termination notice: {other}.", Page, 1
+        )
     elif kind == "approval-sheet":
-        cells = {
-            c.address: c
-            for e in result.elements
-            if isinstance(e.locator, Sheet) and e.locator.sheet == "Approvals"
-            for c in e.cells
+        # The sheet extent includes the hidden row, but extracted cells must
+        # cover precisely the visible fixture coordinates, without duplicates.
+        entries = [c for e in result.elements for c in e.cells]
+        cells = {c.address: c for c in entries}
+        expected_coordinates = {
+            f"{letter}{row}": (row, column)
+            for row in (1, 2)
+            for column, letter in enumerate("ABCD", 1)
         }
+        outcome["locator_kind"] = (
+            outcome["locator_kind"]
+            and all(
+                isinstance(e.locator, Sheet)
+                and e.locator.sheet == "Approvals"
+                and e.locator.range == "A1:D3"
+                for e in result.elements
+            )
+            and (
+                len(entries) == len(expected_coordinates)
+                and set(cells) == set(expected_coordinates)
+                and all(
+                    address in cells
+                    and (cells[address].row, cells[address].column) == position
+                    and cells[address].row_span == cells[address].column_span == 1
+                    for address, position in expected_coordinates.items()
+                )
+            )
+        )
         amount = cells.get("B2")
         formula = cells.get("D2")
         outcome.update(
@@ -318,30 +357,59 @@ def checks(asset: Asset, result: Extraction, label: Label) -> dict[str, bool]:
             }
         )
     elif kind == "inspection-deck":
-        outcome["inspection_slide"] = _text(result, label.inspection, Slide, 1)
+        outcome["inspection_slide"] = _text(
+            result, f"Inspection date: {label.inspection}", Slide, 1
+        )
     elif kind == "handover-report":
-        outcome["handover_paragraph"] = _text(result, label.handover, Word, 2)
+        outcome["handover_paragraph"] = _text(
+            result, f"Handover date: {label.handover}", Word, 2
+        )
     elif kind == "inspection-mail":
+        identity = f"<{label.id}-inspection@meridian.example.invalid>"
+        outcome["locator_kind"] = outcome["locator_kind"] and all(
+            isinstance(e.locator, Email)
+            and e.locator.message_id == identity
+            and e.locator.thread_id == identity
+            and (
+                (
+                    e.locator.part in {"headers", "1.1"}
+                    and e.locator.filename is None
+                    and e.locator.attachment_anchor is None
+                )
+                or (
+                    e.locator.part == "1.2"
+                    and e.locator.filename == "current-contract.pdf"
+                    and isinstance(e.locator.attachment_anchor, Page)
+                    and e.locator.attachment_anchor.page == 1
+                )
+            )
+            for e in result.elements
+        )
         outcome["message_header"] = any(
             isinstance(e.locator, Email)
             and e.locator.part == "headers"
-            and e.locator.message_id
-            == f"<{label.id}-inspection@meridian.example.invalid>"
+            and e.locator.message_id == identity
+            and e.locator.thread_id == identity
             for e in result.elements
         )
         outcome["message_body"] = any(
             isinstance(e.locator, Email)
+            and e.locator.message_id == identity
+            and e.locator.thread_id == identity
             and e.locator.filename is None
-            and e.locator.part != "headers"
-            and label.inspection in (e.text or "")
+            and e.locator.part == "1.1"
+            and _field_matches(e.text, f"Inspection date: {label.inspection}")
             for e in result.elements
         )
         outcome["attachment_page"] = any(
             isinstance(e.locator, Email)
+            and e.locator.message_id == identity
+            and e.locator.thread_id == identity
+            and e.locator.part == "1.2"
             and e.locator.filename == "current-contract.pdf"
             and isinstance(e.locator.attachment_anchor, Page)
             and e.locator.attachment_anchor.page == 1
-            and label.current_notice in (e.text or "")
+            and _field_matches(e.text, f"Termination notice: {label.current_notice}.")
             for e in result.elements
         )
     else:
