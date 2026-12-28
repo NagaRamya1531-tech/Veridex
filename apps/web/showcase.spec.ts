@@ -439,6 +439,15 @@ test("follow-up sends one visible question and forgets unavailable evidence", as
   page,
 }) => {
   const sent: unknown[] = [];
+  await page.route("**/v1/showcase", (route) =>
+    route.fulfill({
+      json: {
+        documents: [{ title: "Change log", version: 1, passages: 1 }],
+        passage_count: 1,
+        ai_available: true,
+      },
+    }),
+  );
   await page.route("**/v1/showcase/answer", async (route) => {
     sent.push(route.request().postDataJSON());
     await route.fulfill({
