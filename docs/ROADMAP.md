@@ -36,8 +36,8 @@ Each milestone requires explicit authorization before implementation.
 | M28 | Evaluation and observability · verified | [Exact owner/CI, live trace correlation, responsive UI, hosted provider, authorization and restart regression](milestones/M28.md) |
 | M29 | Final portfolio release · verified runtime | [Exact owner/CI, rollback and roll-forward, live smoke, limitations and reviewer walkthrough](milestones/M29.md) |
 | M30 | Evidence-first product experience · verified runtime | [Readable citations, exact source fallback and UI/release gates](milestones/M30.md) |
-| M31 | Dataset and extraction engineering · candidate | [Grouped original synthetic corpus, extraction benchmark and review gates](milestones/M31.md) |
-| M32 | Retrieval and context experiments · planned | Compare baselines and promote only measured improvements |
+| M31 | Dataset and extraction engineering · verified | [Grouped original synthetic corpus, extraction benchmark and review gates](milestones/M31.md) |
+| M32 | Retrieval and context comparison | [Evidence and limits](milestones/M32.md) |
 | M33 | AI evaluation and experimentation · planned | Held-out evaluation, faithfulness, abstention, latency and cost regression |
 | M34 | Enterprise backend and security · planned | Adversarial access, prompt-injection, job and version consistency evidence |
 | M35 | Performance and reliability · planned | Isolated concurrency and resource targets; recovery and capacity evidence |
