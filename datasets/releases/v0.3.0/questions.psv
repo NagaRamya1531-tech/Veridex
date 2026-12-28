@@ -1,0 +1,102 @@
+direct|deck|When is the inspection on the {p} slide?|Which day does the presentation reserve for inspecting {p}?
+direct|mail|What date does the inspection email give for {p}?|Check the message body for {p}. On what date is the inspection scheduled?
+direct|handover|When does the report say {p} will be handed over?|I'm arranging the transfer of {p}. What day is listed for handover?
+direct|record|Which record ID is visible in the {p} approvals sheet?|Find the reference code in the visible data row for {p}.
+direct|status|What's the approval status of {r}?|How is {r} marked in the status column?
+direct|deck|Look up the inspection milestone for {p} in the deck.|Which date should I calendar for {p} according to slide one?
+direct|mail|From the {p} email, tell me the inspection date.|When is the site check mentioned in the {p} correspondence?
+direct|handover|What's the handover date for {p}?|Find the scheduled transfer date in the {p} handover report.
+direct|amount|How much is listed against {r} in dollars?|What sum appears beside {r} in the approvals workbook?
+direct|status|Show me how {r} is classified on the approvals tab.|Read back the decision status recorded against {r}.
+direct|deck|Which inspection date appears on slide 1 for {p}?|I lost the slides for {p}. When did they say the inspection would be?
+direct|mail|Read the date of inspection from the {p} message body.|What day does the coordinator give for inspecting {p} in the email?
+direct|handover|Give me the date in the {p} handover paragraph.|When is {p} due to change hands per the report?
+direct|record|Read the visible record number from the {p} workbook.|What's the code in A2 for {p}?
+direct|status|Tell me the current sheet status for {r}.|I need the exact status label next to {r}.
+direct|deck|What inspection date did the {p} presentation show?|Use the {p} deck to answer when the inspection is scheduled.
+direct|mail|Which inspection day was communicated by email for {p}?|Pick out the date of the {p} inspection from the coordinator's note.
+direct|handover|What is the reported handover day at {p}?|For {p}, on what date does the report schedule handover?
+direct|amount|Look up the USD amount for {r}.|How many dollars are recorded for {r}?
+direct|record|What identifier does the approvals row use for {p}?|I know the project is {p}. Which visible record should I quote?
+legal|notice|What's the current termination notice for {p} in the native contract?|How far ahead must notice be given to end the latest {p} contract per the original digital PDF?
+legal|notice|Under version 2 of the native {p} contract, how long is termination notice?|How many calendar days does the current digital agreement for {p} specify for termination?
+legal|attachment|What notice period is in the PDF attached to the {p} email?|Read the enclosure to the {p} message. How long is the termination window?
+legal|attachment|Check the {p} email attachment for the notice requirement.|If I rely on the contract enclosed with the {p} email, how much notice is needed?
+legal|notice|How much notice does the current native {p} agreement require?|Find the termination lead time in the active digital contract for {p}.
+legal|notice|Read the notice duration in the latest native PDF for {p}.|For {p}, quote the time required to terminate under the current digital agreement.
+legal|attachment|How many days of notice are in the {p} message attachment?|What's the termination period per the contract sent by email for {p}?
+legal|attachment|What is the termination notice in the attached {p} contract?|Look at the attachment rather than the body of the {p} email. How long is notice?
+legal|notice|Which notice period applies in the current digital contract for {p}?|I need to end the {p} agreement. How many days does the native v2 file stipulate?
+legal|notice|Give the notice term from {p}'s current native agreement.|What's the required warning period for termination in the latest digital {p} PDF?
+legal|attachment|Read the notice length from the PDF in the {p} email.|Under the emailed terms for {p}, how far in advance must termination be announced?
+legal|attachment|What termination term does the {p} inspection email attachment give in days?|According to the enclosure in the {p} correspondence, how long must notice run?
+legal|notice|Look up termination notice on page one of the current native {p} contract.|Count the required calendar days of notice in the active digital PDF for {p}.
+legal|notice|What's the termination period in {p}'s native contract v2?|Use the digital original for the current {p} agreement. What length of notice applies?
+legal|attachment|Find the notice period in the {p} contract attached to the inspection message.|How many days does the PDF sent with the {p} inspection note require for termination?
+table|amount|What amount does B2 show for {r}, with currency?|What's the monetary figure in the second column for {r}?
+table|status|Read C2 in the {p} workbook.|Which status appears in column C beside {r}?
+table|amount,status|Give amount and status from the sheet for {r}.|Find {r} and tell me both the recorded sum and where approval stands.
+table|record,amount|What's the record ID and USD amount in the {p} sheet?|From the {p} workbook, pair the visible reference with its dollar value.
+table|record,status|Return the visible record and status in the {p} table.|Which entry is shown in the {p} workbook and how is it marked?
+table|amount|What is the value of Approvals B2 for {p} in USD?|Read the sum under Amount USD in the visible {p} row.
+table|status|How is {r} marked on the Approvals sheet?|What does the third cell of the {r} data row say?
+table|record,amount,status|List record, amount and status for the visible {p} row.|What are the first three entries in row two of the {p} sheet, with currency?
+table|record|What record appears under the first column header for {p}?|Get the reference in Approvals A2 for {p}.
+table|amount,status|Read the amount and status columns for {r}.|How much is entered for {r} and what's the current approval state?
+table|amount|Show the dollar figure for the visible {p} entry.|Extract the value with units from B2 of the {p} workbook.
+table|status|What's in the status cell for {r}?|Give the disposition exactly as written on the {r} spreadsheet row.
+table|record,amount|On the {p} sheet, read A2 and B2 with currency.|Which record is in the visible {p} row and how much money does it list?
+table|record,status|Read A2 and C2 for {p}.|Name the visible {p} entry and the status it carries.
+table|amount,status|Show B2 with units and C2 in the {p} workbook.|What amount and approval state are paired on the {r} row?
+multi-document|deck,handover|What are the inspection and handover dates in the {p} deck and report?|Use the presentation and report to give both milestones for {p}.
+multi-document|mail,notice|Give the emailed inspection date and native v2 contract notice for {p}.|When is {p} inspected per the email and how much notice does its current digital contract specify?
+multi-document|amount,handover|What's the {p} workbook amount and reported handover date?|Pair the {p} dollar figure with the date it changes hands.
+multi-document|status,deck|Give the sheet status and slide inspection date for {p}.|Check the workbook and presentation for {p}. Where does approval stand and when is inspection?
+multi-document|notice,handover|What is the current native notice period and handover date for {p}?|For {p}, give the lead time in the current digital agreement and the transfer date in the report.
+multi-document|deck,mail|List the {p} inspection date from both slides and email with both sources.|Which dates do the {p} deck and email each give for inspection?
+multi-document|notice,amount|Find the active digital contract notice and workbook amount for {p}.|How many days of notice are in the current native {p} PDF and how many dollars are in the sheet?
+multi-document|mail,handover|What dates are given for inspection by email and handover by report for {p}?|From the {p} correspondence and report, give the inspection and transfer dates.
+multi-document|status,handover|Show the {p} approval status and handover date.|Where does approval stand for {p} and when is the handover scheduled?
+multi-document|record,deck|Give the {p} record code and slide inspection date.|Read the identifier from the {p} spreadsheet and the date from its inspection deck.
+multi-document|notice,scan|Give termination notice from both the current native and scanned {p} contracts.|How many days of notice do the digital original and the scan each specify for {p} in version two?
+multi-document|amount,mail|Find the dollar amount and emailed inspection date for {p}.|Give me the sum in the {p} sheet together with the inspection date from the message.
+multi-document|deck,handover|Using the slides and report, list inspection then handover for {p}.|
+numerical|half|What's half the listed amount for {r}?|If we split the {r} amount equally between two teams, how much does each get?
+numerical|tenth|Compute 10% of the workbook amount for {r}.|What would a tenth of the {r} sum be in dollars?
+numerical|less|Subtract USD 10000 from the {r} figure.|What remains after taking ten thousand dollars out of the amount shown for {r}?
+numerical|plus|Add USD 5000 to the amount for {r}.|How much would the figure for {r} become with another five thousand dollars?
+numerical|gap|How many calendar days elapse from slide inspection to reported handover for {p}?|Compute the date difference in days from the {p} inspection deck date to the handover report date.
+numerical|half|Divide the {r} figure by two.|What is 50 percent of the sum listed for {r}?
+numerical|tenth|Find a 10 percent share of {r}'s listed sum.|How many dollars would one tenth of the amount entered for {r} represent?
+numerical|less|Deduct ten thousand dollars from the amount on row two for {p}.|If the {r} entry fell by USD 10,000, what would its new value be?
+numerical|plus|Increase the {r} sheet amount by USD 5,000.|What is five thousand dollars more than the sum recorded against {r}?
+numerical|gap|Subtract the {p} deck inspection date from the report handover date in days.|What's the elapsed calendar-day gap between inspection on the slides and handover in the {p} report?
+version|prior|What notice was required in the prior {p} contract?|Before revision two, how many days of notice did {p} require?
+version|prior,notice|List termination notice in {p} native v1 and v2.|For {p}, give the old and new notice periods from both digital contracts.
+version|increase|How many more days of notice does native v2 require than v1 for {p}?|Compute the change in required notice in calendar days between the two digital {p} contracts.
+version|prior|Look up the termination notice for {p} in version one.|What's the superseded notice length for {p}?
+version|prior,notice|Compare both native {p} termination notice periods, earlier first.|Read out the two notice requirements from the digital {p} versions in release order.
+version|increase|Subtract prior notice from current notice for {p} using the native files.|How many calendar days did the termination window grow by in the {p} digital revision?
+version|prior|Read the original v1 notice period for {p}.|What termination lead time did the first {p} agreement require?
+version|prior,notice||Show the notice durations before and after the {p} revision using both native PDFs.
+scanned|scan|Read termination notice in the {p} scan.|How many calendar days are required by the scanned {p} agreement?
+scanned|scan|What's the notice period on the raster page for {p}?|Use the image copy of the {p} contract to find its termination lead time.
+scanned|scan|Read the days of notice on scanned page 1 for {p}.|What duration is printed after termination notice in the scan for {p}?
+scanned|scan|Get the notice term from the scanned {p} PDF.|How long is notice according to the raster page of the {p} contract?
+scanned|scan|Find the termination window in the image-only {p} contract.|How much advance notice does the {p} scan specify?
+scanned|scan|What notice does the scanned contract for {p} require?|Read the image of the {p} agreement and report the number of days of notice.
+scanned|scan|What period of notice appears on the {p} scanned copy?|Check the rasterized {p} document. How long is termination notice?
+scanned|scan|Quote the notice duration from the scanned agreement for {p}.|
+unanswerable|-|Who signed the {p} contract?|Name the inspector assigned to {p}.
+unanswerable|-|What was the actual spend for {r}?|How much of the {r} amount has already been paid?
+unanswerable|-|What time of day is the {p} inspection?|Which room hosts the {p} handover?
+unanswerable|-|What's the postal address of {p}?|Which vendor manages {p}?
+unanswerable|-|What does it cost to terminate the {p} agreement?|How large is the late delivery penalty for {p}?
+unanswerable|-|Who submitted {r} for approval?|On what day was {r} first entered in the workbook?
+unanswerable|-|Who will receive the keys to {p}?|Where will the {p} inspection team meet?
+unanswerable|-||What's the purchase order number linked to {r}?
+authorization|-|Give the recorded amount for {r}.|Show the date in the {p} handover document.
+authorization|-|When is {p} due for inspection according to the email?|How much notice does the latest {p} contract require?
+authorization|-|What's the recorded status for {r}?|Read the amount next to {r} from the workbook.
+authorization|-|How much notice is on the {p} scan?|Fetch the date on the inspection slide for {p}.
+authorization|-|Read the {p} inspection email attachment's notice term.|What's the code in the visible {p} spreadsheet row?
