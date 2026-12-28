@@ -296,3 +296,11 @@ ui-M36:
 
 gate-M36: gate-M35 ui-M36
 	@echo "M36 OWNER GATE PASSED"
+
+.PHONY: experiment-M37 gate-M37
+experiment-M37:
+	$(M07_RUN) mypy src scripts/experiment37.py tests/test_benchmark37.py
+	$(M07_RUN) pytest -q tests/test_benchmark37.py
+	$(M07_RUN) python scripts/experiment37.py
+
+gate-M37: gate-M36 experiment-M37

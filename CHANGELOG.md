@@ -1,5 +1,9 @@
 # Changelog
 
+## M37 · Question benchmark
+
+Freeze 200 project-scoped questions and measure [development retrieval](docs/milestones/M37.md).
+
 ## M36 · Portfolio release candidate
 
 Redesign the research workspace, add keyboard-accessible title searches, start with exact answers and separate measured results by benchmark. [Release gates](docs/milestones/M36.md)
