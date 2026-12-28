@@ -323,3 +323,11 @@ experiment-M39: prepare-M39
 	$(M07_RUN) python scripts/experiment39.py
 
 gate-M39: prepare-M39 gate-M38 experiment-M39
+
+.PHONY: experiment-M40 gate-M40
+experiment-M40:
+	$(M07_RUN) mypy src scripts/experiment37.py scripts/experiment39.py scripts/experiment40.py
+	$(M07_RUN) pytest -q tests/test_rerank40.py tests/test_semantic39.py
+	$(M07_RUN) python scripts/experiment40.py
+
+gate-M40: gate-M39 experiment-M40

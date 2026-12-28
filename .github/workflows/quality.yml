@@ -231,3 +231,11 @@ jobs:
           include-hidden-files: true
           path: .veridex/m39.json
           if-no-files-found: error
+      - name: Measure packed development evidence after reranking
+        run: make experiment-M40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m40-context
+          include-hidden-files: true
+          path: .veridex/m40.json
+          if-no-files-found: error
