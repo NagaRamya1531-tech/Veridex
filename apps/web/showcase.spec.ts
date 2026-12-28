@@ -362,6 +362,9 @@ test("document shortcuts search only public records and keep AI opt-in", async (
     if (request.method() === "POST")
       dispatched.push(new URL(request.url()).pathname);
   });
+  const overview = page.waitForResponse(
+    (response) => response.url() === base + "/v1/showcase",
+  );
   await page.goto(base + "/showcase");
   const files = page.getByRole("region", { name: "Search by title" });
   const first = files.getByRole("button").first();
@@ -369,7 +372,7 @@ test("document shortcuts search only public records and keep AI opt-in", async (
   await expect(
     page.getByRole("button", { name: "Ask a question", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  const title = await first.getAttribute("title");
+  const title = (await (await overview).json()).documents[0].title;
   const request = page.waitForRequest((req) =>
     req.url().endsWith("/v1/showcase/query"),
   );

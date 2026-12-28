@@ -671,11 +671,15 @@ export function Showcase() {
             >
               <div>
                 <strong>{overview?.documents.length ?? "—"}</strong>
-                <span>Documents</span>
+                <span>
+                  {overview?.documents.length === 1 ? "Document" : "Documents"}
+                </span>
               </div>
               <div>
                 <strong>{overview?.passage_count ?? "—"}</strong>
-                <span>Passages</span>
+                <span>
+                  {overview?.passage_count === 1 ? "Passage" : "Passages"}
+                </span>
               </div>
             </div>
             <div className="showcase-scope">
