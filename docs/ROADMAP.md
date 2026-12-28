@@ -44,6 +44,7 @@ Each milestone requires explicit authorization before implementation.
 | M36 | Portfolio workspace and release | [UI, evidence, rollout and limitations](milestones/M36.md) |
 | M37 | Frozen question benchmark | [Development baseline and evaluation contract](milestones/M37.md) |
 | M38 | Question understanding | [Scope, provider checks and limits](milestones/M38.md) |
+| M39 | Optional public hybrid search | [Paired retrieval results](milestones/M39.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

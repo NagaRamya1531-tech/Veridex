@@ -397,3 +397,25 @@ test("document shortcuts search only public records and keep AI opt-in", async (
       .toBeLessThanOrEqual(width);
   }
 });
+
+test("hybrid evidence search is explicitly selected", async ({ page }) => {
+  await page.goto(process.env.SHOWCASE_URL! + "/showcase");
+  await page
+    .getByRole("button", { name: "Search evidence", exact: true })
+    .click();
+  const option = page.getByRole("checkbox", { name: /Try hybrid search/ });
+  await expect(option).not.toBeChecked();
+  await option.check();
+  await page.getByLabel("Question or keywords").fill("budget");
+  const pending = page.waitForResponse((r) =>
+    r.url().endsWith("/v1/showcase/query"),
+  );
+  await page.getByRole("button", { name: "Find evidence" }).click();
+  const response = await pending;
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toEqual({
+    question: "budget",
+    ranking: "hybrid",
+  });
+  await expect(page.locator(".showcase-citation").first()).toBeVisible();
+});

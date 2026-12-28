@@ -1,6 +1,10 @@
 # Changelog
 
-## M38 · Question understanding candidate
+## M39 · Optional hybrid search
+
+Compare [pretrained static embeddings and fusion](docs/milestones/M39.md) against default BM25.
+
+## M38 · Question understanding
 
 Recognize additional Horizon budget questions and [validate Groq evidence constraints](docs/milestones/M38.md).
 

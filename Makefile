@@ -312,3 +312,14 @@ questions-M38:
 
 # Groq Free owner qualification is separate and never runs on Actions.
 gate-M38: gate-M37 questions-M38
+
+.PHONY: prepare-M39 experiment-M39 gate-M39
+prepare-M39:
+	$(M07_RUN) python -m veridex.api.semantic
+
+experiment-M39: prepare-M39
+	$(M07_RUN) mypy src scripts/experiment37.py scripts/experiment39.py
+	$(M07_RUN) pytest -q tests/test_semantic39.py
+	$(M07_RUN) python scripts/experiment39.py
+
+gate-M39: prepare-M39 gate-M38 experiment-M39
