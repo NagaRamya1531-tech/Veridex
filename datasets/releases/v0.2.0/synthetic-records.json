@@ -1,0 +1,10 @@
+{
+  "revision": "m31-synthetic-v1",
+  "provenance": "Original fictional project records authored for Veridex; no real identities or external source files.",
+  "groups": [
+    {"id": "alder", "split": "development", "project": "Alder Campus", "record": "ALD-417", "prior_notice": 15, "current_notice": 30, "budget": 125000, "status": "Approved", "handover": "April 16, 2027", "inspection": "March 12, 2027"},
+    {"id": "birch", "split": "development", "project": "Birch Pavilion", "record": "BIR-628", "prior_notice": 20, "current_notice": 45, "budget": 245500, "status": "Approved", "handover": "May 21, 2027", "inspection": "April 14, 2027"},
+    {"id": "cedar", "split": "heldout", "project": "Cedar Annex", "record": "CED-839", "prior_notice": 10, "current_notice": 60, "budget": 376250, "status": "Pending", "handover": "June 18, 2027", "inspection": "May 19, 2027"},
+    {"id": "elm", "split": "heldout", "project": "Elm Research Hall", "record": "ELM-254", "prior_notice": 25, "current_notice": 90, "budget": 481750, "status": "Approved", "handover": "July 23, 2027", "inspection": "June 16, 2027"}
+  ]
+}

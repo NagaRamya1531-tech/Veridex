@@ -241,3 +241,18 @@ gate-M30:
 	@rm -f .veridex/m30-workbook-desktop.png .veridex/m30-workbook-mobile.png .veridex/m30-email-desktop.png
 	env -u OPENAI_API_KEY -u GROQ_API_KEY -u VERIDEX_SHOWCASE_GROQ_KEY -u VERIDEX_SHOWCASE_GROQ_FREE_CONFIRMED $(MAKE) gate-M28 ui-M30
 	@echo "M30 OWNER OFFLINE GATE PASSED"
+
+.PHONY: corpus-M31 gate-M31
+corpus-M31:
+	$(M07_RUN) mypy src/veridex/corpus31.py src/veridex/corpus31_review.py
+	$(M07_RUN) pytest -q tests/test_corpus31.py
+	$(M07_RUN) python -m veridex.corpus31 --report .veridex/m31-extraction.json
+
+# Preserve the original corpus, database, Docker, browser and replay gates.
+gate-M31: gate-M30 corpus-M31
+	@echo "M31 OWNER OFFLINE GATE PASSED; independent label review still required"
+
+.PHONY: review-M31
+review-M31:
+	$(M07_RUN) mypy src/veridex/corpus31_review.py
+	$(M07_RUN) python -m veridex.corpus31_review .veridex/m31-independent-review.json

@@ -1,5 +1,9 @@
 # Changelog
 
+## M31 · Corpus and extraction engineering · Candidate
+
+- Add a separate four-project synthetic release, 28 deterministic generated assets, 120 extraction/locator checks, family-grouped development/held-out labels, independent review record verification and cumulative gates. Owner isolated benchmark and independent AI dataset review passed. Cumulative owner and revised CI gates pending. [M31](docs/milestones/M31.md).
+
 ## M30 · Evidence-first product experience · Verified runtime
 
 - Add a shared, bounded readable cell grid, exact source switching, presentation-only highlights, expandable repeated email lines and corrections for two reviewed public fixture labels. Preserve authorized API and source bytes; no backend or provider changes. Exact-head owner, 39-step CI and hosted browser gates passed; after quota recovery, one real Groq answer and exact source preview passed, with 22/22 non-inference HTTPS checks and verified trace. Documentation-only release CI and merge remain required. [M30](docs/milestones/M30.md).
