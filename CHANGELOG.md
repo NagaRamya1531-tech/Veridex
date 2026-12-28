@@ -1,5 +1,9 @@
 # Changelog
 
+## M35 · Local concurrency and recovery
+
+[Measured results, decisions and reproduction](docs/milestones/M35.md)
+
 ## M34 · Authorization and evidence release controls
 
 [Measured results, decisions and reproduction](docs/milestones/M34.md)

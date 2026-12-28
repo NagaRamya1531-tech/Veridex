@@ -40,7 +40,7 @@ Each milestone requires explicit authorization before implementation.
 | M32 | Retrieval and context comparison | [Evidence and limits](milestones/M32.md) |
 | M33 | Held-out answer and citation evaluation | [Evidence and limits](milestones/M33.md) |
 | M34 | Authorization and evidence release controls | [Evidence and limits](milestones/M34.md) |
-| M35 | Performance and reliability · planned | Isolated concurrency and resource targets; recovery and capacity evidence |
+| M35 | Local concurrency and recovery | [Evidence and limits](milestones/M35.md) |
 | M36 | Portfolio release · planned | Cumulative gates, architecture decisions, hosted smoke, rollback and reviewer guide |
 
 
