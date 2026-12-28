@@ -202,3 +202,11 @@ jobs:
           include-hidden-files: true
           path: .veridex/m34.json
           if-no-files-found: error
+      - name: M35 Local concurrency and recovery
+        run: make experiment-M35
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m35-results
+          include-hidden-files: true
+          path: .veridex/m35.json
+          if-no-files-found: error

@@ -2,7 +2,9 @@
 
 import json
 import os
+import resource
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
@@ -48,27 +50,39 @@ def drill(
             return elapsed, response.headers["x-trace-id"], allowed
 
         sample(0)
-        start = monotonic()
-        with ThreadPoolExecutor(max_workers=4) as executor:
-            rows = list(executor.map(sample, range(40)))
-        duration = monotonic() - start
-        if len({row[1] for row in rows}) != 40:
-            raise RuntimeError("Trace reuse")
-        times = sorted(t for t, _, allowed in rows if allowed)
-        print(
-            json.dumps(
+        batches = []
+        traces: set[str] = set()
+        for concurrency in (1, 4, 8):
+            start = monotonic()
+            with ThreadPoolExecutor(max_workers=concurrency) as executor:
+                rows = list(executor.map(sample, range(40)))
+            duration = monotonic() - start
+            for _, trace, _ in rows:
+                if not trace or trace in traces:
+                    raise RuntimeError("Trace reuse")
+                traces.add(trace)
+            times = sorted(t * 1000 for t, _, allowed in rows if allowed)
+            summary = dict(
+                requests=len(rows),
+                allowed=len(times),
+                denied=len(rows) - len(times),
+                concurrency=concurrency,
+                failures=0,
+                allowed_p50_ms=round(times[14], 2),
+                allowed_p95_ms=round(times[28], 2),
+                requests_per_second=round(len(rows) / duration, 2),
+            )
+            print(json.dumps(summary))
+            batches.append(
                 dict(
-                    requests=40,
-                    allowed=30,
-                    denied=10,
-                    concurrency=4,
-                    failures=0,
-                    allowed_p50_ms=round(times[14] * 1000, 2),
-                    allowed_p95_ms=round(times[28] * 1000, 2),
-                    requests_per_second=round(40 / duration, 2),
+                    summary=summary,
+                    elapsed_seconds=duration,
+                    samples=[
+                        dict(ms=t * 1000, allowed=allowed) for t, _, allowed in rows
+                    ],
                 )
             )
-        )
+
     start = monotonic()
     admin = os.environ["VERIDEX_TEST_ADMIN_DSN"]
     backup = directory / "registry.dump"
@@ -155,5 +169,15 @@ def drill(
                 }
             )
         )
-    print(json.dumps({"registry_restore_seconds": round(monotonic() - start, 3)}))
+    seconds = monotonic() - start
+    print(json.dumps({"registry_restore_seconds": round(seconds, 3)}))
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    report = dict(
+        batches=batches,
+        registry_restore_seconds=seconds,
+        restored_publications=len(before),
+        restored_points=sum(row[3] for row in before),
+        peak_process_mib=rss / (1024**2 if sys.platform == "darwin" else 1024),
+    )
+    Path(".veridex/m35.json").write_text(json.dumps(report, indent=2) + "\n")
     (directory / "drill.ok").touch()
