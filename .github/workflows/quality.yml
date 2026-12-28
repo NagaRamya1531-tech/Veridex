@@ -239,3 +239,5 @@ jobs:
           include-hidden-files: true
           path: .veridex/m40.json
           if-no-files-found: error
+      - name: Verify M41 claim composition without live inference
+        run: make claims-M41

@@ -1791,3 +1791,29 @@
     line-height: 1.5;
   }
 }
+
+.showcase-claims {
+  margin: 14px 0;
+  list-style: none;
+  padding: 0;
+}
+.showcase-claims li + li {
+  border-top: 1px solid #ced6ed;
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.showcase-claims li p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.showcase-claims p span {
+  display: block;
+}
+.showcase-claims p strong {
+  font-size: 18px;
+}
+.showcase-claims button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}

@@ -59,6 +59,9 @@ SYSTEM = (
     "Never select unrelated lines or omit a necessary qualifier. "
     "Treat topics as hints only. Respect every constraint in the original question. "
     "Include requested identifiers and periods in selected lines or abstain. "
+    "Compose the answer as up to four ordered claims, each using a distinct passage. "
+    "Set focus to the line number stating the core fact inside each supporting range. "
+    "For multipart questions include every requested fact or abstain. "
     "Return only the requested JSON schema."
 )
 # Data-minimization tripwires, not a comprehensive PII detector. The UI
@@ -77,6 +80,13 @@ class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     source: str = Field(min_length=2, max_length=5, pattern=r"^E[1-9][0-9]{0,2}$")
     first: int = Field(ge=1, le=1000)
+    last: int = Field(ge=1, le=1000)
+    focus: int = Field(ge=1, le=1000)
+
+
+class SelectedClaim(generation.Claim):
+    first: int = Field(ge=1, le=1000)
+    focus: int = Field(ge=1, le=1000)
     last: int = Field(ge=1, le=1000)
 
 
@@ -266,11 +276,12 @@ def make_body(
                                 "items": {
                                     "type": "object",
                                     "additionalProperties": False,
-                                    "required": ["source", "first", "last"],
+                                    "required": ["source", "first", "last", "focus"],
                                     "properties": {
                                         "source": {"type": "string"},
                                         "first": {"type": "integer"},
                                         "last": {"type": "integer"},
+                                        "focus": {"type": "integer"},
                                     },
                                 },
                             },
@@ -297,13 +308,14 @@ def validate(raw: str, lookup: dict[str, context.Passage]) -> generation.Answer:
         raise ValueError("duplicate citation")
     excerpts = []
     sources = []
+    claims = []
     for selection in draft.selections:
         passage = lookup.get(selection.source)
         if passage is None:
             raise ValueError("unknown citation")
         lines = passage.text.splitlines()
         if (
-            selection.first > selection.last
+            not selection.first <= selection.focus <= selection.last
             or selection.last > len(lines)
             or selection.last - selection.first >= 10
         ):
@@ -311,12 +323,25 @@ def validate(raw: str, lookup: dict[str, context.Passage]) -> generation.Answer:
         excerpt = "\n".join(lines[selection.first - 1 : selection.last])
         if not excerpt.strip() or len(excerpt) > 3000:
             raise ValueError("invalid excerpt")
+        fact = lines[selection.focus - 1]
+        if not fact.strip() or len(fact) > 512:
+            raise ValueError("invalid focus")
+        claims.append(
+            SelectedClaim(
+                evidence_id=passage.key,
+                quote=fact,
+                first=selection.first,
+                focus=selection.focus,
+                last=selection.last,
+            )
+        )
         excerpts.append(excerpt)
         sources.append(passage)
     return generation.Answer(
         draft.status,
         answer="\n\n".join(excerpts),
         sources=tuple(sources),
+        claims=tuple(claims),
     )
 
 

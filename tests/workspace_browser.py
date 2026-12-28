@@ -286,6 +286,7 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
                                                                     "id"
                                                                 ],
                                                                 "first": number,
+                                                                "focus": number,
                                                                 "last": number,
                                                             }
                                                         ],

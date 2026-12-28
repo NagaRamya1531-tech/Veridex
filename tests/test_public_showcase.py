@@ -413,7 +413,20 @@ def test_generate_revalidates_scope_after_provider(loaded, source, encoder, revo
         if revoke:
             db.execute.return_value.fetchall.return_value = []
         return showcase_groq.Outcome(
-            generation.Answer("answered", items[0].text, sources=items[:1]),
+            generation.Answer(
+                "answered",
+                items[0].text.splitlines()[0],
+                claims=(
+                    showcase_groq.SelectedClaim(
+                        first=1,
+                        focus=1,
+                        last=1,
+                        evidence_id=items[0].key,
+                        quote=items[0].text.splitlines()[0],
+                    ),
+                ),
+                sources=items[:1],
+            ),
             "selected",
             True,
         )
@@ -440,5 +453,6 @@ def test_generate_revalidates_scope_after_provider(loaded, source, encoder, revo
         result = run()
         assert isinstance(result, workspace.AIResult)
         assert result.method == "model" and result.status == "answered"
+        assert result.claims[0].source_id == result.sources[0].id
         assert result.sources
     provider.select.assert_called_once()

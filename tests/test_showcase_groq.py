@@ -24,7 +24,10 @@ ITEMS = (
         "Inspection record MS-123\nProject handover: December 31, 2026.",
     ),
 )
-GOOD = {"status": "answered", "selections": [{"source": "E1", "first": 1, "last": 2}]}
+GOOD = {
+    "status": "answered",
+    "selections": [{"source": "E1", "first": 1, "focus": 1, "last": 2}],
+}
 
 
 def response(draft=GOOD, **overrides):
@@ -83,13 +86,19 @@ def test_actual_payload_and_exact_quote(tmp_path, caplog):
         {"status": "answered", "selections": []},
         {
             "status": "answered",
-            "selections": [{"source": "E99", "first": 1, "last": 1}],
+            "selections": [{"source": "E99", "first": 1, "focus": 1, "last": 1}],
         },
-        {"status": "answered", "selections": [{"source": "E1", "first": 2, "last": 1}]},
-        {"status": "answered", "selections": [{"source": "E1", "first": 1, "last": 3}]},
         {
             "status": "answered",
-            "selections": [{"source": "E1", "first": True, "last": 1}],
+            "selections": [{"source": "E1", "first": 2, "focus": 2, "last": 1}],
+        },
+        {
+            "status": "answered",
+            "selections": [{"source": "E1", "first": 1, "focus": 1, "last": 3}],
+        },
+        {
+            "status": "answered",
+            "selections": [{"source": "E1", "first": True, "focus": 1, "last": 1}],
         },
         {"status": "answered", "selections": GOOD["selections"] * 2},
         {
@@ -118,7 +127,7 @@ def test_conflict_and_abstention():
             {
                 "status": "conflict",
                 "selections": GOOD["selections"]
-                + [{"source": "E2", "first": 1, "last": 2}],
+                + [{"source": "E2", "first": 1, "focus": 1, "last": 2}],
             }
         ),
         lookup,
@@ -258,7 +267,7 @@ def test_compact_cell_keeps_values_and_qualifiers_without_storage_overhead():
     assert ai.compact_line("regular source text") == "regular source text"
     _, lookup = ai.make_body("What is the value?", (Passage("one", "cells", raw),))
     released = ai.validate(
-        '{"status":"answered","selections":[{"source":"E1","first":1,"last":1}]}',
+        '{"status":"answered","selections":[{"source":"E1","first":1,"focus":1,"last":1}]}',
         lookup,
     )
     assert released.answer == raw
