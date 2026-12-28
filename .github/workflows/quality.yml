@@ -178,3 +178,11 @@ jobs:
           include-hidden-files: true
           path: .veridex/m31-extraction.json
           if-no-files-found: error
+      - name: M32 Retrieval and context comparison
+        run: make experiment-M32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m32-results
+          include-hidden-files: true
+          path: .veridex/m32.json
+          if-no-files-found: error

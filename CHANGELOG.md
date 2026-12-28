@@ -1,8 +1,12 @@
 # Changelog
 
-## M31 · Corpus and extraction engineering · Candidate
+## M32 · Retrieval and context comparison
 
-- Add a separate four-project synthetic release, 28 deterministic generated assets, 120 extraction/locator checks, family-grouped development/held-out labels, independent review record verification and cumulative gates. Owner isolated benchmark and independent AI dataset review passed. Cumulative owner and revised CI gates pending. [M31](docs/milestones/M31.md).
+[Measured results, decisions and reproduction](docs/milestones/M32.md)
+
+## M31 · Corpus and extraction engineering · Verified
+
+- Add a separate four-project synthetic release, 28 deterministic generated assets, 120 extraction/locator checks, family-grouped development/held-out labels, independent review record verification and cumulative gates. Owner isolated benchmark and independent AI dataset review passed. Owner, PR and merged main Quality passed in [PR #33](https://github.com/NagaRamya1531-tech/Veridex/pull/33). [M31](docs/milestones/M31.md).
 
 ## M30 · Evidence-first product experience · Verified runtime
 

@@ -256,3 +256,11 @@ gate-M31: gate-M30 corpus-M31
 review-M31:
 	$(M07_RUN) mypy src/veridex/corpus31_review.py
 	$(M07_RUN) python -m veridex.corpus31_review .veridex/m31-independent-review.json
+
+.PHONY: experiment-M32 gate-M32
+experiment-M32:
+	$(M07_RUN) mypy src scripts/experiment32.py
+	$(M07_RUN) python scripts/experiment32.py
+
+gate-M32: gate-M31 review-M31 experiment-M32
+	@echo "M32 OWNER GATE PASSED"
