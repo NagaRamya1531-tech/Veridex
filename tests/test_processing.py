@@ -128,7 +128,7 @@ def test_atomic_job_registration_and_storage_recovery(setup):
 
 
 def test_job_status_and_worker_database_permissions(setup):
-    admin, pool, _, actor, submit, _, registry, storage = setup
+    admin, pool, corpus, actor, submit, _, registry, storage = setup
     receipt = submit()
     outsider = uuid4()
     services = Services(
@@ -155,6 +155,25 @@ def test_job_status_and_worker_database_permissions(setup):
         )
         assert invisible.status_code == absent.status_code == 404
         assert invisible.json()["code"] == absent.json()["code"]
+        # The same bearer and connection pool must observe both revocations.
+        headers = {"Authorization": "Bearer outsider"}
+        admin.execute(
+            "INSERT INTO veridex.corpus_grants VALUES (%s,%s,false)", (corpus, outsider)
+        )
+        assert api.get(route, headers=headers).status_code == 404
+        admin.execute(
+            "INSERT INTO veridex.document_grants VALUES (%s,%s,false)",
+            (receipt.document_id, outsider),
+        )
+        assert api.get(route, headers=headers).status_code == 200
+        admin.execute(
+            "DELETE FROM veridex.document_grants WHERE actor_id=%s", (outsider,)
+        )
+        assert api.get(route, headers=headers).status_code == 404
+        admin.execute("DELETE FROM veridex.corpus_grants WHERE actor_id=%s", (actor,))
+        assert (
+            api.get(route, headers={"Authorization": "Bearer owner"}).status_code == 404
+        )
     with pool.connection() as db:
         assert db.execute(
             "SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user"

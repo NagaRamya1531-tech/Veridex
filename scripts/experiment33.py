@@ -42,6 +42,7 @@ def grade(q: Question, result: tuple[str, str] | None, context: dict[str, str]) 
     return (
         (value, key) == (q.value, q.gold)
         and key in context
+        and extract(q.text, {key: context[key]}) == result
         and context[key].endswith((": " + value, ": " + value + "."))
     )
 

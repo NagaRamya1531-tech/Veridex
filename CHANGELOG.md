@@ -1,5 +1,9 @@
 # Changelog
 
+## M34 · Authorization and evidence release controls
+
+[Measured results, decisions and reproduction](docs/milestones/M34.md)
+
 ## M33 · Held-out answer and citation evaluation
 
 [Measured results, decisions and reproduction](docs/milestones/M33.md)
