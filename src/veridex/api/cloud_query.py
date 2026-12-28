@@ -24,6 +24,7 @@ from veridex.ingestion.contracts import Problem
 from veridex.ingestion.registry import Registry
 
 from . import (
+    financial,
     private_answers,
     rerank,
     semantic,
@@ -391,7 +392,10 @@ def query(
             if public_answer:
                 result = showcase_answers.public_answer(q.question, load().items)
                 if groq is not None:
-                    if result.status in {"answered", "conflict"}:
+                    if result.status in {
+                        "answered",
+                        "conflict",
+                    } or financial.requires_calculation(q.question):
                         outcome = showcase_groq.Outcome(result, "deterministic")
                     else:
                         # The complete pinned scope was verified above; never

@@ -241,3 +241,5 @@ jobs:
           if-no-files-found: error
       - name: Verify M41 claim composition without live inference
         run: make claims-M41
+      - name: Verify M42 Financial scenarios
+        run: make finance-M42

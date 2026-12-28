@@ -1,5 +1,9 @@
 # Changelog
 
+## M42 · Financial scenarios
+
+[Evaluate an additional expense or compare spending against the approved budget](docs/milestones/M42.md).
+
 ## M41 · Claim citations
 
 Link [Groq-selected claims](docs/milestones/M41.md) to their supporting passages with the original qualifications visible.
