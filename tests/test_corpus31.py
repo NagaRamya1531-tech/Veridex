@@ -238,3 +238,20 @@ def test_generated_authorship_and_mixed_versions(tmp_path: Path) -> None:
         )
     )
     assert not checks(asset, result, label)["other_version_absent"]
+
+
+def test_recalculation_unit_drift_and_contradictory_attachment(tmp_path: Path) -> None:
+    records, labels = load_release()
+    record = records[0]
+    assets = {item.kind: item for item in build_assets(record, tmp_path)}
+    label = labels[record.id]
+    sheet = assets["approval-sheet"]
+    for address, value in (("D2", label.budget * 2), ("B1", "Amount EUR")):
+        result = PARSERS[sheet.format](sheet.path)
+        cell = next(c for e in result.elements for c in e.cells if c.address == address)
+        cell.value = value
+        assert not all(checks(sheet, result, label).values())
+    mail = assets["inspection-mail"]
+    result = PARSERS[mail.format](mail.path)
+    result.elements[-1].text = f"Termination notice: {label.prior_notice}."
+    assert not checks(mail, result, label)["attachment_page"]

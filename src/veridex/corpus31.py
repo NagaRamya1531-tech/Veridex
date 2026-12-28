@@ -334,6 +334,14 @@ def checks(asset: Asset, result: Extraction, label: Label) -> dict[str, bool]:
                 and e.locator.range == "A1:D3"
                 for e in result.elements
             )
+            and all(
+                address in cells and cells[address].value == value
+                for address, value in zip(
+                    ("A1", "B1", "C1", "D1"),
+                    ("Record", "Amount USD", "Status", "Calculated"),
+                    strict=True,
+                )
+            )
             and (
                 len(entries) == len(expected_coordinates)
                 and set(cells) == set(expected_coordinates)
@@ -355,6 +363,8 @@ def checks(asset: Asset, result: Extraction, label: Label) -> dict[str, bool]:
                 and amount.number_format == "#,##0.00",
                 "status": "C2" in cells and cells["C2"].value == label.status,
                 "formula_not_recalculated": formula is not None
+                and formula.value is None
+                and formula.data_type == "f"
                 and formula.formula == "=B2*2"
                 and formula.cached is None,
                 "hidden_excluded": not any(
@@ -407,7 +417,16 @@ def checks(asset: Asset, result: Extraction, label: Label) -> dict[str, bool]:
             and _field_matches(e.text, f"Inspection date: {label.inspection}")
             for e in result.elements
         )
-        outcome["attachment_page"] = any(
+        # Layout and full-page text must agree on the attached version.
+        attachment_text = [
+            e.text
+            for e in result.elements
+            if isinstance(e.locator, Email) and e.locator.part == "1.2" and e.text
+        ]
+        outcome["attachment_page"] = all(
+            _field_matches(text, f"Termination notice: {label.current_notice}.")
+            for text in attachment_text
+        ) and any(
             isinstance(e.locator, Email)
             and e.locator.message_id == identity
             and e.locator.thread_id == identity
