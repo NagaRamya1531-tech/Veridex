@@ -53,10 +53,14 @@ def calculate(op: str, result: generation.Answer) -> generation.Answer:
 
 
 def requires_calculation(question: str) -> bool:
+    """Keep hypothetical outlays and budget math out of excerpt selection."""
     return bool(
         operation(question)
         or re.search(
-            r"\b(?:afford|what (?:happens )?if|if (?:i|we) spend|additional expense|spend another)\b",
-            " ".join(question.lower().split()),
+            r"[$€£¥%]|\b(?:usd|eur|gbp|dollars?|afford|spend(?:ing)?|spent|"
+            r"purchases?|expenses?|costs?|outlays?|pay(?:ing)?|payments?|"
+            r"percent(?:age)?|half|shortfall|unspent|budget|balance|utilization)\b",
+            question,
+            re.I,
         )
     )

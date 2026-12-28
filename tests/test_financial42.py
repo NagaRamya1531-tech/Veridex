@@ -1,7 +1,13 @@
+from unittest.mock import Mock
+from uuid import uuid4
+
 import pytest
 
+from veridex.api import cloud_query, financial, workspace
 from veridex.api.showcase_answers import public_answer
 
+from . import test_cloud_query
+from .test_cloud_query import mocked
 from .test_generation import REPORT
 from .test_showcase_answers import passage
 
@@ -69,3 +75,44 @@ def test_requires_reconciliation():
             ).status
             == "insufficient"
         )
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How much money would remain for Horizon Q3 2026 after another $200,000 purchase?",
+        "For PRJ-001 Q3 2026, what percentage remains after paying $20?",
+        "What percentage remains for Horizon Q3 2025?",
+        "Have we spent more than half for PRJ-002 Q3 2026?",
+        "Can we afford another $50 for Horizon Q3 2026?",
+    ],
+)
+def test_model_cannot_substitute_a_quote_for_math(loaded, source, encoder, question):
+    index, p = loaded
+    _, registry = mocked(p, source.corpus_id)
+    registry.production = True
+    provider = Mock()
+    result = cloud_query.query(
+        registry,
+        uuid4(),
+        workspace.Question(
+            corpus_id=source.corpus_id, mode="search", question=question
+        ),
+        index,
+        encoder,
+        uuid4(),
+        public_answer=True,
+        groq=provider,
+        pinned_scope=cloud_query.scope_sha256((p,)),
+    )
+    assert result.status == "insufficient"
+    provider.select.assert_not_called()
+
+
+def test_nonfinancial_conditional():
+    assert not financial.requires_calculation("What if the contract is cancelled?")
+
+
+loaded = test_cloud_query.loaded
+source = test_cloud_query.source
+encoder = test_cloud_query.encoder
