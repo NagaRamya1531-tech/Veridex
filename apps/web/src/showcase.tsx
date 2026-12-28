@@ -84,6 +84,7 @@ async function request<T>(
   path = "",
   question?: string,
   observe?: (response: Response) => void,
+  hybrid = false,
 ): Promise<T> {
   const response = await fetch("/v1/showcase" + path, {
     method: question === undefined ? "GET" : "POST",
@@ -94,7 +95,9 @@ async function request<T>(
           body: JSON.stringify(
             path === "/generate"
               ? { question, synthetic_only: true }
-              : { question },
+              : path === "/query" && hybrid
+                ? { question, ranking: "hybrid" }
+                : { question },
           ),
         }),
     cache: "no-store",
@@ -145,6 +148,7 @@ export function Showcase() {
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [overviewAttempt, setOverviewAttempt] = useState(0);
   const [question, setQuestion] = useState("");
+  const [hybrid, setHybrid] = useState(false);
   const [mode, setMode] = useState<Mode>("answer");
   const [searchedMode, setSearchedMode] = useState<Mode>("answer");
   const [result, setResult] = useState<ShowcaseResult>();
@@ -294,6 +298,7 @@ export function Showcase() {
               ? id
               : null;
         },
+        hybrid,
       );
       const duration = Math.round(performance.now() - started);
       setResult(reply);
@@ -858,9 +863,28 @@ export function Showcase() {
                       ? "Groq · Bounded evidence selection"
                       : mode === "answer"
                         ? "Exact answers · No LLM calls"
-                        : "BM25 · Ranked passages"}
+                        : hybrid
+                          ? "Hybrid · Ranked passages"
+                          : "BM25 · Ranked passages"}
                   </span>
                 </div>
+                {mode === "query" && (
+                  <div className="showcase-ai-settings">
+                    <label className="showcase-consent">
+                      <input
+                        type="checkbox"
+                        checked={hybrid}
+                        disabled={disabled}
+                        onChange={(e) => {
+                          setHybrid(e.target.checked);
+                          switchMode("query");
+                        }}
+                      />
+                      Try hybrid search · combine keywords and semantic
+                      similarity
+                    </label>
+                  </div>
+                )}
                 {mode === "generate" && (
                   <div className="showcase-ai-settings">
                     <label className="showcase-consent">

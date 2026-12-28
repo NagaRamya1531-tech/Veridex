@@ -19,6 +19,10 @@ class Search(BaseModel):
     question: str = Field(min_length=1, max_length=512)
 
 
+class EvidenceSearch(Search):
+    ranking: Literal["bm25", "hybrid"] = "bm25"
+
+
 class Generate(Search):
     synthetic_only: Literal[True]
 

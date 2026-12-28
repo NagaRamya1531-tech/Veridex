@@ -37,6 +37,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential pkg-config libjpeg-dev zlib1g-dev libtiff-dev libfreetype6-dev liblcms2-dev libwebp-dev
       - run: uv sync --locked --group dataset --group embeddings
+      - run: make prepare-M39
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked mypy src
@@ -222,3 +223,11 @@ jobs:
           if-no-files-found: error
       - name: Verify M38 question constraints without live inference
         run: make questions-M38
+      - name: Compare M39 BM25, dense and hybrid development rankings
+        run: make experiment-M39
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m39-development
+          include-hidden-files: true
+          path: .veridex/m39.json
+          if-no-files-found: error

@@ -774,8 +774,11 @@ def create_app(
     async def public_query(request: Request) -> workspace.Result:
         deps, actor, corpus, pinned = public_scope(request)
         try:
-            question = public_showcase.Search.model_validate_json(
-                await query_body(request)
+            payload = await query_body(request)
+            question = (
+                public_showcase.EvidenceSearch.model_validate_json(payload)
+                if request.url.path == "/v1/showcase/query"
+                else public_showcase.Search.model_validate_json(payload)
             )
         except ValidationError as exc:
             raise Problem(422, "invalid_request") from exc
@@ -798,6 +801,8 @@ def create_app(
                     UUID(request.state.trace_id),
                     pinned_scope=pinned,
                     public_answer=request.url.path == "/v1/showcase/answer",
+                    hybrid=isinstance(question, public_showcase.EvidenceSearch)
+                    and question.ranking == "hybrid",
                 )
 
         try:

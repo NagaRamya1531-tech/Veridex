@@ -40,8 +40,10 @@ if __name__ == "__main__":
     # previous 70 findings match unchanged. No new exclusions.
     # M27: one reviewed mock-only password used in an intercepted .invalid
     # browser sign-in test; all 71 previous findings match exactly.
+    # M39 adds only the public Potion model commit and two artifact digests.
+    # The prior 72 findings match without exclusions.
     expected = (
-        107733218045302855193116420757361802942158980015178455899944854325266775628879
+        35483746433658593718828967877916603429661500308735702429915778217348998120592
     )
     if int.from_bytes(sha256(json.dumps(actual).encode()).digest()) != expected:
         raise SystemExit("Secret findings changed. Review locally.")

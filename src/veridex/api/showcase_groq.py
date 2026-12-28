@@ -364,6 +364,7 @@ class Groq:
         # catch the authorization exception, which must fail closed.
         fresh()
         reason: Reason = "provider_unavailable"
+        provider_status: int | None = None
         actual_input = 0
         actual_output = 0
         try:
@@ -371,7 +372,8 @@ class Groq:
             with self.client.stream(
                 "POST", "chat/completions", json=body, timeout=TIMEOUT
             ) as response:
-                if response.status_code != 200:
+                provider_status = response.status_code
+                if provider_status != 200:
                     return Outcome(generation.MISSING, reason, True)
                 raw = bytearray()
                 for block in response.iter_bytes():
@@ -417,6 +419,7 @@ class Groq:
                         "trace_id": str(trace_id),
                         "model": MODEL,
                         "outcome": reason,
+                        "provider_status": provider_status,
                         "reserved_tokens": reserve,
                         "input_tokens": actual_input
                         if type(actual_input) is int

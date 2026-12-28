@@ -23,7 +23,7 @@ from veridex.indexing import _ids_digest, _require_fresh_reads, collection
 from veridex.ingestion.contracts import Problem
 from veridex.ingestion.registry import Registry
 
-from . import private_answers, showcase_answers, showcase_groq, workspace
+from . import private_answers, semantic, showcase_answers, showcase_groq, workspace
 
 logger = logging.getLogger("veridex.api")
 MAX_DOCUMENTS = 100
@@ -222,6 +222,7 @@ def assemble(
     meter: Meter,
     *,
     complete_scope: bool = False,
+    hybrid: bool = False,
 ) -> context.Context:
     groups: dict[str, list[context.Passage]] = {}
     lookup: dict[str, context.Passage] = {}
@@ -251,11 +252,19 @@ def assemble(
     meter.emit("index", start)
     fresh.check()
     start = monotonic()
-    hits = retrieval.rank(candidates, q.question, (), "bm25", depth=20, limit=20)
+    if hybrid:
+        hits = semantic.rank(
+            candidates,
+            {k: item.text for k, item in lookup.items()},
+            q.question,
+            "hybrid",
+        )
+    else:
+        hits = retrieval.rank(candidates, q.question, (), "bm25", depth=20, limit=20)
     meter.emit("rank", start)
     fresh.check()
     start = monotonic()
-    ranked = context.order(q.question, [lookup[h.key] for h in hits], True)
+    ranked = context.order(q.question, [lookup[h.key] for h in hits], not hybrid)
     if complete_scope:
         # The bounded authorized scope may contain a competing record with no
         # matching keywords. Keep ranking, then admit every verified group.
@@ -293,6 +302,7 @@ def query(
     *,
     pinned_scope: str | None = None,
     public_answer: bool = False,
+    hybrid: bool = False,
     groq: showcase_groq.Groq | None = None,
 ) -> workspace.Result:
     """Caller must hold the single index owner's lock for the full request."""
@@ -306,6 +316,8 @@ def query(
             ).fetchone():
                 raise Problem(404, "target_unavailable")
             initial = snapshot(db, q.corpus_id, meter)
+            if hybrid and (pinned_scope is None or public_answer or groq is not None):
+                raise Problem(404, "target_unavailable")
             if (public_answer or groq is not None) and pinned_scope is None:
                 raise Problem(404, "target_unavailable")
             if groq is not None and not public_answer:
@@ -322,6 +334,7 @@ def query(
                 initial,
                 fresh,
                 meter,
+                hybrid=hybrid,
                 complete_scope=public_answer or q.mode == "chat",
             )
 
