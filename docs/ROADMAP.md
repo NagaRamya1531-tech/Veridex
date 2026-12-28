@@ -41,7 +41,7 @@ Each milestone requires explicit authorization before implementation.
 | M33 | Held-out answer and citation evaluation | [Evidence and limits](milestones/M33.md) |
 | M34 | Authorization and evidence release controls | [Evidence and limits](milestones/M34.md) |
 | M35 | Local concurrency and recovery | [Evidence and limits](milestones/M35.md) |
-| M36 | Portfolio release · planned | Cumulative gates, architecture decisions, hosted smoke, rollback and reviewer guide |
+| M36 | Portfolio workspace and release | [UI, evidence, rollout and limitations](milestones/M36.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

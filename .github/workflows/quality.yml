@@ -210,3 +210,5 @@ jobs:
           include-hidden-files: true
           path: .veridex/m35.json
           if-no-files-found: error
+      - name: Verify M36 workspace styling and browser evidence
+        run: make ui-M36

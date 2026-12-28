@@ -94,7 +94,7 @@
   color: #2945a6;
 }
 .portfolio nav button[aria-current] {
-  box-shadow: inset 3px 0 #3253bf;
+  box-shadow: inset 3px 0 #3d4ccd;
   font-weight: 700;
 }
 .local-notice {
@@ -106,7 +106,7 @@
   color: #60708b;
 }
 .local-notice svg {
-  color: #347050;
+  color: #223482;
   width: 16px;
   height: 16px;
 }

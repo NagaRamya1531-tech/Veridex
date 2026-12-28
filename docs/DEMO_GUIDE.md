@@ -71,3 +71,12 @@ the independently reviewed synthetic email/PDF ingestion, grant transition,
 and exact verified private answer recorded in [M27](milestones/M27.md).
 Discuss the rollback and final release [M29](milestones/M29.md), including
 why only the accepted runtime is pinned. A browser trace is session-only.
+
+## M36 public workspace
+
+Start in **Ask a question**. Choose **Verify a budget change**, open the
+citation and compare the reading view with **Exact source**. Use **Search
+evidence** to find passages by keyword. On desktop, **Search by title**
+submits a document title as a keyword query. The title itself may be
+absent from the indexed text. The full library is in the navigation menu.
+**AI research** requires separate consent and only accepts fictional data.

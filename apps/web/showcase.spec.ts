@@ -351,3 +351,46 @@ test("quality view separates frozen evidence from the current request trace", as
   ).toBeVisible();
   await expect(quality.getByText(trace, { exact: true })).toHaveCount(0);
 });
+
+test("document shortcuts search only public records and keep AI opt-in", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 850 });
+  const base = process.env.SHOWCASE_URL!;
+  const dispatched: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST")
+      dispatched.push(new URL(request.url()).pathname);
+  });
+  await page.goto(base + "/showcase");
+  const files = page.getByRole("region", { name: "Search by title" });
+  const first = files.getByRole("button").first();
+  await expect(first).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Ask a question", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const title = await first.getAttribute("title");
+  const request = page.waitForRequest((req) =>
+    req.url().endsWith("/v1/showcase/query"),
+  );
+  await first.focus();
+  await page.keyboard.press("Enter");
+  expect((await request).postDataJSON()).toEqual({ question: title });
+  const response = await (await request).response();
+  expect(response?.status()).toBe(200);
+  const count = (await response!.json()).sources.length;
+  await expect(
+    page.getByText(
+      count ? /Live results for/ : "No matching evidence was returned.",
+    ),
+  ).toBeVisible();
+
+  expect(dispatched).toEqual(["/v1/showcase/query"]);
+  for (const width of [1100, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 812 });
+    if (width < 1100) await expect(files).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+  }
+});
