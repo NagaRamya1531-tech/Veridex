@@ -148,19 +148,21 @@ test("workbook cells preserve exact raw coordinates, values, formulas and access
   await page.goto("/showcase");
   await expect(page.getByText("Live demo", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "View 3 documents" }).click();
-  await expect(
-    page.getByText("Capital budget • October revision", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Email · Horizon ventilation inspection", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Note u2022 literal title", { exact: true }),
-  ).toBeVisible();
+  const library = page.locator(".showcase-library-content");
+  const shortcuts = page.getByRole("region", { name: "Search by title" });
+  for (const title of [
+    "Capital budget • October revision",
+    "Email · Horizon ventilation inspection",
+    "Note u2022 literal title",
+  ]) {
+    await expect(library.getByText(title, { exact: true })).toBeVisible();
+    await expect(shortcuts.getByText(title, { exact: true })).toBeVisible();
+  }
   await page.getByLabel("Filter documents").fill("•");
   await expect(
-    page.getByText("Capital budget • October revision", { exact: true }),
+    library.getByText("Capital budget • October revision", { exact: true }),
   ).toBeVisible();
+  await expect(library.getByRole("button")).toHaveCount(1);
   await page
     .getByRole("button", { name: /Capital budget • October revision Version/ })
     .click();

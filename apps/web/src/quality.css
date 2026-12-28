@@ -6,7 +6,7 @@
   gap: 28px;
 }
 .quality-head h1 {
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: clamp(2.4rem, 5vw, 4.2rem);
   line-height: 1.04;
   margin: 10px 0;
@@ -61,8 +61,8 @@
 .quality-tag {
   padding: 5px 9px;
   border-radius: 3px;
-  background: #dce9d9;
-  color: #234f37;
+  background: #d4d9ee;
+  color: #16235c;
   font-size: 0.72rem;
   font-weight: 650;
 }
@@ -78,11 +78,11 @@
 }
 .quality-live .quality-section-head p,
 .quality-live .quality-help {
-  color: #b5c9bb;
+  color: #afb5cf;
 }
 .quality-empty {
-  color: #dbe9dc;
-  border: 1px dashed #5d786b;
+  color: #d7dbed;
+  border: 1px dashed #555d80;
   padding: 18px;
   display: flex;
   flex-wrap: wrap;
@@ -91,7 +91,7 @@
   font-size: 0.92rem;
 }
 .quality-empty button {
-  color: #c5e3b8;
+  color: #abb8f0;
 }
 .quality-trace-metrics {
   display: grid;
@@ -100,12 +100,12 @@
   margin: 16px 0;
 }
 .quality-trace-metrics > div {
-  border-left: 1px solid #567264;
+  border-left: 1px solid #4e567a;
   padding-left: 14px;
   min-width: 0;
 }
 .quality-trace-metrics dt {
-  color: #b5c9bb;
+  color: #afb5cf;
   font-size: 0.76rem;
 }
 .quality-trace-metrics dd {
@@ -116,7 +116,7 @@
   text-transform: capitalize;
 }
 .quality-trace-id {
-  background: #223b30;
+  background: #1b2242;
   padding: 12px;
   display: flex;
   justify-content: space-between;
@@ -127,7 +127,7 @@
 }
 .quality-trace-id small {
   display: block;
-  color: #b5c9bb;
+  color: #afb5cf;
   margin-bottom: 4px;
   font-size: 0.68rem;
   letter-spacing: 0.08em;
@@ -166,7 +166,7 @@
   font-weight: 650;
   letter-spacing: -0.06em;
   color: var(--vx-accent-dark);
-  font-family: Georgia, serif;
+  font-family: inherit;
 }
 .quality-card > strong span {
   color: var(--vx-muted);
@@ -181,14 +181,14 @@
 }
 .quality-meter {
   height: 5px;
-  background: #e4e8dd;
+  background: #daddeb;
   border-radius: 2px;
   overflow: hidden;
 }
 .quality-meter i {
   display: block;
   height: 100%;
-  background: #527d5d;
+  background: #45528a;
 }
 .quality-card dl {
   margin: 0;

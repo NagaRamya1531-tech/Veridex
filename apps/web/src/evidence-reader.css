@@ -1,7 +1,7 @@
 .evidence-reader {
   min-width: 0;
   max-width: 100%;
-  color: #283c35;
+  color: #222842;
   margin: 0.6rem 0 0;
 }
 .evidence-reader-toolbar {
@@ -9,8 +9,8 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  background: #e9ede3;
-  border: 1px solid #d3dbce;
+  background: #e0e3f0;
+  border: 1px solid #cacedf;
   border-radius: 5px;
   margin-bottom: 12px;
 }
@@ -18,7 +18,7 @@
 .evidence-reader-toolbar button {
   border: 1px solid transparent;
   background: transparent;
-  color: #344b3d;
+  color: #2d3452;
   padding: 8px 11px;
   border-radius: 3px;
   min-height: 36px;
@@ -29,17 +29,17 @@
 }
 .public-showcase .evidence-reader-toolbar button[aria-pressed="true"],
 .evidence-reader-toolbar button[aria-pressed="true"] {
-  color: #173c2d;
+  color: #0c1747;
   background: #fffefa;
-  border-color: #bfcaba;
+  border-color: #b5bacf;
   box-shadow: 0 1px 2px #1b382619;
 }
 .evidence-reader :focus-visible {
-  outline: 3px solid #528267;
+  outline: 3px solid #445290;
   outline-offset: 2px;
 }
 .evidence-grid {
-  border: 1px solid #bfcdbd;
+  border: 1px solid #b8bdd2;
   border-radius: 5px;
   background: #fffefa;
   overflow: hidden;
@@ -51,13 +51,13 @@
   align-items: baseline;
   gap: 8px;
   flex-wrap: wrap;
-  background: #e2eadc;
-  border-bottom: 1px solid #c1cdbd;
+  background: #d8dcee;
+  border-bottom: 1px solid #b8bdd2;
   padding: 11px 12px;
   font-size: 0.77rem;
 }
 .evidence-grid-meta span {
-  color: #425b4a;
+  color: #3b4262;
   font-variant-numeric: tabular-nums;
 }
 .evidence-match-note {
@@ -87,11 +87,11 @@
   text-align: left;
   vertical-align: top;
   padding: 9px 10px;
-  border: 1px solid #dbe3d5;
+  border: 1px solid #d1d5e7;
 }
 .evidence-grid th {
-  background: #eff2e9;
-  color: #415b49;
+  background: #e6e9f5;
+  color: #394163;
   font-weight: 650;
   text-align: center;
   white-space: nowrap;
@@ -108,13 +108,13 @@
   white-space: pre-wrap;
 }
 .evidence-grid td .evidence-coordinate {
-  color: #5e7062;
+  color: #595e75;
   font-family: ui-monospace, monospace;
   font-size: 0.66rem;
   margin-bottom: 4px;
 }
 .evidence-grid td small {
-  color: #4c6254;
+  color: #454c69;
   font-size: 0.68rem;
   margin-top: 4px;
 }
@@ -128,7 +128,7 @@
   font-weight: 700;
 }
 .evidence-unavailable {
-  color: #637064;
+  color: #5f6374;
   font-size: 0.7rem;
   font-style: italic;
 }
@@ -140,13 +140,13 @@
   font-family: ui-monospace, monospace;
   font-size: 0.8rem;
   line-height: 1.65;
-  background: #f3f3ea;
-  border: 1px solid #d7dfd0;
+  background: #e7eaf6;
+  border: 1px solid #ccd0e3;
   padding: 14px;
   border-radius: 4px;
 }
 .evidence-reading-text {
-  border: 1px solid #cdd8c7;
+  border: 1px solid #c2c7dd;
   padding: 0 0 12px;
   border-radius: 5px;
   background: #fffefa;
@@ -164,13 +164,13 @@
 .evidence-reading-text details {
   margin: 4px 12px;
   padding: 6px 8px;
-  background: #edf1e6;
-  border-left: 2px solid #92aa8f;
+  background: #e3e6f4;
+  border-left: 2px solid #878fb2;
 }
 .evidence-reading-text summary {
   cursor: pointer;
   font-size: 0.75rem;
-  color: #365b44;
+  color: #2b3666;
   font-weight: 600;
 }
 .evidence-reading-text details span {

@@ -1,5 +1,9 @@
 # Changelog
 
+## M36 · Portfolio release candidate
+
+Redesign the research workspace, add keyboard-accessible title searches, start with exact answers and separate measured results by benchmark. [Release gates](docs/milestones/M36.md)
+
 ## M35 · Local concurrency and recovery
 
 [Measured results, decisions and reproduction](docs/milestones/M35.md)

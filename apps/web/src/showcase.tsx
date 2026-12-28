@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { type Preview, type Result } from "./api";
 import "./showcase.css";
+import { Folio } from "./folio";
 import { Quality, type LiveTrace } from "./quality";
 import { EvidenceReader } from "./evidence-reader";
 import { displayTitle } from "./evidence-model";
@@ -180,7 +181,6 @@ export function Showcase() {
       (value) => {
         if (active) {
           setOverview(value);
-          if (value.ai_available && overviewAttempt === 0) setMode("generate");
           setOverviewLoading(false);
         }
       },
@@ -375,7 +375,7 @@ export function Showcase() {
   function investigations() {
     return (
       <section className="showcase-examples" aria-label="Guided investigations">
-        <h2>Try an investigation</h2>
+        <h2>Explore Project Horizon</h2>
         <div className="showcase-scenarios">
           {scenarios.map(({ label, title, detail, question: value, Icon }) => (
             <button
@@ -422,14 +422,31 @@ export function Showcase() {
         </div>
         {!selected && (
           <div className="showcase-inspector-empty">
-            <div className="showcase-empty-icon">
-              <FileText aria-hidden="true" />
-            </div>
-            <h3>Review the record.</h3>
+            <Folio />
+            <h3>From answer to source</h3>
             <p>
-              Open a citation to inspect the original passage, approved version
-              and source location.
+              Open a citation to see the original passage, its location and the
+              approved version.
             </p>
+            {overview && !compact && (
+              <section className="folio-files" aria-label="Search by title">
+                <h4>Search by title</h4>
+                {overview.documents.slice(0, 3).map((doc, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => void search(doc.title, "query")}
+                    title={displayTitle(doc.title)}
+                  >
+                    <FileText aria-hidden="true" />
+                    <span>{displayTitle(doc.title)}</span>
+                    <small>v{doc.version}</small>
+                    <ArrowUpRight aria-hidden="true" />
+                  </button>
+                ))}
+              </section>
+            )}
           </div>
         )}
         {selected && (
@@ -599,7 +616,7 @@ export function Showcase() {
                         >
                           <FileText aria-hidden="true" />
                           <span>
-                            <strong title={doc.title}>
+                            <strong title={displayTitle(doc.title)}>
                               {displayTitle(doc.title)}
                             </strong>
                             <small>
@@ -654,11 +671,15 @@ export function Showcase() {
             >
               <div>
                 <strong>{overview?.documents.length ?? "—"}</strong>
-                <span>Documents</span>
+                <span>
+                  {overview?.documents.length === 1 ? "Document" : "Documents"}
+                </span>
               </div>
               <div>
                 <strong>{overview?.passage_count ?? "—"}</strong>
-                <span>Passages</span>
+                <span>
+                  {overview?.passage_count === 1 ? "Passage" : "Passages"}
+                </span>
               </div>
             </div>
             <div className="showcase-scope">
@@ -746,14 +767,14 @@ export function Showcase() {
                   <span>Verify every answer.</span>
                 </h1>
                 <p className="showcase-description">
-                  Research the current contracts, budgets and email records in
-                  Project Horizon. Every cited source opens to the original
-                  evidence.
+                  Check a contract, trace a budget change or find an email. Open
+                  any citation to read the source.
                 </p>
                 {overview && (
                   <p className="showcase-mobile-metrics">
-                    {overview.documents.length} documents ·{" "}
-                    {overview.passage_count} searchable passages
+                    {overview.documents.length}{" "}
+                    {overview.documents.length === 1 ? "document" : "documents"}{" "}
+                    · {overview.passage_count} searchable passages
                   </p>
                 )}
               </div>
@@ -763,16 +784,6 @@ export function Showcase() {
                 role="group"
                 aria-label="Query mode"
               >
-                {overview?.ai_available && (
-                  <button
-                    type="button"
-                    disabled={busy || previewBusy}
-                    aria-pressed={mode === "generate"}
-                    onClick={() => switchMode("generate")}
-                  >
-                    <Sparkles aria-hidden="true" /> AI research
-                  </button>
-                )}
                 <button
                   type="button"
                   disabled={busy || previewBusy}
@@ -789,6 +800,16 @@ export function Showcase() {
                 >
                   Search evidence
                 </button>
+                {overview?.ai_available && (
+                  <button
+                    type="button"
+                    disabled={busy || previewBusy}
+                    aria-pressed={mode === "generate"}
+                    onClick={() => switchMode("generate")}
+                  >
+                    <Sparkles aria-hidden="true" /> AI research
+                  </button>
+                )}
               </div>
               <form
                 onSubmit={(event) => {

@@ -103,3 +103,22 @@ round-trip. Use `make gate-M30` for cumulative owner qualification. The
 public service continues to be a bounded synthetic showcase, not a commercial
 availability promise. The non-inference hosted checks and one real model
 request were repeated on the exact reviewed code after quota recovery.
+
+## M36 release procedure
+
+1. Check the cumulative owner prerequisites above, plus the original
+   [M19 evidence](milestones/M20.md) and the independently completed
+   [M31 review](milestones/M31.md). Run `make gate-M36` on a clean commit.
+   Check Quality on that SHA and verify the independent review.
+2. Confirm the existing Railway trial, health path and persistent mount.
+   Record the last healthy deployment and source revision. Pin only the
+   reviewed GitHub SHA. Do not alter grants, volumes, limits or credentials.
+3. Check readiness, [M30 hosted cases](milestones/M30.md), desktop and
+   mobile navigation, citation excerpts and trace correlation. Test the
+   private workspace with the existing synthetic owner, reader and outsider.
+   Keep tokens outside logs. Budget only a single consented free model probe.
+4. For rollback, redeploy the prior healthy build, verify readiness and
+   evidence, then restore the qualified build and confirm the source pin.
+   Retain the prior good revision if a mandatory live check fails.
+5. Record results on the PR, verify the merged tree and main Quality.
+   The pin prevents unrelated pushes from deploying automatically.

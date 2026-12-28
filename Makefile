@@ -288,3 +288,11 @@ experiment-M35:
 
 gate-M35: gate-M34 experiment-M35
 	@echo "M35 OWNER GATE PASSED"
+
+.PHONY: ui-M36 gate-M36
+ui-M36:
+	apps/web/node_modules/.bin/prettier --check apps/web/src/folio.tsx apps/web/showcase.spec.ts apps/web/src/showcase.tsx apps/web/src/showcase.css apps/web/src/styles.css apps/web/src/demo.css apps/web/src/evidence-reader.css apps/web/src/quality.css
+	@for path in showcase-desktop showcase-mobile showcase-quality-desktop workspace-signin-m27 m30-workbook-mobile; do test -s ".veridex/$$path.png" || exit 1; done
+
+gate-M36: gate-M35 ui-M36
+	@echo "M36 OWNER GATE PASSED"
