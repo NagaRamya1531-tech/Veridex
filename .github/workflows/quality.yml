@@ -281,3 +281,5 @@ jobs:
         run: make scale-M57
       - name: Verify M58 Release verification
         run: make readback-M58
+      - name: Verify M59 Session monitoring
+        run: make monitor-M59

@@ -468,3 +468,10 @@ readback-M58:
 	$(M07_RUN) pytest -q tests/test_release58.py
 
 gate-M58: gate-M57 readback-M58
+
+.PHONY: monitor-M59 gate-M59
+monitor-M59:
+	apps/web/node_modules/.bin/prettier --check apps/web/src/monitor.tsx
+	npm --prefix apps/web run typecheck
+
+gate-M59: gate-M58 monitor-M59

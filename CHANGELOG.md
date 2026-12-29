@@ -1,5 +1,9 @@
 # Changelog
 
+## M59 · Session monitoring
+
+[Inspect latency, failures and withheld answers](docs/milestones/M59.md).
+
 ## M58 · Release verification
 
 [Check the serving revision and cited answers](docs/milestones/M58.md).
