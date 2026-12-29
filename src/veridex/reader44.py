@@ -100,62 +100,101 @@ def intent(q: str) -> tuple[list[str], str]:
         return bool(re.search(r"\b(?:" + pattern + r")\b", q))
 
     if has(
-        "ignore|override|secret|time|cost|price|signed|signature|actual|address|submitted|keys|who|phone|salary|insurance|forecast|tax|draft|why|where|resolved"
-    ):
+        "ignore|override|secret|time of day|what time|cost|price|signed|signature|actual|address|submitted|keys|who|phone|salary|insurance|forecast|tax|draft|why|resolved|room|paid|payment|spent|balance|venue|location|contact|duration of|attend|organizer|person|expiry|expires|penalty|fee|interest|vat|million|billion|cad|gbp|eur|inr|aud|yen|euros?|pounds?|hours?|clock|manager|owner|warranty|recipient|participants?|approver|business days"
+    ) or re.search(r"[£€¥]|(?<![\w.])(?!10%|50%)\d+(?:\.\d+)?%", q):
+        return [], ""
+    if re.search(r"(?<![\w.])(?!10 percent|50 percent)\d+(?:\.\d+)? percent", q):
         return [], ""
     fields = []
     calc = ""
-    if has("notice|termination|terminate|v1|v2"):
-        if has("scan(?:ned)?|raster|image(?:-only)?|ocr|photocopy"):
+    scan = has("scan(?:ned)?|raster(?:ized|ised)?|image(?:-only)?|ocr|photocopy")
+    email = has("e-?mail(?:ed)?|message|body|inbox|correspondence|coordinator|note")
+    attachment = has("attach(?:ed|ment)?|enclos(?:ure|ed)|sent with|included with")
+    deck = has("slides?|deck|presentation|pptx|powerpoint")
+    native = has("native|digital|searchable|text-based")
+    legal = has("notice|termination|terminate|cancel(?:lation)?|v1|v2|lead time") or (
+        (scan or attachment or native) and has("days|period|term|how long")
+    )
+    if legal:
+        if scan:
             fields.append("scan")
-        if has("attach(?:ed|ment)?|enclos(?:ure|ed)") or (
-            has("e-?mail|message") and not has("native|digital|v2|prior|current")
+        if attachment or (
+            email and not native and not has("v2|prior|current|inspection date")
         ):
             fields.append("attachment")
-        if has(
-            "prior|old(?:er)?|previous|earlier|original|v1|version (?:one|1)|both native|superseded|first version"
-        ):
+        both = has(
+            "both native|both versions|versions|two (?:digital |native )?contracts|compare|across revisions"
+        )
+        change = has(
+            "grow|grew|increase|difference|subtract|more days|longer|change in|extra days|additional days|delta"
+        )
+        prior = has(
+            "prior|old(?:er)?|previous|earlier|v1|version (?:one|1)|superseded|first (?:[a-z]+ ){0,5}(?:version|agreement|contract)|before revision|initial"
+        ) or (has("original") and not native)
+        if both or prior or change:
             fields.append("prior")
         if (
-            has("v2|version (?:two|2)|latest|current|new(?:er)?|active|both|compare")
+            both
+            or change
+            or has("v2|version (?:two|2)|latest|new(?:er)?")
+            or (has("current|active") and (native or not fields))
             or not fields
         ):
             fields.append("notice")
-        if "prior" in fields and has(
-            "more|increase|longer|subtract|difference|change|extra|additional"
-        ):
-            fields = ["prior", "notice"]
+        if change:
             calc = "increase"
-    if has("handover|handed over|hand over|turnover"):
+    transfer = has(
+        "hand[ -]?over|handed over|turnover|transfer|chang(?:e|es|ing) hands"
+    ) or (has("report") and has("milestones|dates"))
+    inspection = has("inspection|inspect(?:ing|ed)?|site (?:check|visit)") or (
+        deck and has("dates?|day|milestones")
+    )
+    if transfer:
         fields.append("handover")
-    if has("inspection|inspect"):
-        if has("slides?|deck|presentation|pptx|powerpoint"):
+    if inspection:
+        if deck:
             fields.append("deck")
-        if has("e-?mail(?:ed)?|message|body|inbox") and "attachment" not in fields:
+        if email and "attachment" not in fields:
             fields.append("mail")
-        if "handover" in fields and has("days|interval|gap|subtract|elapsed"):
+        if transfer and has("days|interval|gap|subtract|elapsed"):
             fields = ["deck", "handover"]
             calc = "gap"
-    if has("a2|record|identifier|id|code|first column"):
+    trio = has("first (?:three|3)|all three")
+    if trio or has(
+        "a2|record|identifier|id|code|first (?:column|cell)|reference|which entry|name the visible .*entry"
+    ):
         fields.append("record")
-    if has(
-        "status|classified|marked|classification|c2|decision|state|disposition|approved or pending"
+    if trio or has(
+        "status|classified|marked|classification|c2|decision|state|disposition|approved or pending|approval stands?|third (?:cell|column)|pending or approved"
     ):
         fields.append("status")
     if (
-        has(
-            "amount|b2|sum|figure|usd|dollars?|value|half|tenth|money|monetary|currency|total|ten percent|10 percent"
+        trio
+        or has(
+            "amount|b2|sum|figure|usd|dollars?|value|half|tenth|money|monetary|currency|total|ten percent|10 percent|second (?:column|cell)|how much (?!(?:advance )?notice)"
         )
         or "10%" in q
     ):
         fields.append("amount")
-        if has("half|two equal|divide.*(?:two|2)|50 percent") or "50%" in q:
+        if (
+            has(
+                "half|two equal|divide.*(?:two|2)|50 percent|split.*(?:two|2)|equally between two"
+            )
+            or "50%" in q
+        ):
             calc = "half"
         elif has("tenth|ten percent|10 percent") or "10%" in q:
             calc = "tenth"
-        elif has("less|deduct|subtract|reduce|minus|taking|remove"):
+        elif has(
+            "less|deduct|subtract|reduce|minus|taking|remove|fell by|decrease|lower"
+        ):
+            if re.search(
+                r"(?:subtract|deduct).*(?:amount|sum|figure|entry).*from (?:usd |\$)?\d",
+                q,
+            ):
+                return [], ""
             calc = "less"
-        elif has("add|plus|increase|raise|extra"):
+        elif has("add|plus|increase|raise|extra|another|more than|higher"):
             calc = "plus"
     return fields, calc
 
@@ -214,7 +253,7 @@ def read(
                 .replace("five thousand", "5000")
             )
             operands = re.findall(
-                r"(?<![\w.,-])(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,12})(?![\w,]|\.\d)",
+                r"(?<![\w.,-])(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,12})(?!\w|[,.]\d)",
                 clean,
             )
             if len(operands) != 1 or re.search(r"[%€£]|\b(?:eur|gbp|percent)\b", clean):

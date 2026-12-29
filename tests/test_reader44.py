@@ -44,3 +44,21 @@ def test_trust_and_ambiguity():
         == "insufficient"
     )
     assert not read(prompt, "outsider", "current", "North Works", FACTS).ranked
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "150% of the amount",
+        "110% of the amount",
+        "110 percent of the amount",
+        "Add 10 million USD to the amount",
+        "Subtract the amount from USD 300",
+        "Add CAD 10 to the amount",
+    ],
+)
+def test_unsupported_operations(prompt):
+    answer = read(
+        prompt + " for North Works", "reader", "current", "North Works", FACTS
+    )
+    assert answer.status == "insufficient"

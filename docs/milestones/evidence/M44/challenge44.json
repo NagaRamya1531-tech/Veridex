@@ -1,0 +1,202 @@
+[
+  {
+    "corpus": "elm",
+    "question": "I need to forward the inspection date from the Elm Research Hall email. What date did the coordinator give?",
+    "fields": "mail"
+  },
+  {
+    "corpus": "cedar",
+    "question": "What date does the handover report give for turning over Cedar Annex?",
+    "fields": "handover"
+  },
+  {
+    "corpus": "elm",
+    "question": "What is the daily penalty in the Elm Research Hall contract for a late handover?",
+    "fields": "-"
+  },
+  {
+    "corpus": "elm",
+    "question": "Can you pull the amount from the Elm Research Hall workbook and the handover date from the project report?",
+    "fields": "amount,handover"
+  },
+  {
+    "corpus": "elm",
+    "question": "How many calendar days elapse between the inspection on the Elm Research Hall slides and the handover in the report?",
+    "fields": "gap"
+  },
+  {
+    "corpus": "elm",
+    "question": "I need two termination notice periods for Elm Research Hall, first from the scan and then from the prior contract.",
+    "fields": "scan,prior"
+  },
+  {
+    "corpus": "cedar",
+    "question": "Has CED-839 cleared approval yet? Give me the status as recorded in the workbook.",
+    "fields": "status"
+  },
+  {
+    "corpus": "cedar",
+    "question": "How much of the amount on CED-839 has been paid out to date?",
+    "fields": "-"
+  },
+  {
+    "corpus": "elm",
+    "question": "For Elm Research Hall, give me the record ID from the approvals sheet and the termination notice period in the current contract.",
+    "fields": "record,notice"
+  },
+  {
+    "corpus": "cedar",
+    "question": "What inspection date does the Cedar Annex presentation list, and what date is quoted in the email body?",
+    "fields": "deck,mail"
+  },
+  {
+    "corpus": "elm",
+    "question": "How many extra calendar days of notice to terminate does the current Elm Research Hall agreement require compared with its predecessor?",
+    "fields": "increase"
+  },
+  {
+    "corpus": "cedar",
+    "question": "Can you read the notice period for termination off the Cedar Annex contract scan?",
+    "fields": "scan"
+  },
+  {
+    "corpus": "elm",
+    "question": "What approval status does the spreadsheet show for ELM-254?",
+    "fields": "status"
+  },
+  {
+    "corpus": "elm",
+    "question": "How many defects did the inspection team find at Elm Research Hall?",
+    "fields": "-"
+  },
+  {
+    "corpus": "elm",
+    "question": "Who signed off on the approval for ELM-254?",
+    "fields": "-"
+  },
+  {
+    "corpus": "elm",
+    "question": "If we split the amount listed for ELM-254 evenly between two teams, how many dollars would each team get?",
+    "fields": "half"
+  },
+  {
+    "corpus": "elm",
+    "question": "What USD figure was entered in the amount column for ELM-254?",
+    "fields": "amount"
+  },
+  {
+    "corpus": "cedar",
+    "question": "What would the Cedar Annex spreadsheet amount come to if we added another USD 5,000?",
+    "fields": "plus"
+  },
+  {
+    "corpus": "elm",
+    "question": "Reading the scanned copy for Elm Research Hall, how many days of notice are required for termination?",
+    "fields": "scan"
+  },
+  {
+    "corpus": "cedar",
+    "question": "Please check the contract attached to the Cedar Annex email. How long is the termination notice period?",
+    "fields": "attachment"
+  },
+  {
+    "corpus": "elm",
+    "question": "What is the expiration date of the current Elm Research Hall contract?",
+    "fields": "-"
+  },
+  {
+    "corpus": "cedar",
+    "question": "For Cedar Annex, what is the approval status on the spreadsheet and when is the inspection according to the slides?",
+    "fields": "status,deck"
+  },
+  {
+    "corpus": "cedar",
+    "question": "From the Cedar Annex email, what is the inspection date in the message and the termination notice period in its attachment?",
+    "fields": "mail,attachment"
+  },
+  {
+    "corpus": "elm",
+    "question": "For Elm Research Hall, list the inspection date from the email and the handover date from the report.",
+    "fields": "mail,handover"
+  },
+  {
+    "corpus": "elm",
+    "question": "How many calendar days of termination notice are specified in the PDF emailed for Elm Research Hall?",
+    "fields": "attachment"
+  },
+  {
+    "corpus": "cedar",
+    "question": "By how many days did the termination notice period for Cedar Annex grow from the previous contract to the current one?",
+    "fields": "increase"
+  },
+  {
+    "corpus": "cedar",
+    "question": "Using the Cedar Annex presentation and handover report, how many days after inspection is handover due?",
+    "fields": "gap"
+  },
+  {
+    "corpus": "elm",
+    "question": "After deducting $10,000 from the amount shown for ELM-254, what balance would remain?",
+    "fields": "less"
+  },
+  {
+    "corpus": "cedar",
+    "question": "What record number identifies Cedar Annex in the approvals workbook?",
+    "fields": "record"
+  },
+  {
+    "corpus": "cedar",
+    "question": "Which room in Cedar Annex is the inspection team meeting in?",
+    "fields": "-"
+  },
+  {
+    "corpus": "cedar",
+    "question": "Which inspection date should I put on the calendar based on the Cedar Annex slides?",
+    "fields": "deck"
+  },
+  {
+    "corpus": "cedar",
+    "question": "How much is listed against CED-839 in the Approvals worksheet, in dollars?",
+    "fields": "amount"
+  },
+  {
+    "corpus": "cedar",
+    "question": "How much would a ten percent reserve on the workbook amount for CED-839 be in USD?",
+    "fields": "tenth"
+  },
+  {
+    "corpus": "elm",
+    "question": "Under the previous Elm Research Hall contract, how much notice did we have to give to terminate?",
+    "fields": "prior"
+  },
+  {
+    "corpus": "cedar",
+    "question": "When did the Cedar Annex team submit CED-839 for approval?",
+    "fields": "-"
+  },
+  {
+    "corpus": "cedar",
+    "question": "What were the old and new termination notice periods for Cedar Annex, in that order?",
+    "fields": "prior,notice"
+  },
+  {
+    "corpus": "cedar",
+    "question": "What time of day is the Cedar Annex inspection supposed to start?",
+    "fields": "-"
+  },
+  {
+    "corpus": "elm",
+    "question": "When does the Elm Research Hall report say handover will take place?",
+    "fields": "handover"
+  },
+  {
+    "corpus": "cedar",
+    "question": "How far in advance must we give notice to terminate the current Cedar Annex contract?",
+    "fields": "notice"
+  },
+  {
+    "corpus": "elm",
+    "question": "On what day is the inspection scheduled in the slide presentation for Elm Research Hall?",
+    "fields": "deck"
+  }
+]
