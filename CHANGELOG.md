@@ -1,5 +1,9 @@
 # Changelog
 
+## M53 · Document administration
+
+[Review pending versions and bind approvals to digests](docs/milestones/M53.md).
+
 ## M52 · Interactive evidence inspection
 
 [Navigate extracted lines and cells](docs/milestones/M52.md).

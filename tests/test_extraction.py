@@ -478,6 +478,45 @@ def test_canonical_pipeline(digital, tmp_path):
             (receipt.document_id,),
         ).fetchone() == (0,)
 
+        from veridex.approval53 import Decision, approve
+
+        review = Decision(
+            owner=actor,
+            document=receipt.document_id,
+            version=receipt.version_id,
+            artifact=artifact,
+            previous=None,
+            original_sha256=upload.sha256,
+            artifact_sha256=digest,
+        )
+        with admin.transaction(force_rollback=True):
+            assert not approve(admin, review)
+            admin.execute(
+                "INSERT INTO veridex.production_principals VALUES (%s,true)", (actor,)
+            )
+            assert not approve(admin, review)
+            admin.execute(
+                "INSERT INTO veridex.cloud_synthetic_assets(asset_id,sha256,provenance) VALUES (%s,%s,'controlled fixture')",
+                (receipt.asset_id, upload.sha256),
+            )
+            for key in (
+                "owner",
+                "document",
+                "version",
+                "artifact",
+                "previous",
+                "original_sha256",
+                "artifact_sha256",
+            ):
+                assert not approve(
+                    admin,
+                    review.model_copy(
+                        update={key: "0" * 64 if key.endswith("sha256") else uuid4()}
+                    ),
+                )
+            assert approve(admin, review)
+            assert not approve(admin, review)
+
         enqueue("publish_document", "local_normalization", "m5-v1")
         queue.maintain()
         publication = queue.claim(30)

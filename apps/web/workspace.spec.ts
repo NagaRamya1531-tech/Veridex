@@ -80,6 +80,14 @@ test("published PDF, role boundaries, abstention and version history", async ({
   }
   await button("Sign out").click();
   await signIn("editor");
+  const pendingFilter = page.getByLabel(
+    /My documents with unpublished versions/,
+  );
+  await pendingFilter.check();
+  await expect(
+    page.getByText("Compare approved versions", { exact: true }),
+  ).toHaveCount(0);
+  await pendingFilter.uncheck();
   const archive = page.getByText("Search version 1", { exact: true });
   await archive.click();
   await page.getByLabel("Find text in version 1").fill("Construction");

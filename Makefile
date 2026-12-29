@@ -428,3 +428,10 @@ inspector-M52:
 	npm --prefix apps/web run typecheck
 
 gate-M52: gate-M51 inspector-M52
+
+.PHONY: approval-M53 gate-M53
+approval-M53:
+	$(M07_RUN) mypy src
+	npm --prefix apps/web run typecheck
+
+gate-M53: gate-M52 approval-M53

@@ -269,3 +269,5 @@ jobs:
         run: make research-M51
       - name: Verify M52 Interactive evidence inspection
         run: make inspector-M52
+      - name: Verify M53 Document administration
+        run: make approval-M53
