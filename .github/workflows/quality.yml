@@ -287,3 +287,5 @@ jobs:
         run: make recovery-M60
       - name: Verify M61 Architecture review
         run: make architecture-M61
+      - name: Verify M62 Portfolio evidence
+        run: make portfolio-M62

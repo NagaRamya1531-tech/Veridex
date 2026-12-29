@@ -488,3 +488,9 @@ architecture-M61:
 	$(M07_RUN) pytest -q tests/test_architecture61.py tests/test_public_showcase.py
 
 gate-M61: gate-M60 architecture-M61
+
+.PHONY: portfolio-M62 gate-M62
+portfolio-M62:
+	$(M07_RUN) python scripts/portfolio.py
+
+gate-M62: gate-M61 portfolio-M62

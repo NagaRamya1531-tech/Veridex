@@ -1,0 +1,31 @@
+"""Check repository-local evidence links and the documented owner gate."""
+
+import re
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_page(page: Path) -> None:
+    for dest in re.findall(r"\]\(([^)]+)\)", page.read_text()):
+        link = urlsplit(dest)
+        if link.scheme or not link.path:
+            continue
+        target = (page.parent / unquote(link.path)).resolve()
+        if not target.is_relative_to(ROOT) or not target.exists():
+            raise ValueError(f"{page.name} has invalid link {dest}")
+
+
+def main() -> None:
+    page = ROOT / "README.md"
+    check_page(page)
+    gates = re.findall(r"^gate-M(\d+):", (ROOT / "Makefile").read_text(), re.M)
+    gate = max(map(int, gates))
+    if f"`make gate-M{gate}`" not in page.read_text():
+        raise ValueError("Update the owner gate in the reproduction guide")
+    print(f"Verified repository links and M{gate} reproduction reference")
+
+
+if __name__ == "__main__":
+    main()
