@@ -24,7 +24,7 @@ Use fictional questions only. Groq receives eligible questions and evidence afte
 | Engineering question | Measurement | Scope |
 |---|---|---|
 | Did better ranking help? | Complete evidence on 83/88 lexical, 77/88 hybrid and 85/88 source-aware hybrid requests. BM25 remains the default. | [Development set](docs/milestones/M40.md) |
-| Can the reader generalize? | 14/16 exact, 15/16 fully supported and 4/4 refusals on fresh confirmation. Support of 93.75% missed the 95% target. | [Offline reader](docs/milestones/M44.md), separate from Groq |
+| Can the reader generalize? | 14/16 exact answers, 15/16 correct source-anchor sets and 4/4 correct refusals on fresh confirmation. Anchor coverage of 93.75% missed the 95% target. | [Offline reader](docs/milestones/M44.md), separate from Groq |
 | What if access changes? | Tests revoked workspace, document and job access between reads. Release checks withheld protected metadata. | [PostgreSQL](docs/milestones/M56.md) |
 | What scaled? | 1,000 generated PDFs registered across two tenants, 11 idempotent replays and 20 cross-tenant denials. | [Quarantine only](docs/milestones/M57.md) |
 | Can the index be recovered? | 1.688 seconds from backup through verification for two originals, one publication and three points. | [Quiescent local rehearsal](docs/milestones/M60.md) |
@@ -168,14 +168,14 @@ make experiment-M33
 make experiment-M34
 ```
 
-Run `make prepare-M39` before pytest for the pinned public embedding files. Prepare the [verified tokenizer](docs/chunking.md), Python build dependencies and Tesseract first. Reports are written under `.veridex/`. For the full owner run, follow the [release prerequisites](docs/release.md) and use `make gate-M62`. It also needs the original raw files, private M19 accepted report, independent M31 review record, Chromium, PostgreSQL and Docker. GitHub Quality runs its own isolated checks. Focused reruns overlap the main suite.
+Run `make prepare-M39` before pytest for the pinned public embedding files. Prepare the [verified tokenizer](docs/chunking.md), Python build dependencies and Tesseract first. Reports are written under `.veridex/`. For the full owner run, follow the [release prerequisites](docs/release.md) and use `make gate-M62`. It also needs the original raw files, the [M49 offline cache](docs/milestones/M49.md) prepared with `uv run --locked --group dataset --group embeddings python scripts/acquire49.py`, private M19 accepted report, independent M31 review record, Chromium, PostgreSQL and Docker. GitHub Quality runs its own isolated checks. Focused reruns overlap the main suite.
 
 BM25 remains the default. The [M39 hybrid option](docs/milestones/M39.md) combines BM25 and static embeddings. Groq requires consent. The [24-case OpenAI qualification](docs/milestones/M19.md) was a separate experiment. The owner gate replays its evidence without purchasing inference.
 
 ## Known limitations & next steps
 
 - Improve context selection and supported answer coverage on fresh, independently reviewed questions; preserve abstention behavior.
-- Address partial extraction, including the annotated shaded-table gap. Existing locator fidelity checks do not score missing source elements.
+- The [opt-in grid parser](docs/milestones/M45.md) captured 28/28 cells in native and scanned representations of one development grid. Broader extraction and database publication of that profile remain open.
 - M7 artifacts use fake vectors and M15 uses offline LSA; M19 qualifies real OpenAI embedding/generation only on a small frozen synthetic benchmark, not the public serving path.
 - Test the advanced retrieval policies on new held-out evidence before considering serving integration.
 - Managed identity, bounded remote inference and public synthetic hosting have been verified. Commercial-scale load, permanent free uptime, high availability and cross-host disaster recovery are not established. The shared public demo can sleep or rate-limit visitors.
