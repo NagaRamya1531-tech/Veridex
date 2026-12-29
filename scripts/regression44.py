@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -162,7 +163,16 @@ def infer(question: str, units: list[Passage]) -> Answer:
 
 
 def main() -> None:
-    assets, docs, questions = load()
+    if sys.argv[1:] == ["--generated"]:
+        from fixture44 import fixtures
+
+        assets, docs, questions = fixtures()
+        name = "generated"
+    elif len(sys.argv) == 1:
+        assets, docs, questions = load()
+        name = "regression"
+    else:
+        raise ValueError("unexpected mode")
     results = []
     for q in questions:
         if q["split"] != "held_out":
@@ -182,7 +192,7 @@ def main() -> None:
         results.append(dict(id=q["question_id"], **row))
         if gold and not (row["correct"] and row["supported"]):
             print(q["question_id"], row["status"], row["correct"], row["supported"])
-    Path(".veridex/m44-regression.json").write_text(json.dumps(results, indent=2))
+    Path(f".veridex/m44-{name}.json").write_text(json.dumps(results, indent=2))
     print(
         "Meridian supported and exact",
         sum(bool(r["correct"] and r["supported"]) for r in results),
