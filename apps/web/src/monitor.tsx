@@ -2,12 +2,15 @@ import type { LiveTrace } from "./quality";
 export type Sample = Pick<
   LiveTrace,
   "elapsed" | "mode" | "http" | "status" | "method"
->;
+> & { quota?: boolean };
 export function appendSample(
   samples: Sample[],
-  { elapsed, mode, http, status, method }: Sample,
+  { elapsed, mode, http, status, method, quota }: Sample,
 ) {
-  return [...samples.slice(-49), { elapsed, mode, http, status, method }];
+  return [
+    ...samples.slice(-49),
+    { elapsed, mode, http, status, method, quota },
+  ];
 }
 export function summary(samples: Sample[]) {
   const good = samples.filter(
@@ -22,6 +25,7 @@ export function summary(samples: Sample[]) {
   return {
     p95,
     failures: samples.length - good.length,
+    quotas: good.filter((s) => s.quota === true).length,
     limited: samples.filter((s) => s.http === 429).length,
     slow: times.filter((t) => t > 5000).length,
     abstentions: good.filter((s) => s.status === "insufficient").length,
@@ -35,7 +39,7 @@ export function Monitor({
   samples: Sample[];
   reset: () => void;
 }) {
-  const { p95, failures, limited, slow, abstentions, unavailable } =
+  const { p95, failures, limited, quotas, slow, abstentions, unavailable } =
     summary(samples);
   if (!samples.length) return null;
   return (
@@ -72,9 +76,9 @@ export function Monitor({
         </div>
       </dl>
       <p>
-        {limited} rate-limited requests among failures. {unavailable} responses
-        marked unavailable. A withheld answer may also count as insufficient
-        evidence.
+        {limited} HTTP 429 responses among failures. {quotas} model quota
+        refusals. {unavailable} responses marked unavailable. A withheld answer
+        may also count as insufficient evidence.
       </p>
       {p95 !== null && p95 > 5000 && (
         <p role="status">

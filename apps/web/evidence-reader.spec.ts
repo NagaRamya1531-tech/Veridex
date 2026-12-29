@@ -476,6 +476,19 @@ test("monitoring separates failures, p95 and abstention without bodies", () => {
   expect(values[0].elapsed).toBe(11);
   expect(JSON.stringify(values)).not.toContain("private");
   expect(values[0]).not.toHaveProperty("trace");
+  const quota = appendSample([], {
+    ...row,
+    method: "unavailable",
+    status: "insufficient",
+    quota: true,
+  });
+  expect(summary(quota)).toMatchObject({
+    quotas: 1,
+    limited: 0,
+    failures: 0,
+    unavailable: 1,
+    abstentions: 1,
+  });
   expect(summary(values).p95).toBe(58);
   expect(summary([{ ...row, http: null }]).p95).toBeNull();
   expect(
@@ -489,6 +502,7 @@ test("monitoring separates failures, p95 and abstention without bodies", () => {
     p95: 5001,
     slow: 1,
     limited: 1,
+    quotas: 0,
     abstentions: 1,
     failures: 2,
     unavailable: 1,

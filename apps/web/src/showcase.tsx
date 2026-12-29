@@ -173,7 +173,7 @@ export function Showcase() {
   const [engineering, setEngineering] = useState(false);
   const [qualityMode, setQualityMode] = useState(false);
   const [samples, setSamples] = useState<Sample[]>([]);
-  function recordTrace(trace: LiveTrace) {
+  function recordTrace(trace: LiveTrace & { quota?: boolean }) {
     setLiveTrace(trace);
     setSamples((old) => appendSample(old, trace));
   }
@@ -321,6 +321,7 @@ export function Showcase() {
         elapsed: duration,
         mode: requestedMode,
         status: reply.status,
+        quota: reply.reason === "quota",
         method:
           reply.method ??
           (requestedMode === "query" ? "retrieval" : "extractive"),
