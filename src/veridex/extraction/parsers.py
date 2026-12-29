@@ -122,6 +122,7 @@ def pdf(path: Path, *, aligned: bool = False) -> Extraction:
         result.toolchain["grid"] = "m45-aligned-v1"
     # Open each layout page lazily and release its caches immediately.
     ocr_pages = 0
+    retries = 0
     with importlib.import_module("pdfplumber").open(path) as layout:
         for index, page in enumerate(reader.pages):
             locator = Page(page=index + 1, rotation=page.rotation)
@@ -142,11 +143,24 @@ def pdf(path: Path, *, aligned: bool = False) -> Extraction:
                     result.warnings.append(f"page_{index + 1}_ocr_page_limit")
                     continue
                 ocr_pages += 1
+                history = result.elements[parent].metadata
                 try:
                     text, words, dpi = _ocr(path, index)
                 except (OSError, subprocess.SubprocessError, ValueError):
-                    result.warnings.append(f"page_{index + 1}_ocr_unavailable")
-                    continue
+                    if retries >= 2 or ocr_pages >= MAX_OCR_PAGES:
+                        result.warnings.append(f"page_{index + 1}_ocr_unavailable")
+                        continue
+                    history["retry_reason"] = "ocr_unavailable"
+                    history["retry_outcome"] = "failed"
+                    retries += 1
+                    ocr_pages += 1
+                    try:
+                        text, words, dpi = _ocr(path, index)
+                    except (OSError, subprocess.SubprocessError, ValueError):
+                        result.warnings.append(f"page_{index + 1}_ocr_unavailable")
+                        continue
+                    if text:
+                        history["retry_outcome"] = "recovered"
                 result.toolchain.update(_toolchain("pypdfium2", "pillow"))
                 if "tesseract" not in result.toolchain:
                     version_line = (
@@ -205,98 +219,118 @@ def pdf(path: Path, *, aligned: bool = False) -> Extraction:
                     )
                 )
                 layout_page = layout.pages[index]
-                try:
-                    # Preserve the text layer separately from inferred line order and headings.
-                    current_parent = parent
-                    for line in layout_page.extract_text_lines(return_chars=True):
-                        value = str(line["text"])
-                        box = (line["x0"], line["top"], line["x1"], line["bottom"])
-                        if not all(
-                            isinstance(coordinate, (int, float)) for coordinate in box
-                        ):
-                            continue
-                        is_heading = (
-                            bool(re.match(r"^\d+(?:\.\d+)*[.)]\s", value))
-                            and len(value) < 120
-                        )
-                        result.elements.append(
-                            Element(
-                                kind="heading" if is_heading else "text",
-                                locator=Page(
-                                    page=index + 1, box=box, rotation=page.rotation
-                                ),
-                                method="geometry_inferred",
-                                text=value,
-                                parent=parent if is_heading else current_parent,
+                checkpoint = len(result.elements)
+                history = result.elements[parent].metadata
+                for attempt in range(2):
+                    try:
+                        # Preserve the text layer separately from inferred line order and headings.
+                        current_parent = parent
+                        for line in layout_page.extract_text_lines(return_chars=True):
+                            value = str(line["text"])
+                            box = (line["x0"], line["top"], line["x1"], line["bottom"])
+                            if not all(
+                                isinstance(coordinate, (int, float))
+                                for coordinate in box
+                            ):
+                                continue
+                            is_heading = (
+                                bool(re.match(r"^\d+(?:\.\d+)*[.)]\s", value))
+                                and len(value) < 120
                             )
-                        )
-                        if is_heading:
-                            current_parent = len(result.elements) - 1
-                    tables = layout_page.find_tables()
-                    if aligned and not tables:
-                        tokens = [
-                            Token(w["text"], (w["x0"], w["top"], w["x1"], w["bottom"]))
-                            for w in layout_page.extract_words()
-                        ]
-                        result.elements.extend(
-                            detect(tokens, locator, parent, ocr=False)
-                        )
-                    for table in tables:
-                        values = table.extract()
-                        if (
-                            aligned
-                            and len(values) >= 3
-                            and all(len(row) == 1 for row in values)
-                        ):
-                            band = [
+                            result.elements.append(
+                                Element(
+                                    kind="heading" if is_heading else "text",
+                                    locator=Page(
+                                        page=index + 1, box=box, rotation=page.rotation
+                                    ),
+                                    method="geometry_inferred",
+                                    text=value,
+                                    parent=parent if is_heading else current_parent,
+                                )
+                            )
+                            if is_heading:
+                                current_parent = len(result.elements) - 1
+                        tables = layout_page.find_tables()
+                        if aligned and not tables:
+                            tokens = [
                                 Token(
                                     w["text"], (w["x0"], w["top"], w["x1"], w["bottom"])
                                 )
-                                for w in layout_page.crop(table.bbox).extract_words()
+                                for w in layout_page.extract_words()
                             ]
-                            inferred = detect(band, locator, parent, ocr=False)
+                            result.elements.extend(
+                                detect(tokens, locator, parent, ocr=False)
+                            )
+                        for table in tables:
+                            values = table.extract()
                             if (
-                                len(inferred) == 1
-                                and inferred[0].cells[-1].row == len(values)
-                                and " ".join(
-                                    str(c.value) for c in inferred[0].cells
-                                ).split()
-                                == " ".join(str(row[0]) for row in values).split()
+                                aligned
+                                and len(values) >= 3
+                                and all(len(row) == 1 for row in values)
                             ):
-                                result.elements.extend(inferred)
-                                continue
-                        cells = [
-                            Cell(
-                                row=i,
-                                column=j,
-                                value=value,
-                                box=tuple(row.cells[j - 1])
-                                if row.cells[j - 1] is not None
-                                else None,
+                                band = [
+                                    Token(
+                                        w["text"],
+                                        (w["x0"], w["top"], w["x1"], w["bottom"]),
+                                    )
+                                    for w in layout_page.crop(
+                                        table.bbox
+                                    ).extract_words()
+                                ]
+                                inferred = detect(band, locator, parent, ocr=False)
+                                if (
+                                    len(inferred) == 1
+                                    and inferred[0].cells[-1].row == len(values)
+                                    and " ".join(
+                                        str(c.value) for c in inferred[0].cells
+                                    ).split()
+                                    == " ".join(str(row[0]) for row in values).split()
+                                ):
+                                    result.elements.extend(inferred)
+                                    continue
+                            cells = [
+                                Cell(
+                                    row=i,
+                                    column=j,
+                                    value=value,
+                                    box=tuple(row.cells[j - 1])
+                                    if row.cells[j - 1] is not None
+                                    else None,
+                                )
+                                for i, (row, values_row) in enumerate(
+                                    zip(table.rows, values, strict=True), 1
+                                )
+                                for j, value in enumerate(values_row, 1)
+                            ]
+                            result.elements.append(
+                                Element(
+                                    kind="table",
+                                    method="ruled_geometry",
+                                    locator=Page(
+                                        page=index + 1,
+                                        box=tuple(table.bbox),
+                                        rotation=page.rotation,
+                                    ),
+                                    cells=cells,
+                                    parent=parent,
+                                    warnings=["header_roles_unverified"],
+                                )
                             )
-                            for i, (row, values_row) in enumerate(
-                                zip(table.rows, values, strict=True), 1
+                        if attempt:
+                            history["retry_outcome"] = "recovered"
+                        break
+                    except (ValueError, KeyError, IndexError, TypeError):
+                        del result.elements[checkpoint:]
+                        if attempt or retries >= 2:
+                            result.warnings.append(
+                                f"page_{index + 1}_table_geometry_failed"
                             )
-                            for j, value in enumerate(values_row, 1)
-                        ]
-                        result.elements.append(
-                            Element(
-                                kind="table",
-                                method="ruled_geometry",
-                                locator=Page(
-                                    page=index + 1,
-                                    box=tuple(table.bbox),
-                                    rotation=page.rotation,
-                                ),
-                                cells=cells,
-                                parent=parent,
-                                warnings=["header_roles_unverified"],
-                            )
-                        )
-                except (ValueError, KeyError, IndexError, TypeError):
-                    result.warnings.append(f"page_{index + 1}_table_geometry_failed")
-                finally:
-                    layout_page.close()
+                            break
+                        retries += 1
+                        history["retry_reason"] = "table_geometry_failed"
+                        history["retry_outcome"] = "failed"
+                    finally:
+                        layout_page.close()
             result.covered += 1
     if result.warnings or result.covered != result.expected:
         result.completeness = "partial"

@@ -121,3 +121,15 @@ and two to twelve aligned numerical columns, with OCR confidence at least
 not resolve merged cells, rotated text or arbitrary financial layouts.
 The database worker still publishes only its original profile.
 See [M45](milestones/M45.md) for development results.
+
+## Targeted recovery
+
+The local PDF parser retries transient OCR and geometry exceptions once per
+operation within the original sandbox deadline. It spends at most two retries
+per document and counts OCR retries against the existing raster limit.
+The affected page carries a diagnostic code and outcome. Completed artifacts
+retain that metadata. The worker logs retry events with job, trace and page.
+A persistent failure stays partial and cannot publish. Blank OCR results,
+other file types and terminated processes require full-document recovery.
+The next stages rebuild the entire canonical chunk set, including overlaps,
+then follow the existing publication checks. See [M46](milestones/M46.md).

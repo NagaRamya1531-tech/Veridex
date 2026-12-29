@@ -378,3 +378,10 @@ grids-M45:
 
 gate-M45: gate-M44 grids-M45
 	$(M07_RUN) python scripts/grids45.py
+
+.PHONY: recovery-M46 gate-M46
+recovery-M46:
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_recovery46.py tests/test_grid45.py
+
+gate-M46: gate-M45 recovery-M46

@@ -255,3 +255,5 @@ jobs:
           if-no-files-found: error
       - name: Verify M45 Aligned PDF tables
         run: make grids-M45
+      - name: Verify M46 Page recovery
+        run: make recovery-M46
