@@ -475,3 +475,10 @@ monitor-M59:
 	npm --prefix apps/web run typecheck
 
 gate-M59: gate-M58 monitor-M59
+
+.PHONY: recovery-M60 gate-M60
+recovery-M60:
+	$(M07_RUN) pytest -q tests/test_recovery60.py
+	$(M07_RUN) python -c 'import json; d=json.load(open(".veridex/m35.json")); assert d["restored_originals"]>0 and d["synthetic_quota_restored"] is True'
+
+gate-M60: gate-M59 recovery-M60

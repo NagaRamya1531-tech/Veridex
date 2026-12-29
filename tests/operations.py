@@ -21,6 +21,7 @@ from veridex.api import cloud_query
 from veridex.api.workspace import Question, preview, query
 from veridex.indexing import publish
 from veridex.ingestion.registry import Registry
+from veridex.recovery60 import copy_verified, quota_drill
 
 
 def drill(
@@ -32,6 +33,7 @@ def drill(
     index: QdrantClient,
     encoder: Encoding,
     directory: Path,
+    originals: Path,
 ) -> None:
     with httpx.Client(base_url=url, trust_env=False, timeout=10) as http:
 
@@ -85,6 +87,12 @@ def drill(
 
     start = monotonic()
     admin = os.environ["VERIDEX_TEST_ADMIN_DSN"]
+    inventory = "SELECT object_key,sha256,byte_size FROM veridex.file_assets ORDER BY object_key"
+    snapshot = directory / "backup-objects"
+    with psycopg.connect(admin, autocommit=True) as db:
+        records = db.execute(inventory).fetchall()
+        copy_verified(originals, snapshot, records)
+    quota_drill(directory)
     backup = directory / "registry.dump"
     subprocess.run(["pg_dump", "-Fc", "-f", str(backup), admin], check=True, timeout=60)
     with psycopg.connect(admin, autocommit=True) as db:
@@ -126,6 +134,11 @@ def drill(
     ):
         sql = """SELECT document_id,embedding_id,ids_sha256,point_count,checksum
                  FROM veridex.index_publications ORDER BY document_id"""
+        recovered = restored.execute(inventory).fetchall()
+        if recovered != records:
+            raise RuntimeError("Restored inventory mismatch")
+        count = copy_verified(snapshot, directory / "recovered-objects", recovered)
+        print(json.dumps(dict(restored_originals=count, synthetic_quota_restored=True)))
         before = restored.execute(sql).fetchall()
         if not before:
             raise RuntimeError("No restored publication")
@@ -174,6 +187,8 @@ def drill(
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     report = dict(
         batches=batches,
+        restored_originals=count,
+        synthetic_quota_restored=True,
         registry_restore_seconds=seconds,
         restored_publications=len(before),
         restored_points=sum(row[3] for row in before),

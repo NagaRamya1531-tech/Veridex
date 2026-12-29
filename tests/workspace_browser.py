@@ -391,6 +391,7 @@ def check_workspace(admin, actor, first, index, encoder, tmp_path):
                         index,
                         encoder,
                         Path(directory),
+                        tmp_path / "originals",
                     )
                 subprocess.run(
                     ["npm", "test", "--", "--workers=1", "workspace.spec.ts"],
