@@ -116,7 +116,11 @@ class ExtractionQueue(Queue):
                 return "permanent_failure", None
             except OSError:
                 return "temporary_failure", None
-        if extraction.format != fmt or not valid_elements(extraction):
+        if (
+            extraction.format != fmt
+            or "grid" in extraction.toolchain
+            or not valid_elements(extraction)
+        ):
             return "permanent_failure", None
         if extraction.completeness != "complete":
             return "partial_extraction", None

@@ -62,3 +62,19 @@ def test_unreliable_row(change):
     words = tokens()
     words[7] = replace(words[7], **change)
     assert not detect(words, Page(page=1), 0, ocr=True)
+
+
+@pytest.mark.parametrize("mutation", ["gap", "overlap", "nan", "high"])
+def test_reject_corrupt_tail(mutation):
+    words = tokens()
+    for i in range(9, 12):
+        left, top, right, bottom = words[i].box
+        if mutation == "gap":
+            words[i] = replace(words[i], box=(left, top + 9, right, bottom + 9))
+        elif mutation == "overlap":
+            words[i - 3] = replace(words[i - 3], box=(left, top - 24, right, top + 6))
+        else:
+            words[i] = replace(
+                words[i], confidence=float("nan") if mutation == "nan" else 125
+            )
+    assert not detect(words, Page(page=1), 0, ocr=True)

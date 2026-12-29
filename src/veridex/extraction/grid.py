@@ -75,9 +75,15 @@ def detect(words: list[Token], page: Page, parent: int, *, ocr: bool) -> list[El
         invalid = False
         while i < len(lines):
             line = lines[i]
-            if abs(line[0].box[1] - rows[-1][0][0].box[1] - gap) > 4:
-                break
             parts = divide(line)
+            if abs(line[0].box[1] - rows[-1][0][0].box[1] - gap) > 4:
+                invalid = bool(parts) and abs(line[0].box[0] - header[0].box[0]) <= 4
+                break
+            if max(w.box[3] for col in rows[-1] for w in col) > min(
+                w.box[1] for w in line
+            ):
+                invalid = True
+                break
             if not parts and not any(NUMBER.fullmatch(w.text) for w in line):
                 break
             if len(parts) != len(header) or any(
@@ -92,7 +98,7 @@ def detect(words: list[Token], page: Page, parent: int, *, ocr: bool) -> list[El
             continue
         flat = [w for row in rows for col in row for w in col]
         confidence = min(w.confidence for w in flat)
-        if not 80 <= confidence <= 100 or any(
+        if any(not 80 <= w.confidence <= 100 for w in flat) or any(
             a[-1].box[2] >= b[0].box[0] for row in rows for a, b in zip(row, row[1:])
         ):
             continue
