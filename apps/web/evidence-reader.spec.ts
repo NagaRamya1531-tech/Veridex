@@ -354,3 +354,46 @@ for (const locator of ["v1 · Page 2", "v3 · Slide 4 · Shape 1", "workbook"]) 
     ).toBeLessThanOrEqual(375);
   });
 }
+
+test("history saves and ratings are local and restore only drafts", async ({
+  page,
+}) => {
+  const fixture = await install(page);
+  await page.goto("/showcase");
+  const input = page.getByLabel("Question or keywords");
+  for (const q of ["CR-017", "second"]) {
+    await input.fill(q);
+    await page
+      .locator(".showcase-search")
+      .getByRole("button", { name: "Ask Veridex" })
+      .click();
+    await expect(page.locator(".research-book summary")).toContainText(
+      q === "second" ? "2" : "1",
+    );
+  }
+  const book = page.locator(".research-book");
+  await book.locator("summary").click();
+  const first = book.getByRole("listitem").last();
+  await first.getByRole("button", { name: "Save question" }).click();
+  await first.getByRole("button", { name: "Useful" }).click();
+  await book.getByRole("button", { name: /Saved only/ }).click();
+  await expect(book.getByRole("listitem")).toHaveCount(1);
+  await expect(first.getByRole("button", { name: "Useful" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await first.getByRole("button", { name: "Restore draft" }).click();
+  await expect(input).toHaveValue("CR-017");
+  await expect(page.getByRole("region", { name: "Answer" })).toHaveCount(0);
+  expect(fixture.calls).toHaveLength(2);
+  await book.getByRole("button", { name: "Clear history and saves" }).click();
+  await expect(book).toHaveCount(0);
+  await page
+    .locator(".showcase-search")
+    .getByRole("button", { name: "Ask Veridex" })
+    .click();
+  await expect(book).toHaveCount(1);
+  await page.reload();
+  await expect(input).toBeVisible();
+  await expect(book).toHaveCount(0);
+});

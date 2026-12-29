@@ -271,3 +271,5 @@ jobs:
         run: make inspector-M52
       - name: Verify M53 Document administration
         run: make approval-M53
+      - name: Verify M54 Investigation history
+        run: make notebook-M54

@@ -1,5 +1,9 @@
 # Changelog
 
+## M54 · Investigation history
+
+[Restore a saved question without replaying requests](docs/milestones/M54.md).
+
 ## M53 · Document administration
 
 [Review pending versions and bind approvals to digests](docs/milestones/M53.md).

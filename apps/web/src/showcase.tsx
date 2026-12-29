@@ -1,3 +1,4 @@
+import { Notebook, useNotebook } from "./notebook";
 import { subject, expand } from "./follow-up";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -145,6 +146,7 @@ function SourceIcon({ source }: { source: Source }) {
 }
 
 export function Showcase() {
+  const book = useNotebook();
   const [overview, setOverview] = useState<Overview>();
   const [overviewError, setOverviewError] = useState("");
   const [overviewLoading, setOverviewLoading] = useState(true);
@@ -305,6 +307,7 @@ export function Showcase() {
       const duration = Math.round(performance.now() - started);
       setClearSubject(false);
       setResult(reply);
+      book.record(value.trim(), requestedMode, reply.status);
       setElapsed(duration);
       setLiveTrace({
         trace,
@@ -986,6 +989,19 @@ export function Showcase() {
                 )}
               </form>
 
+              <Notebook
+                book={book}
+                disabled={disabled}
+                restore={(value, next) => {
+                  if (inFlight.current) return;
+                  setQuestion(value);
+                  setConsent(false);
+                  setLiveTrace(undefined);
+                  setClearSubject(true);
+                  switchMode(next);
+                  questionInput.current?.scrollIntoView({ block: "center" });
+                }}
+              />
               {overviewError && (
                 <div className="showcase-alert" role="alert">
                   {overviewError}

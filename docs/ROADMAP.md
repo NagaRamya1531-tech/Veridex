@@ -59,6 +59,7 @@ Each milestone requires explicit authorization before implementation.
 | M51 | One research flow | [Review a question before model submission](milestones/M51.md) |
 | M52 | Interactive evidence inspection | [Navigate extracted lines and cells](milestones/M52.md) |
 | M53 | Document administration | [Review pending versions and bind approvals to digests](milestones/M53.md) |
+| M54 | Investigation history | [Restore a saved question without replaying requests](milestones/M54.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
