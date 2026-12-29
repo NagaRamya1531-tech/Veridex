@@ -12,8 +12,8 @@ gate does not override a missed quality target.
 | FR-01 Knowledge base | Implemented | [Persistent indexing](milestones/M8.md) and private uploads. Public records are read-only. |
 | FR-02 Formats | Implemented for fixtures | [Extraction](milestones/M4.md) covers PDF, scans, XLSX, PPTX and DOCX. |
 | FR-03 Layout and tables | Partial | [Grid parser](milestones/M45.md) measured one aligned grid in two forms. No unrestricted layout or table coverage. |
-| FR-04 Provenance | Implemented for supported outputs | [Source inspection](milestones/M52.md) exposes supported locators. Missing elements cannot be cited. |
-| FR-05 Versions | Implemented for controlled publication | [Canonical versions](milestones/M5.md), [archive comparison](milestones/M48.md) and [operator checks](milestones/M53.md). |
+| FR-04 Provenance | Partial | [Source inspection](milestones/M52.md) exposes supported locators. [Ingestion metadata](../src/veridex/ingestion/contracts.py) permits optional project and period but lacks department. Full business metadata preservation remains open. |
+| FR-05 Versions | Partial | [Controlled publication](milestones/M53.md) and [archive comparison](milestones/M48.md) are supported. Same-key replays are idempotent. [New request keys](../tests/test_ingestion.py) can create distinct revisions for identical bytes. |
 | FR-06 Reprocessing | Partial | [PDF retries](milestones/M46.md) rebuild dependent chunks. Arbitrary element repair across formats remains open. |
 | FR-07 Retrieval | Implemented for evaluation and limited public search | [Lexical, dense and fusion comparison](milestones/M39.md). No general private neural retrieval service. |
 | FR-08 Ranking and context | Implemented within bounds | [Source-aware ranking](milestones/M40.md) and [whole-group limits](ARCHITECTURE.md). Development gains need fresh validation. |
