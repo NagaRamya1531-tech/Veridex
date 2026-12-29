@@ -291,3 +291,5 @@ jobs:
         run: make portfolio-M62
       - name: Verify M63 Evidence flow and case study
         run: make case-study-M63
+      - name: Verify M64 Recorded Groq walkthrough
+        run: make walkthrough-M64

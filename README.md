@@ -11,6 +11,8 @@ Built by Naga Ramya Gurrala as an independent engineering portfolio project. The
 
 *Live Railway capture at [9866679](https://github.com/NagaRamya1531-tech/Veridex/commit/9866679). The public workspace contains 11 fictional documents and 21 passages.*
 
+[Download the 33-second walkthrough (WebM)](https://raw.githubusercontent.com/NagaRamya1531-tech/Veridex/main/docs/images/walkthrough.webm) · [Text description](docs/milestones/M64.md)
+
 ## Try it in a minute
 
 1. Open [Project Horizon](https://workspace-showcase.up.railway.app/showcase) and select **AI research**. Ask “What termination notice does the latest supplier agreement require, and when is the ventilation inspection scheduled?” Review the consent notice and choose **Ask AI**.
@@ -168,7 +170,7 @@ make experiment-M33
 make experiment-M34
 ```
 
-Run `make prepare-M39` before pytest for the pinned public embedding files. Prepare the [verified tokenizer](docs/chunking.md), Python build dependencies and Tesseract first. Reports are written under `.veridex/`. For the full owner run, follow the [release prerequisites](docs/release.md) and use `make gate-M63`. It also needs the original raw files, the [M49 offline cache](docs/milestones/M49.md) prepared with `uv run --locked --group dataset --group embeddings python scripts/acquire49.py`, private M19 accepted report, independent M31 review record, Chromium, PostgreSQL and Docker. GitHub Quality runs its own isolated checks. Focused reruns overlap the main suite.
+Run `make prepare-M39` before pytest for the pinned public embedding files. Prepare the [verified tokenizer](docs/chunking.md), Python build dependencies and Tesseract first. Reports are written under `.veridex/`. For the full owner run, follow the [release prerequisites](docs/release.md) and use `make gate-M64`. It also needs the original raw files, the [M49 offline cache](docs/milestones/M49.md) prepared with `uv run --locked --group dataset --group embeddings python scripts/acquire49.py`, private M19 accepted report, independent M31 review record, Chromium, PostgreSQL and Docker. GitHub Quality runs its own isolated checks. Focused reruns overlap the main suite.
 
 BM25 remains the default. The [M39 hybrid option](docs/milestones/M39.md) combines BM25 and static embeddings. Groq requires consent. The [24-case OpenAI qualification](docs/milestones/M19.md) was a separate experiment. The owner gate replays its evidence without purchasing inference.
 
