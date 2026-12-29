@@ -422,3 +422,9 @@ research-M51:
 	npm --prefix apps/web run typecheck
 
 gate-M51: gate-M50 research-M51
+
+.PHONY: inspector-M52 gate-M52
+inspector-M52:
+	npm --prefix apps/web run typecheck
+
+gate-M52: gate-M51 inspector-M52
