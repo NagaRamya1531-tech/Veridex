@@ -227,6 +227,12 @@ def read(
         not ids and project.lower() not in question.lower()
     ):
         return missing
+    if re.search(
+        r"\b(?:version|release|edition|revision|rev|v)[ .-]*(?:[3-9]|[1-9][0-9]+|three|four|five|six|seven|eight|nine|ten|[0-9]+\.\d+)\b|\bthird (?:agreement|contract|version)\b",
+        question,
+        re.I,
+    ):
+        return missing
     fields, calc = intent(normalize_operation(question) if normalize else question)
     if not fields or (
         not calc
@@ -264,12 +270,17 @@ def read(
                 .replace("five thousand", "5000")
             )
             operands = re.findall(
-                r"(?<![\w.,-])(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,12})(?!\w|[,.]\d)",
+                r"(?<![\w.,-])(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,12}|0)(?:\.\d{1,2})?(?: thousand)?(?!\w|[,.]\d)",
                 clean,
             )
             if len(operands) != 1 or re.search(r"[%€£]|\b(?:eur|gbp|percent)\b", clean):
                 return missing
-            delta = Decimal(operands[0].replace(",", ""))
+            raw = operands[0]
+            delta = Decimal(raw.removesuffix(" thousand").replace(",", "")) * (
+                1000 if raw.endswith(" thousand") else 1
+            )
+            if "thousand" in clean.replace(raw, "") or delta <= 0:
+                return missing
         result = {
             "half": amount / 2,
             "tenth": amount / 10,
@@ -310,7 +321,7 @@ def normalize_operation(q: str) -> str:
         q,
     )
     q = re.sub(
-        r"\b(?:deducted|subtracted|reduc(?:ed|ing|tion)|remov(?:ed|ing|al)|decreas(?:ed|ing)|lower(?:ed|ing)?|drop(?:ped|ping)?|cut|discounted|down by|smaller|off|shave|trim(?:med)?)\b",
+        r"\b(?:deducted|subtracted|reduc(?:ed|ing|tion)|remov(?:ed|ing|al)|decreas(?:ed|ing)|lower(?:ed|ing)?|drop(?:ped|ping)?|haircut|cut|discounted|down by|smaller|off|shave|trim(?:med)?)\b",
         "deduct",
         q,
     )

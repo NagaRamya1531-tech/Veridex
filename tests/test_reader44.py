@@ -62,3 +62,39 @@ def test_unsupported_operations(prompt):
         prompt + " for North Works", "reader", "current", "North Works", FACTS
     )
     assert answer.status == "insufficient"
+
+
+@pytest.mark.parametrize(
+    ("prompt", "key", "value"),
+    [
+        ("Add 7 thousand USD to the amount", "plus", "USD 7693.00"),
+        ("Add USD 12.34 to the amount", "plus", "USD 705.34"),
+        ("Apply a USD 42 haircut to the amount", "less", "USD 651.00"),
+    ],
+)
+def test_expense_forms(prompt, key, value):
+    assert read(
+        prompt + " for North Works", "reader", "current", "North Works", FACTS
+    ).values == {key: value}
+
+
+@pytest.mark.parametrize(
+    "version", ["v3", "version three", "revision 10", "version 2.1"]
+)
+def test_unknown_revision(version):
+    current = Fact(
+        "notice",
+        "current-contract#page1",
+        "50 calendar days",
+        "Termination notice: 50 calendar days.",
+    )
+    assert (
+        read(
+            f"Show the {version} notice for North Works",
+            "reader",
+            "archive+current",
+            "North Works",
+            [*FACTS, current],
+        ).status
+        == "insufficient"
+    )
