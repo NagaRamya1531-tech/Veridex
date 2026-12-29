@@ -1,5 +1,9 @@
 # Changelog
 
+## M44 · Offline answer qualification
+
+[Compare first-pass accuracy with exposed regression results](docs/milestones/M44.md).
+
 ## M43 · Contextual follow-ups
 
 [Preview a scoped follow-up before sending a fresh question](docs/milestones/M43.md).

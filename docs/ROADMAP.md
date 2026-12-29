@@ -49,6 +49,7 @@ Each milestone requires explicit authorization before implementation.
 | M41 | Groq claim composition | [Validated multi-source answers](milestones/M41.md) |
 | M42 | Financial scenarios | [Evaluate an additional expense or compare spending against the approved budget](milestones/M42.md) |
 | M43 | Contextual follow-ups | [Preview a scoped follow-up before sending a fresh question](milestones/M43.md) |
+| M44 | Offline answer qualification | [Compare first-pass accuracy with exposed regression results](milestones/M44.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
