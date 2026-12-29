@@ -492,3 +492,64 @@ test("follow-up sends one visible question and forgets unavailable evidence", as
   );
   expect(sent[1]).toEqual({ question: "When was CR-017 approved?" });
 });
+
+test("a missed question reaches Groq only after explicit review", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const calls: unknown[] = [];
+  await page.route("**/v1/showcase", (route) =>
+    route.fulfill({
+      json: {
+        documents: [{ title: "Agreement", version: 1, passages: 1 }],
+        passage_count: 1,
+        ai_available: true,
+      },
+    }),
+  );
+  for (const path of ["answer", "generate", "query"]) {
+    await page.route("**/v1/showcase/" + path, (route) => {
+      calls.push(route.request().postDataJSON());
+      return route.fulfill({
+        json: {
+          status: path === "query" ? "retrieval_only" : "insufficient",
+          text: "No evidence",
+          sources: [],
+          ...(path === "generate"
+            ? { method: "unavailable", reason: "quota" }
+            : {}),
+        },
+      });
+    });
+  }
+  await page.goto(process.env.SHOWCASE_URL! + "/showcase");
+  const q = "When is the inspection?";
+  const input = page.getByLabel("Question or keywords");
+  await input.fill(q);
+  await page.getByRole("button", { name: "Ask Veridex" }).click();
+  const review = page.getByRole("button", { name: "Review for AI research" });
+  await expect(review).toBeVisible();
+  await input.fill("changed");
+  await expect(review).toBeDisabled();
+  await input.fill(q);
+  await review.click();
+  await expect(input).toHaveValue(q);
+  const ask = page.getByRole("button", { name: "Ask AI", exact: true });
+  await expect(ask).toBeDisabled();
+  expect(calls).toEqual([{ question: q }]);
+  const consent = page.getByRole("checkbox", { name: /fictional corpus/ });
+  await consent.check();
+  await ask.click();
+  await expect(
+    page.getByText(/allowance is temporarily exhausted/),
+  ).toBeVisible();
+  await expect(consent).not.toBeChecked();
+  expect(calls[1]).toEqual({ question: q, synthetic_only: true });
+  await page.getByRole("button", { name: "Search related evidence" }).click();
+  await review.click();
+  await expect(ask).toBeDisabled();
+  expect(calls).toHaveLength(3);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+});

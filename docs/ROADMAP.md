@@ -56,6 +56,7 @@ Each milestone requires explicit authorization before implementation.
 | M48 | Approved revision comparison | [Review added and removed lines and table cells across two approved versions](milestones/M48.md) |
 | M49 | Expanded evaluation corpus | [Verify 250 documents and 100 separate layout pages](milestones/M49.md) |
 | M50 | Contract reconciliation | [Compare approved ceilings with Amendment A](milestones/M50.md) |
+| M51 | One research flow | [Review a question before model submission](milestones/M51.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

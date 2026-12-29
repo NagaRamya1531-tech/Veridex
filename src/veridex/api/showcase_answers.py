@@ -398,7 +398,9 @@ def _compare(identifier: str, items: tuple[Passage, ...]) -> generation.Answer:
             or not all(isinstance(s.locator.anchor, Page) for s in item.anchor.spans)
         ):
             continue
-        for line in item.text.splitlines():
+        # PDF text and layout extraction can repeat the same sentence.
+        # Collapse exact repeats only within this verified passage.
+        for line in dict.fromkeys(item.text.splitlines()):
             if match := pattern.fullmatch(line):
                 old, new = (Decimal(v.replace(",", "")) for v in match.groups())
                 revisions.append((old, new, line, item))

@@ -68,3 +68,15 @@ def test_missing_or_wrong_scope():
     ]:
         assert public_answer(Q, items).status == "insufficient"
     assert public_answer(Q.replace("123", "456"), (a, b)).status == "insufficient"
+
+
+def test_repeated_pdf_text_layer_is_one_observation():
+    a, b = agreement(), amendment()
+    layered = replace(
+        b, text=f"Contract amendment\n\n{b.text}\nContract amendment\n{b.text}"
+    )
+    result = public_answer(Q, (a, layered))
+    assert result.status == "answered" and result.sources == (a, layered)
+    assert result.claims[1].quote == b.text
+    different = replace(b, text=b.text + "\n" + amendment(previous="600").text)
+    assert public_answer(Q, (a, different)).status == "insufficient"

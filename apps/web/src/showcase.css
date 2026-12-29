@@ -1842,3 +1842,29 @@
   padding: 8px;
   cursor: pointer;
 }
+
+.research-handoff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin: 18px 0;
+  padding: 18px;
+  background: #f0f6f3;
+  color: #194037;
+  border-left: 3px solid #357461;
+}
+.research-handoff > div {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.research-handoff p,
+.research-handoff q {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 4px 0;
+}
+.research-handoff q {
+  font-style: italic;
+}

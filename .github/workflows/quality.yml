@@ -265,3 +265,5 @@ jobs:
         run: make inventory-M49
       - name: Verify M50 Contract reconciliation
         run: make compare-M50
+      - name: Verify M51 One research flow
+        run: make research-M51

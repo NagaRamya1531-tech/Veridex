@@ -274,7 +274,7 @@ export function Showcase() {
     setSearched(value.trim());
     setQualityMode(false);
     setMode(requestedMode);
-    if (requestedMode !== "generate") setConsent(false);
+    setConsent(false);
     setSearchedMode(requestedMode);
     setResult(undefined);
     setError("");
@@ -388,6 +388,14 @@ export function Showcase() {
     setResult(undefined);
     setError("");
     questionInput.current?.focus();
+  }
+
+  function prepareResearch() {
+    if (inFlight.current || !overview?.ai_available) return;
+    setConsent(false);
+    setQuestion(searched);
+    switchMode("generate");
+    questionInput.current?.scrollIntoView({ block: "center" });
   }
 
   function investigations() {
@@ -960,6 +968,20 @@ export function Showcase() {
                       Try: supplier termination notice{" "}
                       <ArrowRight aria-hidden="true" />
                     </button>
+                    <button
+                      type="button"
+                      className="showcase-ai-example"
+                      disabled={busy || previewBusy}
+                      onClick={() => {
+                        choose(
+                          "What termination notice does the latest supplier agreement require, and when is the ventilation inspection scheduled?",
+                        );
+                        questionInput.current?.focus();
+                      }}
+                    >
+                      Compare notice and inspection dates{" "}
+                      <ArrowRight aria-hidden="true" />
+                    </button>
                   </div>
                 )}
               </form>
@@ -978,6 +1000,39 @@ export function Showcase() {
               )}
 
               {!searched && investigations()}
+
+              {result &&
+                overview?.ai_available &&
+                (searchedMode === "query" ||
+                  (searchedMode === "answer" &&
+                    result.status === "insufficient")) && (
+                  <aside
+                    className="research-handoff"
+                    aria-label="Research options"
+                  >
+                    <Sparkles aria-hidden="true" />
+                    <div>
+                      <strong>
+                        {searchedMode === "answer"
+                          ? "No exact match"
+                          : "Ask about these documents"}
+                      </strong>
+                      <p>
+                        Review this question before sending it to Groq with
+                        evidence from the fictional library.
+                      </p>
+                      <q>{searched}</q>
+                    </div>
+                    <button
+                      type="button"
+                      className="showcase-subtle-button"
+                      disabled={disabled || question.trim() !== searched}
+                      onClick={prepareResearch}
+                    >
+                      Review for AI research <ArrowRight aria-hidden="true" />
+                    </button>
+                  </aside>
+                )}
 
               {result && searchedMode !== "query" && (
                 <section
