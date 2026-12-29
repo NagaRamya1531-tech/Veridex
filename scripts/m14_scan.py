@@ -44,8 +44,10 @@ if __name__ == "__main__":
     # The prior 72 findings match without exclusions.
     # M44 adds two pinned synthetic challenge digests in qualify44.py.
     # The preceding 75 findings match exactly, with no exclusions.
+    # M49 adds the IBM directory and annotation range SHA-256 values.
+    # All preceding 77 reviewed findings match exactly.
     expected = (
-        76613410448342519115496899650706855775595255457453165683279872106117430607642
+        69162260323726870085742723941743066319810519308613840985497683372359983830367
     )
     if int.from_bytes(sha256(json.dumps(actual).encode()).digest()) != expected:
         raise SystemExit("Secret findings changed. Review locally.")

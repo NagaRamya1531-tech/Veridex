@@ -1,5 +1,9 @@
 # Changelog
 
+## M49 · Expanded evaluation corpus
+
+[Verify 250 documents and 100 separate layout pages](docs/milestones/M49.md).
+
 ## M48 · Approved revision comparison
 
 [Review added and removed lines and table cells across two approved versions](docs/milestones/M48.md).

@@ -400,3 +400,12 @@ compare-M48:
 	$(M07_RUN) pytest -q tests/test_archive47.py tests/test_compare48.py
 
 gate-M48: gate-M47 compare-M48
+
+.PHONY: inventory-M49 gate-M49
+inventory-M49:
+	$(M07_RUN) mypy src scripts/acquire49.py scripts/inventory49.py
+	$(M07_RUN) pytest -q tests/test_inventory49.py
+
+gate-M49: gate-M48 inventory-M49
+	$(M07_RUN) python scripts/acquire49.py --offline
+	$(M07_RUN) python scripts/inventory49.py
