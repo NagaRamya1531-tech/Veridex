@@ -20,6 +20,11 @@ def check_page(page: Path) -> None:
 def main() -> None:
     page = ROOT / "README.md"
     check_page(page)
+    audit = ROOT / "docs/RELEASE_ASSESSMENT.md"
+    check_page(audit)
+    ids = re.findall(r"^\| FR-(\d+) ", audit.read_text(), re.M)
+    if ids != [f"{i:02d}" for i in range(1, 16)]:
+        raise ValueError("Expected one ordered assessment per functional requirement")
     check_page(ROOT / "docs/INTERVIEW.md")
     check_page(ROOT / "docs/milestones/M64.md")
     with (ROOT / "docs/images/walkthrough.webm").open("rb") as video:

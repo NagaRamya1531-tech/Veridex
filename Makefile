@@ -512,3 +512,9 @@ interview-M65:
 	$(M07_RUN) python scripts/portfolio.py
 
 gate-M65: gate-M64 interview-M65
+
+.PHONY: release-assessment-M66 gate-M66
+release-assessment-M66:
+	$(M07_RUN) python scripts/portfolio.py
+
+gate-M66: gate-M65 release-assessment-M66
