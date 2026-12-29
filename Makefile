@@ -500,3 +500,9 @@ case-study-M63:
 	$(M07_RUN) python scripts/portfolio.py
 
 gate-M63: gate-M62 case-study-M63
+
+.PHONY: walkthrough-M64 gate-M64
+walkthrough-M64:
+	$(M07_RUN) python scripts/portfolio.py
+
+gate-M64: gate-M63 walkthrough-M64

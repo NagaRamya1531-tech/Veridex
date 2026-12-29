@@ -20,6 +20,10 @@ def check_page(page: Path) -> None:
 def main() -> None:
     page = ROOT / "README.md"
     check_page(page)
+    check_page(ROOT / "docs/milestones/M64.md")
+    with (ROOT / "docs/images/walkthrough.webm").open("rb") as video:
+        if b"webm" not in video.read(128):
+            raise ValueError("Expected a WebM recording")
     check_page(ROOT / "docs/PORTFOLIO_CASE_STUDY.md")
     gates = re.findall(r"^gate-M(\d+):", (ROOT / "Makefile").read_text(), re.M)
     gate = max(map(int, gates))

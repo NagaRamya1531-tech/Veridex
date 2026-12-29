@@ -1,5 +1,9 @@
 # Changelog
 
+## M64 · Recorded Groq walkthrough
+
+[Demonstrate consent and source verification](docs/milestones/M64.md).
+
 ## M63 · Evidence flow and case study
 
 [Trace a question through publication and release](docs/milestones/M63.md).
