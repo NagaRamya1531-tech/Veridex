@@ -708,6 +708,24 @@ def create_app(
 
         return await run_in_threadpool(execute)
 
+    @app.post("/v1/documents/{doc}/compare")
+    async def compare_revisions(
+        doc: UUID,
+        request: Request,
+        actor: Annotated[UUID, Depends(identity)],
+    ) -> archive.Comparison:
+        try:
+            lookup = archive.Pair.model_validate_json(await query_body(request))
+        except ValidationError as exc:
+            raise Problem(422, "invalid_request") from exc
+        registry = current_services(request).registry
+
+        def execute() -> archive.Comparison:
+            with registry.pool.connection() as db, registry.transaction(db, actor):
+                return archive.compare(db, doc, lookup)
+
+        return await run_in_threadpool(execute)
+
     @app.post("/v1/query")
     async def ask(
         request: Request,

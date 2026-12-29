@@ -99,6 +99,16 @@ test("published PDF, role boundaries, abstention and version history", async ({
   await button("Refresh").click();
   await expect(page.getByText("Historical publication · v1")).toHaveCount(0);
   await expect(page.locator("blockquote")).toHaveCount(0);
+  await page.getByText("Compare approved versions", { exact: true }).click();
+  await button("Compare").click();
+  await expect(
+    page.getByText("No changes in compared text or cells."),
+  ).toBeVisible();
+  await page.getByLabel("Later version").selectOption({ label: "v1" });
+  await expect(button("Compare")).toBeDisabled();
+  await expect(
+    page.getByText("No changes in compared text or cells."),
+  ).toHaveCount(0);
   await button("Retry").click();
   await expect(page.getByText("Retry requested.")).toBeVisible();
   await expect(button("Retry")).toHaveCount(0);

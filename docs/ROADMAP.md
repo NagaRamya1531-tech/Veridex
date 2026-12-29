@@ -53,6 +53,7 @@ Each milestone requires explicit authorization before implementation.
 | M45 | Aligned PDF tables | [Recover native shaded and scanned numeric grids](milestones/M45.md) |
 | M46 | Page recovery | [Retry failed PDF operations before rebuilding dependent chunks](milestones/M46.md) |
 | M47 | Approved history search | [Search explicitly selected published versions as their approving owner](milestones/M47.md) |
+| M48 | Approved revision comparison | [Review added and removed lines and table cells across two approved versions](milestones/M48.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

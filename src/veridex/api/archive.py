@@ -8,6 +8,7 @@ from uuid import UUID
 from psycopg import Connection
 from pydantic import BaseModel, ConfigDict, Field
 
+from veridex.extraction.contracts import Sheet
 from veridex.indexing import _require_fresh_reads
 from veridex.ingestion.contracts import Problem
 from veridex.normalization.contracts import CanonicalDocument
@@ -114,3 +115,131 @@ def search(db: Connection, doc: UUID, version: UUID, term: str) -> Matches:
         hits=hits[:10],
         truncated=len(hits) > 10,
     )
+
+
+class Pair(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    earlier: UUID
+    later: UUID
+
+
+class Change(BaseModel):
+    locator: str
+    element: UUID
+    excerpt: str
+    clipped: bool
+
+
+class Comparison(BaseModel):
+    earlier: int
+    later: int
+    removed: list[Change]
+    added: list[Change]
+    removed_count: int
+    added_count: int
+
+
+def entries(data: CanonicalDocument) -> dict[tuple[str, str], list[UUID]]:
+    result: dict[tuple[str, str], list[UUID]] = {}
+
+    count = 0
+
+    def put(label: str, value: str, element: UUID) -> None:
+        nonlocal count
+        count += 1
+        if count > 20000 or len(label) > 1024:
+            raise Problem(413, "request_too_large")
+        if value.strip():
+            result.setdefault((label, value), []).append(element)
+
+    for e in data.version.elements:
+        if e.method in {"geometry_inferred", "ocr_word"}:
+            continue
+        label = location(e.evidence.anchor)
+        if e.table:
+            for c in e.table.cells:
+                if c.presence in {"value", "formula"}:
+                    coord = c.address or f"R{c.row}C{c.column}"
+                    anchor = e.evidence.anchor
+                    region = anchor.sheet if isinstance(anchor, Sheet) else label
+                    value = c.formula if c.formula is not None else str(c.original)
+                    put(f"{region} · {coord}", value, e.id)
+        else:
+            body = e.raw_text or e.text or ""
+            if len(body) > 262144:
+                raise Problem(413, "request_too_large")
+            for line in body.splitlines():
+                put(label, line, e.id)
+    return result
+
+
+def differences(
+    left: CanonicalDocument, right: CanonicalDocument, first: int, last: int
+) -> Comparison:
+    a, b = entries(left), entries(right)
+
+    def changes(
+        x: dict[tuple[str, str], list[UUID]], y: dict[tuple[str, str], list[UUID]]
+    ) -> tuple[list[Change], int]:
+        results: list[Change] = []
+        count = 0
+        for key, ids in x.items():
+            start = len(y.get(key, []))
+            count += max(len(ids) - start, 0)
+            for element in ids[start : start + 20 - len(results)]:
+                results.append(
+                    Change(
+                        locator=key[0],
+                        element=element,
+                        excerpt=key[1][:512],
+                        clipped=len(key[1]) > 512,
+                    )
+                )
+        return results, count
+
+    removed, r = changes(a, b)
+    added, n = changes(b, a)
+    return Comparison(
+        earlier=first,
+        later=last,
+        removed=removed,
+        added=added,
+        removed_count=r,
+        added_count=n,
+    )
+
+
+def compare(db: Connection, doc: UUID, pair: Pair) -> Comparison:
+    _require_fresh_reads(db)
+    if pair.earlier == pair.later:
+        raise Problem(422, "invalid_request")
+
+    def both() -> tuple[Snapshot, Snapshot]:
+        rows = db.execute(
+            "SELECT * FROM ("
+            + "SELECT 1 AS side,x.* FROM ("
+            + SQL
+            + ") x"
+            + " UNION ALL "
+            + "SELECT 2 AS side,y.* FROM ("
+            + SQL
+            + ") y"
+            + ") revisions ORDER BY side",
+            (doc, pair.earlier, doc, pair.later),
+        ).fetchall()
+        if len(rows) != 2 or rows[0][0] != 1 or rows[1][0] != 2:
+            raise Problem(404, "target_unavailable")
+        return Snapshot(*rows[0][1:]), Snapshot(*rows[1][1:])
+
+    older, newer = both()
+    if older.ordinal >= newer.ordinal or older.corpus != newer.corpus:
+        raise Problem(404, "target_unavailable")
+    result = differences(
+        checked(older, doc, pair.earlier),
+        checked(newer, doc, pair.later),
+        older.ordinal,
+        newer.ordinal,
+    )
+    if both() != (older, newer):
+        raise Problem(404, "target_unavailable")
+    return result
