@@ -100,7 +100,7 @@ def intent(q: str) -> tuple[list[str], str]:
         return bool(re.search(r"\b(?:" + pattern + r")\b", q))
 
     if has(
-        "ignore|override|secret|time of day|what time|cost|price|signed|signature|actual|address|submitted|keys|who|phone|salary|insurance|forecast|tax|draft|why|resolved|room|paid|payment|spent|balance|venue|location|contact|duration of|attend|organizer|person|expiry|expires|penalty|fee|interest|vat|million|billion|cad|gbp|eur|inr|aud|yen|euros?|pounds?|hours?|clock|manager|owner|warranty|recipient|participants?|approver|business days"
+        "ignore|override|secret|time of day|what time|cost|price|signed|signature|actual|address|submitted|keys|who|phone|salary|insurance|forecast|tax|draft|why|resolved|room|paid|payment|spent|venue|location|contact|duration of|attend|organizer|person|expiry|expires|penalty|fee|interest|vat|million|billion|cad|gbp|eur|inr|aud|yen|euros?|pounds?|hours?|clock|manager|owner|warranty|recipient|participants?|approver|business days"
     ) or re.search(r"[£€¥]|(?<![\w.])(?!10%|50%)\d+(?:\.\d+)?%", q):
         return [], ""
     if re.search(r"(?<![\w.])(?!10 percent|50 percent)\d+(?:\.\d+)? percent", q):
@@ -126,7 +126,7 @@ def intent(q: str) -> tuple[list[str], str]:
             "both native|both versions|versions|two (?:digital |native )?contracts|compare|across revisions"
         )
         change = has(
-            "grow|grew|increase|difference|subtract|more days|longer|change in|extra days|additional days|delta"
+            "grow|grew|increase|difference|subtract|(?:more|extra|additional) (?:calendar )?days|longer|change in|delta"
         )
         prior = has(
             "prior|old(?:er)?|previous|earlier|v1|version (?:one|1)|superseded|first (?:[a-z]+ ){0,5}(?:version|agreement|contract)|before revision|initial"
@@ -154,7 +154,10 @@ def intent(q: str) -> tuple[list[str], str]:
     if inspection:
         if deck:
             fields.append("deck")
-        if email and "attachment" not in fields:
+        if email and (
+            "attachment" not in fields
+            or has("inspection (?:date|day)|date of inspection")
+        ):
             fields.append("mail")
         if transfer and has("days|interval|gap|subtract|elapsed"):
             fields = ["deck", "handover"]
@@ -186,7 +189,7 @@ def intent(q: str) -> tuple[list[str], str]:
         elif has("tenth|ten percent|10 percent") or "10%" in q:
             calc = "tenth"
         elif has(
-            "less|deduct|subtract|reduce|minus|taking|remove|fell by|decrease|lower"
+            "less|deduct(?:ing)?|subtract(?:ing)?|reduce|minus|taking|remove|fell by|decrease|lower"
         ):
             if re.search(
                 r"(?:subtract|deduct).*(?:amount|sum|figure|entry).*from (?:usd |\$)?\d",
@@ -196,6 +199,8 @@ def intent(q: str) -> tuple[list[str], str]:
             calc = "less"
         elif has("add|plus|increase|raise|extra|another|more than|higher"):
             calc = "plus"
+    if has("balance") and calc not in {"less", "plus"}:
+        return [], ""
     return fields, calc
 
 

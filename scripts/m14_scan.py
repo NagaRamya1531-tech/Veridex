@@ -42,8 +42,10 @@ if __name__ == "__main__":
     # browser sign-in test; all 71 previous findings match exactly.
     # M39 adds only the public Potion model commit and two artifact digests.
     # The prior 72 findings match without exclusions.
+    # M44 adds two pinned synthetic challenge digests in qualify44.py.
+    # The preceding 75 findings match exactly, with no exclusions.
     expected = (
-        35483746433658593718828967877916603429661500308735702429915778217348998120592
+        76613410448342519115496899650706855775595255457453165683279872106117430607642
     )
     if int.from_bytes(sha256(json.dumps(actual).encode()).digest()) != expected:
         raise SystemExit("Secret findings changed. Review locally.")

@@ -245,3 +245,11 @@ jobs:
         run: make finance-M42
       - name: Verify M43 Contextual follow-ups
         run: make conversation-M43
+      - name: Verify M44 Offline answer qualification
+        run: make qualify-M44
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m44-answers
+          include-hidden-files: true
+          path: .veridex/m44-*.json
+          if-no-files-found: error

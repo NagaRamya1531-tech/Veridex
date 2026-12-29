@@ -3,10 +3,11 @@
 import json
 import sys
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from veridex.benchmark37 import frozen
+from veridex.benchmark37 import ANCHORS, Case, frozen, gold
 from veridex.corpus31 import build_assets, checks, load_release
 from veridex.extraction.parsers import PARSERS
 from veridex.reader44 import Fact, extract, read
@@ -16,8 +17,44 @@ def main(split: str) -> None:
     records, labels = load_release()
     rows = []
     cases = frozen()
+    challenge = split in {"challenge", "final"}
+    if challenge:
+        cases = []
+        source = Path(f"docs/milestones/evidence/M44/{split}44.json").read_bytes()
+        if (
+            sha256(source).hexdigest()
+            != {
+                "challenge": "a7d9232c2b3133adebb95ea3790d4f45aa01376ba4677fec45ebd06056734fff",
+                "final": "b56c30deacf70ae269be7bc6f1202d1851d3d1a887869bdfe24ddf56e3949d32",
+            }[split]
+        ):
+            raise ValueError("challenge drift")
+        for i, item in enumerate(json.loads(source), 1):
+            key = item["corpus"]
+            answers, inputs, formula = gold(labels[key], item["fields"])
+            cases.append(
+                Case(
+                    f"{split}-{i:03}",
+                    "heldout",
+                    key,
+                    "reader",
+                    "archive+current" if "prior" in inputs else "current",
+                    "numerical"
+                    if formula
+                    else "unanswerable"
+                    if not inputs
+                    else "multi"
+                    if len(inputs) > 1
+                    else "single",
+                    item["question"],
+                    "answered" if answers else "insufficient",
+                    answers,
+                    tuple(f"{key}/{ANCHORS[f]}" for f in inputs),
+                    formula,
+                )
+            )
     for record in records:
-        if record.split != split:
+        if record.split != ("heldout" if challenge else split):
             continue
         facts: list[Fact] = []
         with TemporaryDirectory() as temp:
@@ -67,7 +104,7 @@ def main(split: str) -> None:
             )
             if split == "development" and not (exact and supported):
                 print(case.question, list(out.values), list(case.answers))
-    if len(rows) != 100:
+    if len(rows) != {"final": 20, "challenge": 40}.get(split, 100):
         raise ValueError("missing cases")
     Path(f".veridex/m44-{split}.json").write_text(json.dumps(rows, indent=2))
     for disposition in ("answered", "insufficient", "denied"):
@@ -83,6 +120,16 @@ def main(split: str) -> None:
             "joint",
             sum(bool(r["exact"] and r["supported"]) for r in group),
         )
+
+    if split == "final":
+        expected = json.loads(
+            Path("docs/milestones/evidence/M44/final-results44.json").read_bytes()
+        )
+        if json.loads(json.dumps(rows)) != expected:
+            raise ValueError("independent result drift")
+        print("First-pass replay only. Quality evaluated separately.")
+    elif not all(r["exact"] and r["supported"] for r in rows):
+        raise ValueError("M37 regression")
 
 
 if __name__ == "__main__":

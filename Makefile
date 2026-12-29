@@ -354,3 +354,15 @@ conversation-M43:
 	$(M07_RUN) pytest -q tests/test_financial42.py tests/test_public_showcase.py
 
 gate-M43: gate-M42 conversation-M43
+
+.PHONY: qualify-M44 gate-M44
+qualify-M44:
+	$(M07_RUN) mypy src scripts/qualify44.py scripts/regression44.py
+	$(M07_RUN) pytest -q tests/test_reader44.py
+	$(M07_RUN) python scripts/qualify44.py development
+	$(M07_RUN) python scripts/qualify44.py heldout
+	$(M07_RUN) python scripts/qualify44.py challenge
+	$(M07_RUN) python scripts/qualify44.py final
+	$(M07_RUN) python scripts/regression44.py
+
+gate-M44: gate-M43 qualify-M44

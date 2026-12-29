@@ -1,0 +1,668 @@
+[
+  {
+    "case": "final-001",
+    "kind": "numerical",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "half": "USD 188125.00"
+      },
+      "citations": [
+        {
+          "field": "amount",
+          "anchor": "cedar/approval-sheet#Approvals!A1:B2",
+          "value": "USD 376250.00",
+          "quote": "A1 Record \u2192 A2 CED-839 | B1 Amount USD \u2192 B2 376250"
+        }
+      ],
+      "ranked": [
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-002",
+    "kind": "single",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "mail": "May 19, 2027"
+      },
+      "citations": [
+        {
+          "field": "mail",
+          "anchor": "cedar/inspection-mail#1.1",
+          "value": "May 19, 2027",
+          "quote": "Inspection date: May 19, 2027"
+        }
+      ],
+      "ranked": [
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1",
+        "cedar/handover-report#block2",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-009",
+    "kind": "multi",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "status": "Pending",
+        "amount": "USD 376250.00"
+      },
+      "citations": [
+        {
+          "field": "status",
+          "anchor": "cedar/approval-sheet#Approvals!A1:C2",
+          "value": "Pending",
+          "quote": "A1 Record \u2192 A2 CED-839 | B1 Amount USD \u2192 B2 376250 | C1 Status \u2192 C2 Pending"
+        },
+        {
+          "field": "amount",
+          "anchor": "cedar/approval-sheet#Approvals!A1:B2",
+          "value": "USD 376250.00",
+          "quote": "A1 Record \u2192 A2 CED-839 | B1 Amount USD \u2192 B2 376250"
+        }
+      ],
+      "ranked": [
+        "cedar/approval-sheet#Approvals!A1:C2",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1",
+        "cedar/inspection-mail#1.1",
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-010",
+    "kind": "unanswerable",
+    "expected": "insufficient",
+    "reply": {
+      "status": "insufficient",
+      "values": {},
+      "citations": [],
+      "ranked": [
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1",
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-011",
+    "kind": "multi",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "handover": "June 18, 2027",
+        "deck": "May 19, 2027"
+      },
+      "citations": [
+        {
+          "field": "handover",
+          "anchor": "cedar/handover-report#block2",
+          "value": "June 18, 2027",
+          "quote": "Handover date: June 18, 2027"
+        },
+        {
+          "field": "deck",
+          "anchor": "cedar/inspection-deck#slide1/shape3",
+          "value": "May 19, 2027",
+          "quote": "Inspection date: May 19, 2027"
+        }
+      ],
+      "ranked": [
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-012",
+    "kind": "numerical",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "increase": "50 calendar days"
+      },
+      "citations": [
+        {
+          "field": "prior",
+          "anchor": "cedar/prior-contract#page1",
+          "value": "10 calendar days",
+          "quote": "Termination notice: 10 calendar days."
+        },
+        {
+          "field": "notice",
+          "anchor": "cedar/current-contract#page1",
+          "value": "60 calendar days",
+          "quote": "Termination notice: 60 calendar days."
+        }
+      ],
+      "ranked": [
+        "cedar/current-contract#page1",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/contract-scan#page1",
+        "cedar/prior-contract#page1",
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-013",
+    "kind": "unanswerable",
+    "expected": "insufficient",
+    "reply": {
+      "status": "insufficient",
+      "values": {},
+      "citations": [],
+      "ranked": [
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1",
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-014",
+    "kind": "numerical",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "amount": "USD 376250.00"
+      },
+      "citations": [
+        {
+          "field": "amount",
+          "anchor": "cedar/approval-sheet#Approvals!A1:B2",
+          "value": "USD 376250.00",
+          "quote": "A1 Record \u2192 A2 CED-839 | B1 Amount USD \u2192 B2 376250"
+        }
+      ],
+      "ranked": [
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1"
+      ]
+    },
+    "exact": false,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-016",
+    "kind": "single",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "handover": "June 18, 2027"
+      },
+      "citations": [
+        {
+          "field": "handover",
+          "anchor": "cedar/handover-report#block2",
+          "value": "June 18, 2027",
+          "quote": "Handover date: June 18, 2027"
+        }
+      ],
+      "ranked": [
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/contract-scan#page1",
+        "cedar/current-contract#page1",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-018",
+    "kind": "single",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "notice": "60 calendar days"
+      },
+      "citations": [
+        {
+          "field": "notice",
+          "anchor": "cedar/current-contract#page1",
+          "value": "60 calendar days",
+          "quote": "Termination notice: 60 calendar days."
+        }
+      ],
+      "ranked": [
+        "cedar/current-contract#page1",
+        "cedar/inspection-mail#1.2/current-contract.pdf/page1",
+        "cedar/contract-scan#page1",
+        "cedar/prior-contract#page1",
+        "cedar/handover-report#block2",
+        "cedar/inspection-deck#slide1/shape3",
+        "cedar/inspection-mail#1.1",
+        "cedar/approval-sheet#Approvals!A1:A2",
+        "cedar/approval-sheet#Approvals!A1:B2",
+        "cedar/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": false,
+    "supported": false,
+    "complete": true
+  },
+  {
+    "case": "final-003",
+    "kind": "unanswerable",
+    "expected": "insufficient",
+    "reply": {
+      "status": "insufficient",
+      "values": {},
+      "citations": [],
+      "ranked": [
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/handover-report#block2",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-004",
+    "kind": "single",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "attachment": "90 calendar days"
+      },
+      "citations": [
+        {
+          "field": "attachment",
+          "anchor": "elm/inspection-mail#1.2/current-contract.pdf/page1",
+          "value": "90 calendar days",
+          "quote": "Termination notice: 90 calendar days."
+        }
+      ],
+      "ranked": [
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1",
+        "elm/handover-report#block2",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-005",
+    "kind": "single",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "scan": "90 calendar days"
+      },
+      "citations": [
+        {
+          "field": "scan",
+          "anchor": "elm/contract-scan#page1",
+          "value": "90 calendar days",
+          "quote": "Termination notice: 90 calendar days."
+        }
+      ],
+      "ranked": [
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/handover-report#block2",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-006",
+    "kind": "numerical",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "plus": "USD 486750.00"
+      },
+      "citations": [
+        {
+          "field": "amount",
+          "anchor": "elm/approval-sheet#Approvals!A1:B2",
+          "value": "USD 481750.00",
+          "quote": "A1 Record \u2192 A2 ELM-254 | B1 Amount USD \u2192 B2 481750"
+        }
+      ],
+      "ranked": [
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/handover-report#block2",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-007",
+    "kind": "multi",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "record": "ELM-254",
+        "status": "Approved"
+      },
+      "citations": [
+        {
+          "field": "record",
+          "anchor": "elm/approval-sheet#Approvals!A1:A2",
+          "value": "ELM-254",
+          "quote": "A1 Record \u2192 A2 ELM-254"
+        },
+        {
+          "field": "status",
+          "anchor": "elm/approval-sheet#Approvals!A1:C2",
+          "value": "Approved",
+          "quote": "A1 Record \u2192 A2 ELM-254 | B1 Amount USD \u2192 B2 481750 | C1 Status \u2192 C2 Approved"
+        }
+      ],
+      "ranked": [
+        "elm/approval-sheet#Approvals!A1:C2",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/handover-report#block2",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-008",
+    "kind": "unanswerable",
+    "expected": "insufficient",
+    "reply": {
+      "status": "insufficient",
+      "values": {},
+      "citations": [],
+      "ranked": [
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/handover-report#block2",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-015",
+    "kind": "single",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "notice": "90 calendar days"
+      },
+      "citations": [
+        {
+          "field": "notice",
+          "anchor": "elm/current-contract#page1",
+          "value": "90 calendar days",
+          "quote": "Termination notice: 90 calendar days."
+        }
+      ],
+      "ranked": [
+        "elm/current-contract#page1",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/contract-scan#page1",
+        "elm/handover-report#block2",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-017",
+    "kind": "numerical",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "gap": "37 calendar days"
+      },
+      "citations": [
+        {
+          "field": "deck",
+          "anchor": "elm/inspection-deck#slide1/shape3",
+          "value": "June 16, 2027",
+          "quote": "Inspection date: June 16, 2027"
+        },
+        {
+          "field": "handover",
+          "anchor": "elm/handover-report#block2",
+          "value": "July 23, 2027",
+          "quote": "Handover date: July 23, 2027"
+        }
+      ],
+      "ranked": [
+        "elm/handover-report#block2",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/inspection-mail#1.1",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-019",
+    "kind": "numerical",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "tenth": "USD 48175.00"
+      },
+      "citations": [
+        {
+          "field": "amount",
+          "anchor": "elm/approval-sheet#Approvals!A1:B2",
+          "value": "USD 481750.00",
+          "quote": "A1 Record \u2192 A2 ELM-254 | B1 Amount USD \u2192 B2 481750"
+        }
+      ],
+      "ranked": [
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/approval-sheet#Approvals!A1:C2",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/inspection-mail#1.1",
+        "elm/handover-report#block2",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/inspection-deck#slide1/shape3"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  },
+  {
+    "case": "final-020",
+    "kind": "multi",
+    "expected": "answered",
+    "reply": {
+      "status": "answered",
+      "values": {
+        "deck": "June 16, 2027",
+        "mail": "June 16, 2027"
+      },
+      "citations": [
+        {
+          "field": "deck",
+          "anchor": "elm/inspection-deck#slide1/shape3",
+          "value": "June 16, 2027",
+          "quote": "Inspection date: June 16, 2027"
+        },
+        {
+          "field": "mail",
+          "anchor": "elm/inspection-mail#1.1",
+          "value": "June 16, 2027",
+          "quote": "Inspection date: June 16, 2027"
+        }
+      ],
+      "ranked": [
+        "elm/inspection-mail#1.1",
+        "elm/inspection-deck#slide1/shape3",
+        "elm/handover-report#block2",
+        "elm/inspection-mail#1.2/current-contract.pdf/page1",
+        "elm/contract-scan#page1",
+        "elm/current-contract#page1",
+        "elm/approval-sheet#Approvals!A1:A2",
+        "elm/approval-sheet#Approvals!A1:B2",
+        "elm/approval-sheet#Approvals!A1:C2"
+      ]
+    },
+    "exact": true,
+    "supported": true,
+    "complete": true
+  }
+]
