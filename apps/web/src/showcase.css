@@ -1868,3 +1868,42 @@
 .research-handoff q {
   font-style: italic;
 }
+.research-book {
+  margin: 12px 0;
+  color: #283a48;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.research-book summary {
+  cursor: pointer;
+  padding: 9px 0;
+  font-weight: 650;
+}
+.research-book ol {
+  list-style: none;
+  padding: 0;
+  max-height: 22rem;
+  overflow: auto;
+}
+.research-book li {
+  padding: 12px;
+  background: #f3f6fa;
+  border-top: 1px solid #cad5dc;
+}
+.research-book li span {
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.research-book button {
+  border: 1px solid #748c91;
+  background: white;
+  color: #194037;
+  padding: 9px;
+  margin: 3px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.research-book button[aria-pressed="true"] {
+  background: #194037;
+  color: white;
+}

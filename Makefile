@@ -435,3 +435,10 @@ approval-M53:
 	npm --prefix apps/web run typecheck
 
 gate-M53: gate-M52 approval-M53
+
+.PHONY: notebook-M54 gate-M54
+notebook-M54:
+	apps/web/node_modules/.bin/prettier --check apps/web/src/notebook.tsx
+	npm --prefix apps/web run typecheck
+
+gate-M54: gate-M53 notebook-M54
