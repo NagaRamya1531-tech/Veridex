@@ -285,3 +285,5 @@ jobs:
         run: make monitor-M59
       - name: Verify M60 Recovery rehearsal
         run: make recovery-M60
+      - name: Verify M61 Architecture review
+        run: make architecture-M61

@@ -482,3 +482,9 @@ recovery-M60:
 	$(M07_RUN) python -c 'import json; d=json.load(open(".veridex/m35.json")); assert d["restored_originals"]>0 and d["synthetic_quota_restored"] is True'
 
 gate-M60: gate-M59 recovery-M60
+
+.PHONY: architecture-M61 gate-M61
+architecture-M61:
+	$(M07_RUN) pytest -q tests/test_architecture61.py tests/test_public_showcase.py
+
+gate-M61: gate-M60 architecture-M61
