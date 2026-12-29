@@ -506,3 +506,9 @@ walkthrough-M64:
 	$(M07_RUN) python scripts/portfolio.py
 
 gate-M64: gate-M63 walkthrough-M64
+
+.PHONY: interview-M65 gate-M65
+interview-M65:
+	$(M07_RUN) python scripts/portfolio.py
+
+gate-M65: gate-M64 interview-M65

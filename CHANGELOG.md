@@ -1,5 +1,9 @@
 # Changelog
 
+## M65 · Technical interview guide
+
+[Connect design decisions to reproducible demonstrations](docs/milestones/M65.md).
+
 ## M64 · Recorded Groq walkthrough
 
 [Demonstrate consent and source verification](docs/milestones/M64.md).
