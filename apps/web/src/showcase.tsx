@@ -1,3 +1,4 @@
+import { subject, expand } from "./follow-up";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -302,6 +303,7 @@ export function Showcase() {
         hybrid,
       );
       const duration = Math.round(performance.now() - started);
+      setClearSubject(false);
       setResult(reply);
       setElapsed(duration);
       setLiveTrace({
@@ -360,6 +362,16 @@ export function Showcase() {
     setOverviewAttempt((attempt) => attempt + 1);
   }
 
+  const [clearSubject, setClearSubject] = useState(false);
+  const topic =
+    !clearSubject &&
+    mode === "answer" &&
+    searchedMode === "answer" &&
+    result?.status === "answered" &&
+    result.sources.length
+      ? subject(result.text)
+      : undefined;
+  const expandedQuestion = expand(topic, question);
   const disabled = busy || previewBusy || !overview;
   const documents = overview?.documents.filter((doc) =>
     (doc.title + " " + displayTitle(doc.title))
@@ -820,10 +832,43 @@ export function Showcase() {
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void search(question);
+                  void search(expandedQuestion ?? question);
                 }}
                 className="showcase-search"
               >
+                {topic && (
+                  <div className="follow-up">
+                    <span aria-live="polite">
+                      {expandedQuestion
+                        ? "Will ask “" + expandedQuestion + "”"
+                        : "Following up on " + topic}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setClearSubject(true);
+                        questionInput.current?.focus();
+                      }}
+                    >
+                      Clear context
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        choose(
+                          topic.startsWith("PRJ-")
+                            ? "What if we spend another $500,000?"
+                            : topic.startsWith("CTR-")
+                              ? "What notice does it require?"
+                              : "When was it approved?",
+                        );
+                        questionInput.current?.focus();
+                      }}
+                    >
+                      Try a follow-up
+                    </button>
+                  </div>
+                )}
                 <label htmlFor="showcase-question">Question or keywords</label>
                 <div className="showcase-search-box">
                   <Search aria-hidden="true" />

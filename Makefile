@@ -345,3 +345,12 @@ finance-M42:
 	$(M07_RUN) pytest -q tests/test_financial42.py tests/test_showcase_answers.py
 
 gate-M42: gate-M41 finance-M42
+
+.PHONY: conversation-M43 gate-M43
+conversation-M43:
+	npm --prefix apps/web run typecheck
+	apps/web/node_modules/.bin/prettier --check apps/web/src/follow-up.ts
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_financial42.py tests/test_public_showcase.py
+
+gate-M43: gate-M42 conversation-M43

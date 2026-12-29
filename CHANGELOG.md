@@ -1,5 +1,9 @@
 # Changelog
 
+## M43 · Contextual follow-ups
+
+[Preview a scoped follow-up before sending a fresh question](docs/milestones/M43.md).
+
 ## M42 · Financial scenarios
 
 [Evaluate an additional expense or compare spending against the approved budget](docs/milestones/M42.md).
