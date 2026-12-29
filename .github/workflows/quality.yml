@@ -283,3 +283,5 @@ jobs:
         run: make readback-M58
       - name: Verify M59 Session monitoring
         run: make monitor-M59
+      - name: Verify M60 Recovery rehearsal
+        run: make recovery-M60
