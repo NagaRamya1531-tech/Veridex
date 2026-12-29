@@ -275,3 +275,5 @@ jobs:
         run: make notebook-M54
       - name: Verify M55 Responsive accessibility
         run: make accessibility-M55
+      - name: Verify M56 Metadata isolation
+        run: make isolation-M56

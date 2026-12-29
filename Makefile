@@ -448,3 +448,10 @@ accessibility-M55:
 	apps/web/node_modules/.bin/prettier --check apps/web/evidence-reader.spec.ts apps/web/src/showcase.tsx apps/web/src/showcase.css
 
 gate-M55: gate-M54 accessibility-M55
+
+.PHONY: isolation-M56 gate-M56
+isolation-M56:
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_workspace.py
+
+gate-M56: gate-M55 isolation-M56

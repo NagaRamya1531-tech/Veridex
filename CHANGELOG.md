@@ -1,5 +1,9 @@
 # Changelog
 
+## M56 · Metadata isolation
+
+[Recheck access before returning workspace metadata](docs/milestones/M56.md).
+
 ## M55 · Responsive accessibility
 
 [Measure keyboard access, contrast and reflow](docs/milestones/M55.md).
