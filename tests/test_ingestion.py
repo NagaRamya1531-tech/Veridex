@@ -418,3 +418,70 @@ def test_concurrent_revisions_have_distinct_order(database, pdf, tmp_path):
     assert [row[1] for row in revisions] == [1, 2, 3]
     assert revisions[1][2] == revisions[0][0]
     assert revisions[2][2] == revisions[1][0]
+
+
+@pytest.mark.parametrize("endpoint", ["workspace", "document", "job", "downgrade"])
+def test_metadata_release_rechecks_grants(
+    database, pdf, tmp_path, monkeypatch, endpoint
+):
+    from veridex.api import workspace
+
+    registry, admin, corpus, other, actor, reader = database
+    upload = inspect_upload(io.BytesIO(pdf), "sample.pdf", "application/pdf", len(pdf))
+    receipt = registry.receipt(
+        actor,
+        Target(corpus_id=corpus),
+        Metadata(title="Restricted"),
+        upload,
+        "metadata",
+        "local",
+        "local",
+        LocalStore(tmp_path),
+    )
+    admin.execute(
+        "INSERT INTO veridex.document_grants VALUES (%s,%s,true)",
+        (receipt.document_id, reader),
+    )
+    assert not workspace.workspace(registry, reader, "local")["documents"]
+    assert workspace.workspace(registry, reader, "managed")["corpora"][0]["id"] == str(
+        other
+    )
+    admin.execute(
+        "INSERT INTO veridex.corpus_grants VALUES (%s,%s,false)", (corpus, reader)
+    )
+    assert workspace.workspace(registry, reader, "local")["documents"][0]["write"]
+    if endpoint in ("workspace", "downgrade"):
+        confirm = workspace.confirm_workspace
+
+        def revoke(*args):
+            if endpoint == "workspace":
+                admin.execute(
+                    "DELETE FROM veridex.corpus_grants WHERE actor_id=%s AND corpus_id=%s",
+                    (reader, corpus),
+                )
+            else:
+                admin.execute(
+                    "UPDATE veridex.document_grants SET can_revise=false WHERE actor_id=%s",
+                    (reader,),
+                )
+            confirm(*args)
+
+        monkeypatch.setattr(workspace, "confirm_workspace", revoke)
+        with pytest.raises(Problem, match="workspace_changed"):
+            workspace.workspace(registry, reader, "local")
+    else:
+        check = registry.confirm_metadata
+
+        def withdraw(*args):
+            admin.execute(
+                "DELETE FROM veridex.document_grants WHERE actor_id=%s", (reader,)
+            )
+            check(*args)
+
+        monkeypatch.setattr(registry, "confirm_metadata", withdraw)
+        with pytest.raises(Problem, match="target_unavailable"):
+            if endpoint == "job":
+                assert receipt.job_id
+                registry.job_status(reader, receipt.job_id)
+            else:
+                registry.view(reader, receipt.document_id)

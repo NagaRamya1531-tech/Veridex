@@ -275,6 +275,18 @@ class Registry:
             document_id=document_id, version_id=version_id, asset_id=asset_id
         )
 
+    @staticmethod
+    def confirm_metadata(db: Connection[Any], document: UUID) -> None:
+        if db.execute("SHOW transaction_isolation").fetchone() != ("read committed",):
+            raise Problem(503, "identity_isolation_unavailable")
+        if (
+            db.execute(
+                "SELECT 1 FROM veridex.documents WHERE id=%s", (document,)
+            ).fetchone()
+            is None
+        ):
+            raise Problem(404, "target_unavailable")
+
     def view(self, actor: UUID, document_id: UUID) -> dict[str, Any]:
         with self.pool.connection() as db, self.transaction(db, actor):
             row = db.execute(
@@ -286,6 +298,7 @@ class Registry:
             ).fetchone()
             if not row:
                 raise Problem(404, "target_unavailable")
+            self.confirm_metadata(db, document_id)
             return dict(
                 zip(
                     ("title", "corpus_id", "version_id", "asset_id", "status"),
@@ -305,6 +318,7 @@ class Registry:
             ).fetchone()
             if not row:
                 raise Problem(404, "target_unavailable")
+            self.confirm_metadata(db, row[1])
             return dict(
                 zip(
                     (

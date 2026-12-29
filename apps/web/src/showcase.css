@@ -174,7 +174,7 @@
   background: #374068;
   border-radius: 5px;
 }
-.showcase-nav-item .showcase-nav-count + svg {
+.showcase-nav-item .showcase-nav-count ~ svg {
   margin-left: 0;
 }
 .is-rotated {

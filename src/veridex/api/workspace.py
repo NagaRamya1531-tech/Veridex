@@ -1,7 +1,7 @@
 """Local workspace reads use the authenticated app role throughout."""
 
 from hashlib import sha256
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from psycopg import Connection
@@ -61,6 +61,35 @@ class AIResult(Result):
     ]
 
 
+def confirm_workspace(
+    db: Connection,
+    mode: str,
+    corpora: list[dict[str, Any]],
+    documents: list[dict[str, Any]],
+) -> None:
+    _require_fresh_reads(db)
+    expected = {(c["id"], c["upload"], None, None) for c in corpora}
+    expected.update(
+        (d["id"], d["write"], d["owner"], d["corpus_id"]) for d in documents
+    )
+    fresh = db.execute(
+        """
+      SELECT c.id::text,g.can_create,NULL::boolean,NULL::text
+      FROM veridex.corpora c JOIN veridex.corpus_grants g ON g.corpus_id=c.id
+      WHERE c.storage_mode=%s
+      UNION ALL
+      SELECT d.id::text,d.owner_id=veridex.actor() OR coalesce(r.can_revise,false),
+             d.owner_id=veridex.actor(),d.corpus_id::text
+      FROM veridex.documents d JOIN veridex.corpora c ON c.id=d.corpus_id
+      LEFT JOIN veridex.document_grants r ON r.document_id=d.id
+      WHERE c.storage_mode=%s
+    """,
+        (mode, mode),
+    ).fetchall()
+    if set(fresh) != expected:
+        raise Problem(409, "workspace_changed")
+
+
 def workspace(registry: Registry, actor: UUID, mode: str) -> dict[str, object]:
     with registry.pool.connection() as db, registry.transaction(db, actor):
         row = db.execute(
@@ -100,6 +129,7 @@ def workspace(registry: Registry, actor: UUID, mode: str) -> dict[str, object]:
             (mode, mode),
         ).fetchone()
         assert row
+        confirm_workspace(db, mode, row[0], row[1])
         return {"corpora": row[0], "documents": row[1]}
 
 
