@@ -1,5 +1,9 @@
 # Changelog
 
+## M47 · Approved history search
+
+[Search explicitly selected published versions as their approving owner](docs/milestones/M47.md).
+
 ## M46 · Page recovery
 
 [Retry failed PDF operations before rebuilding dependent chunks](docs/milestones/M46.md).

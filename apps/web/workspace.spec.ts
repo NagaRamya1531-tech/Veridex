@@ -80,6 +80,24 @@ test("published PDF, role boundaries, abstention and version history", async ({
   }
   await button("Sign out").click();
   await signIn("editor");
+  const archive = page.getByText("Search version 1", { exact: true });
+  await archive.click();
+  await page.getByLabel("Find text in version 1").fill("Construction");
+  const past = page.waitForResponse((r) => r.url().endsWith("/search"));
+  await button("Find matches").click();
+  const response = await past;
+  expect(response.status()).toBe(200);
+  await expect(page.getByText("Historical publication · v1")).toBeVisible();
+  await expect(page.locator("blockquote").first()).toContainText(
+    "Construction",
+  );
+  const denied = await page.request.post(response.url(), {
+    headers: { Authorization: "Bearer reader" },
+    data: { term: "Construction" },
+  });
+  expect(denied.status()).toBe(404);
+  await archive.click();
+  await expect(page.locator("blockquote")).toHaveCount(0);
   await button("Retry").click();
   await expect(page.getByText("Retry requested.")).toBeVisible();
   await expect(button("Retry")).toHaveCount(0);

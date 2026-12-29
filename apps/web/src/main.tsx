@@ -1,3 +1,4 @@
+import { VersionSearch } from "./archive";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -764,6 +765,19 @@ function Desk({
                                 </button>
                               )}
                             </span>
+                          )}
+                        {doc.owner &&
+                          v.jobs.some(
+                            (j) =>
+                              j.stage === "publish_document" &&
+                              j.status === "succeeded",
+                          ) && (
+                            <VersionSearch
+                              token={token}
+                              doc={doc.id}
+                              version={v.id}
+                              ordinal={v.ordinal}
+                            />
                           )}
                         {(page === 1 ? [] : v.jobs).map((j) => (
                           <span key={j.id}>

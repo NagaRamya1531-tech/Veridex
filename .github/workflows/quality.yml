@@ -257,3 +257,5 @@ jobs:
         run: make grids-M45
       - name: Verify M46 Page recovery
         run: make recovery-M46
+      - name: Verify M47 Approved history search
+        run: make archive-M47
