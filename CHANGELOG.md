@@ -1,5 +1,9 @@
 # Changelog
 
+## M52 · Interactive evidence inspection
+
+[Navigate extracted lines and cells](docs/milestones/M52.md).
+
 ## M51 · One research flow
 
 [Review a question before model submission](docs/milestones/M51.md).

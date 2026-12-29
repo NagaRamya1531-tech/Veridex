@@ -313,3 +313,44 @@ test("evidence model contracts preserve source fidelity and bounded display", ()
   ]).toEqual([3]);
   expect([...repeatedLineIndices(email, "v1 · Page 1")]).toEqual([]);
 });
+
+for (const locator of ["v1 · Page 2", "v3 · Slide 4 · Shape 1", "workbook"]) {
+  test("inspect authorized excerpt " + locator, async ({ page }) => {
+    await install(page);
+    if (locator !== "workbook") {
+      await page.route("**/v1/showcase/sources/*", (route) =>
+        route.fulfill({
+          json: {
+            id: "workbook",
+            title: workbookTitle,
+            locator,
+            text: "Heading\nUSD 55\n\nUSD 55",
+          },
+        }),
+      );
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/showcase");
+    await ask(page, "CR-017");
+    const panel = page.locator(".excerpt-inspector");
+    await panel.locator("summary").press("Enter");
+    const input = panel.getByRole("searchbox");
+    await input.fill("missing");
+    await expect(panel.getByRole("status")).toContainText("No matches");
+    if (locator === "workbook") {
+      await input.fill("d3");
+      await expect(panel.locator("code")).toHaveText("=1+2");
+    } else {
+      await input.fill("2");
+      await expect(panel.getByRole("status")).toContainText("No matches");
+      await input.fill("usd");
+      await expect(panel.getByRole("status")).toContainText("Excerpt line 2");
+      await panel.getByRole("button", { name: "Next" }).press("Enter");
+      await expect(panel.getByRole("status")).toContainText("Excerpt line 4");
+      await expect(panel.getByRole("button", { name: "Next" })).toBeDisabled();
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(375);
+  });
+}

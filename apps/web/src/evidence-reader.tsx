@@ -127,6 +127,87 @@ function Grid({
   );
 }
 
+function Inspector({ preview, cells }: { preview: Preview; cells?: Cell[] }) {
+  const [filter, setFilter] = useState("");
+  const [index, setIndex] = useState(0);
+  const kind = cells
+    ? "cells"
+    : /^v\d+(?: · Slide \d+(?: · Shape \d+)?)+$/.test(preview.locator)
+      ? "slide lines"
+      : /^v\d+(?: · Page \d+)+$/.test(preview.locator)
+        ? "page lines"
+        : undefined;
+  if (!kind || preview.locator.includes(" · Email ")) return null;
+  const entries = cells
+    ? cells.map((cell) => ({
+        label: cell.address,
+        value: cell.formula ?? cell.raw,
+        detail: cell.presence,
+      }))
+    : preview.text
+        .split("\n")
+        .map((value, i) => ({
+          label: "Excerpt line " + (i + 1),
+          value,
+          detail: "",
+        }))
+        .filter((entry) => entry.value.trim());
+  const term = filter.trim().toLowerCase();
+  const hits = entries.filter(
+    ({ label, value }) =>
+      (cells && label.toLowerCase().includes(term)) ||
+      value.toLowerCase().includes(term),
+  );
+  const current = hits[index];
+  return (
+    <details className="excerpt-inspector">
+      <summary>Inspect {kind}</summary>
+      <label>
+        Find in this excerpt
+        <input
+          type="search"
+          autoComplete="off"
+          maxLength={128}
+          value={filter}
+          onChange={(event) => {
+            setFilter(event.target.value);
+            setIndex(0);
+          }}
+        />
+      </label>
+      <div className="excerpt-controls">
+        <button
+          type="button"
+          disabled={index === 0}
+          onClick={() => setIndex(index - 1)}
+        >
+          Previous
+        </button>
+        <span>
+          {hits.length ? index + 1 : 0} of {hits.length}
+        </span>
+        <button
+          type="button"
+          disabled={index + 1 >= hits.length}
+          onClick={() => setIndex(index + 1)}
+        >
+          Next
+        </button>
+      </div>
+      <div role="status" aria-atomic="true">
+        {current ? (
+          <>
+            <strong>{current.label}</strong> {current.detail}
+            <code>{current.value}</code>
+          </>
+        ) : (
+          "No matches in this excerpt"
+        )}
+      </div>
+    </details>
+  );
+}
+
 export function EvidenceReader({
   preview,
   question = "",
@@ -143,6 +224,7 @@ export function EvidenceReader({
   const enhanced = !!grid || repeats.size > 0;
   return (
     <div className="evidence-reader">
+      <Inspector preview={preview} cells={grid?.cells} />
       {enhanced && (
         <div
           className="evidence-reader-toolbar"
