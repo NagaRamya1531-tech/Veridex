@@ -393,3 +393,10 @@ archive-M47:
 	$(M07_RUN) pytest -q tests/test_archive47.py
 
 gate-M47: gate-M46 archive-M47
+
+.PHONY: compare-M48 gate-M48
+compare-M48:
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_archive47.py tests/test_compare48.py
+
+gate-M48: gate-M47 compare-M48

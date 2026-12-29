@@ -1,4 +1,4 @@
-import { VersionSearch } from "./archive";
+import { CompareVersions, VersionSearch } from "./archive";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -716,6 +716,20 @@ function Desk({
                         </button>
                       )}
                     </div>
+                    {doc.owner && (
+                      <CompareVersions
+                        key={archiveEpoch}
+                        token={token}
+                        doc={doc.id}
+                        versions={doc.versions.filter((v) =>
+                          v.jobs.some(
+                            (j) =>
+                              j.stage === "publish_document" &&
+                              j.status === "succeeded",
+                          ),
+                        )}
+                      />
+                    )}
                     {doc.versions.map((v) => (
                       <div className="version" key={v.id}>
                         <strong>Version {v.ordinal}</strong>{" "}

@@ -1,5 +1,9 @@
 # Changelog
 
+## M48 · Approved revision comparison
+
+[Review added and removed lines and table cells across two approved versions](docs/milestones/M48.md).
+
 ## M47 · Approved history search
 
 [Search explicitly selected published versions as their approving owner](docs/milestones/M47.md).

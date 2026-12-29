@@ -596,3 +596,40 @@ dialog > pre {
 .pending-review {
   font-weight: 650;
 }
+
+.revision-comparison {
+  padding: 14px 0;
+}
+.revision-comparison summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.revision-controls,
+.revision-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.revision-columns {
+  align-items: start;
+  margin: 16px 0;
+}
+.revision-columns article {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.revision-columns blockquote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  margin: 8px 0;
+  background: #fff3ec;
+  color: #7b3526;
+  border-inline-start: 3px solid #b7583d;
+}
+.revision-columns article + article blockquote {
+  background: #e1f7ef;
+  color: #164e40;
+  border-color: #13795b;
+}

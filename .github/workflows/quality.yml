@@ -259,3 +259,5 @@ jobs:
         run: make recovery-M46
       - name: Verify M47 Approved history search
         run: make archive-M47
+      - name: Verify M48 Approved revision comparison
+        run: make compare-M48
