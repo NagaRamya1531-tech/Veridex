@@ -261,3 +261,5 @@ jobs:
         run: make archive-M47
       - name: Verify M48 Approved revision comparison
         run: make compare-M48
+      - name: Verify M49 Expanded evaluation corpus
+        run: make inventory-M49
