@@ -253,3 +253,5 @@ jobs:
           include-hidden-files: true
           path: .veridex/m44-*.json
           if-no-files-found: error
+      - name: Verify M45 Aligned PDF tables
+        run: make grids-M45

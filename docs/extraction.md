@@ -110,3 +110,14 @@ upstream SHA-256 metadata before running.
 Use the [milestone report](milestones/M4.md) for measured quality,
 latency and memory. The comparison used one development page and does
 not establish corpus-wide performance.
+
+## Opt-in aligned PDF grids
+
+Run the private parser with --aligned for PDFs using the existing bounded
+subprocess wrapper. The m45-aligned-v1 toolchain entry identifies the
+additional view. It accepts a single-word header per column, one text label
+and two to twelve aligned numerical columns, with OCR confidence at least
+80. It retains text, cell coordinates and inferred header links. It does
+not resolve merged cells, rotated text or arbitrary financial layouts.
+The database worker still publishes only its original profile.
+See [M45](milestones/M45.md) for development results.

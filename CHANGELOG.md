@@ -1,5 +1,9 @@
 # Changelog
 
+## M45 · Aligned PDF tables
+
+[Recover native shaded and scanned numeric grids](docs/milestones/M45.md).
+
 ## M44 · Offline answer qualification
 
 [Compare first-pass accuracy with exposed regression results](docs/milestones/M44.md).
