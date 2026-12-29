@@ -70,6 +70,7 @@ Each milestone requires explicit authorization before implementation.
 | M62 | Portfolio evidence | [Connect the live walkthrough to measured results](milestones/M62.md) |
 | M63 | Evidence flow and case study | [Trace a question through publication and release](milestones/M63.md) |
 | M64 | Recorded Groq walkthrough | [Demonstrate consent and source verification](milestones/M64.md) |
+| M65 | Technical interview guide | [Connect design decisions to reproducible demonstrations](milestones/M65.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

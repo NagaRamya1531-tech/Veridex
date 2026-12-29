@@ -293,3 +293,5 @@ jobs:
         run: make case-study-M63
       - name: Verify M64 Recorded Groq walkthrough
         run: make walkthrough-M64
+      - name: Verify M65 Technical interview guide
+        run: make interview-M65

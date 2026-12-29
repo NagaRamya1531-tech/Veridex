@@ -20,6 +20,7 @@ def check_page(page: Path) -> None:
 def main() -> None:
     page = ROOT / "README.md"
     check_page(page)
+    check_page(ROOT / "docs/INTERVIEW.md")
     check_page(ROOT / "docs/milestones/M64.md")
     with (ROOT / "docs/images/walkthrough.webm").open("rb") as video:
         if b"webm" not in video.read(128):
