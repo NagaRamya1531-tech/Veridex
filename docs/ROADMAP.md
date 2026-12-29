@@ -63,6 +63,7 @@ Each milestone requires explicit authorization before implementation.
 | M55 | Responsive accessibility | [Measure keyboard access, contrast and reflow](milestones/M55.md) |
 | M56 | Metadata isolation | [Recheck access before returning workspace metadata](milestones/M56.md) |
 | M57 | Concurrent registration benchmark | [Measure registration of 1,000 unique synthetic files](milestones/M57.md) |
+| M58 | Release verification | [Check the serving revision and cited answers](milestones/M58.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

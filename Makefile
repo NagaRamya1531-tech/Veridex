@@ -462,3 +462,9 @@ scale-M57:
 	$(M07_RUN) python scripts/m07_postgres.py scale
 
 gate-M57: gate-M56 scale-M57
+
+.PHONY: readback-M58 gate-M58
+readback-M58:
+	$(M07_RUN) pytest -q tests/test_release58.py
+
+gate-M58: gate-M57 readback-M58

@@ -1,5 +1,9 @@
 # Changelog
 
+## M58 · Release verification
+
+[Check the serving revision and cited answers](docs/milestones/M58.md).
+
 ## M57 · Concurrent registration benchmark
 
 [Measure registration of 1,000 unique synthetic files](docs/milestones/M57.md).

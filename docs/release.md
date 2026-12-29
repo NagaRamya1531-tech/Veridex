@@ -122,3 +122,19 @@ request were repeated on the exact reviewed code after quota recovery.
    Retain the prior good revision if a mandatory live check fails.
 5. Record results on the PR, verify the merged tree and main Quality.
    The pin prevents unrelated pushes from deploying automatically.
+
+### M58 post-deployment and recovery check
+
+Retain the successful Railway deployment ID and commit before promotion.
+After the new image is healthy, dispatch the read-only check from main
+with `gh workflow run verify-release.yml --ref main -f revision="$APPROVED_SHA"`.
+Watch the resulting run to completion. The local equivalent is
+`uv run --locked python -m veridex.release58 "$APPROVED_SHA"`. Neither
+command deploys code. Follow with authenticated role and consent probes.
+
+If readback fails, hold the rollout. Check the serving pin, migration
+compatibility and logs. When rollback is authorized, restore the prior
+compatible pin, preserve persistent storage and run the same check with
+the prior SHA. For pre-M58 images verify the pin through Railway and use
+the existing health, source and authorization probes. Escalate incompatible
+state for reviewed recovery. Never reverse migrations automatically.
