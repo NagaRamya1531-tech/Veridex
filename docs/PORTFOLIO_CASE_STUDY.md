@@ -13,11 +13,13 @@ flowchart LR
     A[Original and digest] --> B[Quarantine]
     B --> C{Admitted for processing?}
     C -->|Yes| D[Parse and preserve locators]
-    D --> E[Prepare chunks and index artifacts]
-    E --> F{Publication checks}
+    D --> I{Operator approval and canonical publication}
+    I -->|Pass| E[Prepare chunks and index artifacts]
+    E --> F{Index publication checks}
     F -->|Pass| G[Approved snapshot]
     C -->|No| H[Withhold]
     F -->|Fail| H
+    I -->|Fail| H
 ```
 
 This simplified lifecycle omits retries and intermediate stage clearances.
@@ -52,7 +54,7 @@ flowchart TD
 
 The diagram shows successful upstream checks. Invalid scope or publication
 can stop the request earlier. A citation starts another authorized read.
-The [release check](milestones/M56.md) narrows the revocation window,
+The [release check](../src/veridex/api/cloud_query.py) narrows the revocation window,
 although it cannot recall an answer already on screen.
 
 ## Decisions supported by experiments
