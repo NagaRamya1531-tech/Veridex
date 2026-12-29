@@ -263,3 +263,5 @@ jobs:
         run: make compare-M48
       - name: Verify M49 Expanded evaluation corpus
         run: make inventory-M49
+      - name: Verify M50 Contract reconciliation
+        run: make compare-M50

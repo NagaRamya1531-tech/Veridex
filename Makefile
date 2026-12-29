@@ -409,3 +409,10 @@ inventory-M49:
 gate-M49: gate-M48 inventory-M49
 	$(M07_RUN) python scripts/acquire49.py --offline
 	$(M07_RUN) python scripts/inventory49.py
+
+.PHONY: compare-M50 gate-M50
+compare-M50:
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_compare50.py tests/test_financial42.py tests/test_showcase_answers.py
+
+gate-M50: gate-M49 compare-M50
