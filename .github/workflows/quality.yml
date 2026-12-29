@@ -273,3 +273,5 @@ jobs:
         run: make approval-M53
       - name: Verify M54 Investigation history
         run: make notebook-M54
+      - name: Verify M55 Responsive accessibility
+        run: make accessibility-M55

@@ -442,3 +442,9 @@ notebook-M54:
 	npm --prefix apps/web run typecheck
 
 gate-M54: gate-M53 notebook-M54
+
+.PHONY: accessibility-M55 gate-M55
+accessibility-M55:
+	apps/web/node_modules/.bin/prettier --check apps/web/evidence-reader.spec.ts apps/web/src/showcase.tsx apps/web/src/showcase.css
+
+gate-M55: gate-M54 accessibility-M55

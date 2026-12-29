@@ -397,3 +397,63 @@ test("history saves and ratings are local and restore only drafts", async ({
   await expect(input).toBeVisible();
   await expect(book).toHaveCount(0);
 });
+
+for (const width of [320, 1440]) {
+  test("accessible research and evidence at " + width, async ({ page }) => {
+    await install(page);
+    await page.route("**/v1/showcase", (route) =>
+      route.fulfill({
+        json: {
+          documents: [{ title: workbookTitle, version: 2, passages: 1 }],
+          passage_count: 1,
+          ai_available: true,
+        },
+      }),
+    );
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/showcase");
+    await expect(
+      page.getByRole("button", { name: "AI research", exact: true }),
+    ).toBeVisible();
+    await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+    const violations: string[] = [];
+    async function audit(state: string) {
+      const issues = await page.evaluate(async () => {
+        const result = await (
+          window as typeof window & { axe: typeof import("axe-core") }
+        ).axe.run(document);
+        return result.violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          nodes: v.nodes.map((n) => [n.target, n.failureSummary]),
+        }));
+      });
+      console.log("axe-" + width + "-" + state, JSON.stringify(issues));
+      for (const v of issues)
+        if (v.impact === "critical" || v.impact === "serious")
+          violations.push(state + " " + v.id);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+    await audit("home");
+    await page
+      .getByRole("button", { name: "AI research", exact: true })
+      .press("Enter");
+    const consent = page.getByRole("checkbox", { name: /fictional corpus/ });
+    await consent.press("Space");
+    await expect(consent).toBeChecked();
+    await audit("consent");
+    await page
+      .getByRole("button", { name: "Ask a question", exact: true })
+      .click();
+    await ask(page, "CR-017");
+    await expect(page.locator(".excerpt-inspector")).toBeVisible();
+    await audit("workbook");
+    if (width === 320) await page.keyboard.press("Escape");
+    else await page.getByRole("button", { name: "Close preview" }).click();
+    await expect(page.locator(".excerpt-inspector")).toHaveCount(0);
+    await audit("result");
+    expect(violations).toEqual([]);
+  });
+}
