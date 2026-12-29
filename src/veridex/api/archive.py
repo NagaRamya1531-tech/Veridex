@@ -8,7 +8,7 @@ from uuid import UUID
 from psycopg import Connection
 from pydantic import BaseModel, ConfigDict, Field
 
-from veridex.extraction.contracts import Sheet
+from veridex.extraction.contracts import Email, Page, Sheet
 from veridex.indexing import _require_fresh_reads
 from veridex.ingestion.contracts import Problem
 from veridex.normalization.contracts import CanonicalDocument
@@ -143,6 +143,7 @@ def entries(data: CanonicalDocument) -> dict[tuple[str, str], list[UUID]]:
     result: dict[tuple[str, str], list[UUID]] = {}
 
     count = 0
+    table_numbers: dict[str, int] = {}
 
     def put(label: str, value: str, element: UUID) -> None:
         nonlocal count
@@ -156,12 +157,19 @@ def entries(data: CanonicalDocument) -> dict[tuple[str, str], list[UUID]]:
         if e.method in {"geometry_inferred", "ocr_word"}:
             continue
         label = location(e.evidence.anchor)
+        if isinstance(e.evidence.anchor, Email) and e.evidence.anchor.attachment_anchor:
+            label += f" · MIME part {e.evidence.anchor.part}"
         if e.table:
+            source = e.evidence.anchor
+            region = source.sheet if isinstance(source, Sheet) else label
+            if isinstance(source, Page) or (
+                isinstance(source, Email) and isinstance(source.attachment_anchor, Page)
+            ):
+                table_numbers[label] = table_numbers.get(label, 0) + 1
+                region = f"{label} · Table {table_numbers[label]}"
             for c in e.table.cells:
                 if c.presence in {"value", "formula"}:
                     coord = c.address or f"R{c.row}C{c.column}"
-                    anchor = e.evidence.anchor
-                    region = anchor.sheet if isinstance(anchor, Sheet) else label
                     value = c.formula if c.formula is not None else str(c.original)
                     put(f"{region} · {coord}", value, e.id)
         else:

@@ -91,3 +91,54 @@ def test_numeric_cell_change_and_formula_are_not_evaluated():
     assert result.removed[0].excerpt == "12"
     assert result.added[0].locator == "Budget · A2"
     assert result.added[0].excerpt == cell.formula
+
+
+@pytest.mark.parametrize("attached", [False, True])
+def test_same_page_table_swap(attached):
+    from veridex.extraction.contracts import Email, Page
+    from veridex.normalization.contracts import CanonicalCell, CanonicalTable
+
+    a = fixture()
+    for i, e in enumerate(a.version.elements):
+        page = Page(page=1, box=(1, 20 + i * 100, 30, 50 + i * 100))
+        e.evidence.anchor = (
+            Email(
+                message_id="<a@b.invalid>",
+                thread_id="<a@b.invalid>",
+                part=f"1.{i + 2}",
+                filename="budget.pdf",
+                attachment_anchor=page,
+            )
+            if attached
+            else page
+        )
+        e.kind = "table"
+        e.method = "ruled_geometry"
+        e.table = CanonicalTable(
+            cells=[
+                CanonicalCell(
+                    row=2,
+                    column=1,
+                    address=None,
+                    evidence=e.evidence,
+                    original=i + 1,
+                    raw=None,
+                    presence="value",
+                    unit=None,
+                    source_type=None,
+                    formula=None,
+                    cached=None,
+                    number_format=None,
+                    box=None,
+                    row_span=1,
+                    column_span=1,
+                    headers=[],
+                )
+            ]
+        )
+    b = a.model_copy(deep=True)
+    for i, e in enumerate(b.version.elements):
+        e.table.cells[0].original = 2 - i
+    result = archive.differences(a, b, 1, 2)
+    assert result.added_count == result.removed_count == 2
+    assert len({c.locator for c in result.added}) == 2
