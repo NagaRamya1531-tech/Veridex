@@ -13,7 +13,7 @@ from typing import Any, NamedTuple
 
 from veridex import generation
 from veridex.context import Passage
-from veridex.extraction.contracts import Email, Sheet, Word
+from veridex.extraction.contracts import Email, Page, Sheet, Word
 
 from . import financial
 from .question import horizon_balance
@@ -355,8 +355,79 @@ def _horizon(items: tuple[Passage, ...]) -> generation.Answer:
     return generation._reconcile(reports)
 
 
+COMPARE = re.compile(
+    r"(?:does (?:the )?(?:approved )?(?:contract )?ceiling (?:for|of) (ctr-[0-9]{3,}) match (?:the )?amendment a"
+    r"|does (ctr-[0-9]{3,}) amendment a agree with the (?:approved )?contract ceiling"
+    r"|compare (?:the )?(?:approved )?(?:contract )?ceiling (?:for|of) (ctr-[0-9]{3,}) (?:with|to) amendment a)"
+)
+
+
+def comparison_id(question: str) -> str | None:
+    match = COMPARE.fullmatch(" ".join(question.casefold().strip(" ?.!").split()))
+    return next(value.upper() for value in match.groups() if value) if match else None
+
+
+def _compare(identifier: str, items: tuple[Passage, ...]) -> generation.Answer:
+    agreements = [
+        fact
+        for item in items
+        if (fact := _contract(item, identifier, "Contract ceiling"))
+    ]
+    revisions = []
+    pattern = re.compile(
+        rf"{re.escape(identifier)} amendment A increases the ceiling from USD ({MONEY}) to USD ({MONEY})\."
+    )
+    for item in items:
+        if (
+            not item.anchor
+            or not item.anchor.spans
+            or not all(isinstance(s.locator.anchor, Page) for s in item.anchor.spans)
+        ):
+            continue
+        for line in item.text.splitlines():
+            if match := pattern.fullmatch(line):
+                old, new = (Decimal(v.replace(",", "")) for v in match.groups())
+                revisions.append((old, new, line, item))
+    if not agreements or not revisions:
+        return generation.MISSING
+    sources = tuple(
+        {
+            p.key: p for p in [a.item for a in agreements] + [r[3] for r in revisions]
+        }.values()
+    )
+    docs = {p.anchor.document for p in sources if p.anchor}
+    if (
+        len(docs) != len(sources)
+        or len(sources) > 4
+        or len(sources) != len(agreements) + len(revisions)
+    ):
+        return generation.MISSING
+    values = {Decimal(a.value[4:].replace(",", "")) for a in agreements}
+    changes = {(o, n) for o, n, _, _ in revisions}
+    old, new, line, item = revisions[0]
+    if len(changes) != 1 or values != {new} or old >= new:
+        return generation.Answer(
+            "conflict",
+            f"{identifier} has inconsistent ceiling evidence. Review the agreement and Amendment A.",
+            sources=sources,
+            limitations=("Inconsistent contract amounts",),
+        )
+    agreement = agreements[0]
+    return generation.Answer(
+        "answered",
+        f"{identifier} matches. The approved ceiling and Amendment A both show USD {new:,.2f}. Amendment A increased the ceiling from USD {old:,.2f} by USD {new - old:,.2f}.",
+        (
+            generation.Claim(evidence_id=agreement.item.key, quote=agreement.quote),
+            generation.Claim(evidence_id=item.key, quote=line),
+        ),
+        (agreement.item, item),
+    )
+
+
 def public_answer(question: str, items: tuple[Passage, ...]) -> generation.Answer:
     if items and all(len(p.text) <= MAX_TEXT for p in items):
+        if identifier := comparison_id(question):
+            return _compare(identifier, items)
         if horizon_balance(question):
             return _horizon(items)
         if op := financial.operation(question):

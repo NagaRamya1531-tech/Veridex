@@ -392,10 +392,15 @@ def query(
             if public_answer:
                 result = showcase_answers.public_answer(q.question, load().items)
                 if groq is not None:
-                    if result.status in {
-                        "answered",
-                        "conflict",
-                    } or financial.requires_calculation(q.question):
+                    if (
+                        result.status
+                        in {
+                            "answered",
+                            "conflict",
+                        }
+                        or financial.requires_calculation(q.question)
+                        or showcase_answers.comparison_id(q.question)
+                    ):
                         outcome = showcase_groq.Outcome(result, "deterministic")
                     else:
                         # The complete pinned scope was verified above; never

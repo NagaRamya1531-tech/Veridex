@@ -85,6 +85,7 @@ def test_requires_reconciliation():
         "What percentage remains for Horizon Q3 2025?",
         "Have we spent more than half for PRJ-002 Q3 2026?",
         "Can we afford another $50 for Horizon Q3 2026?",
+        "Does the approved contract ceiling for CTR-123 match Amendment A?",
     ],
 )
 def test_model_cannot_substitute_a_quote_for_math(loaded, source, encoder, question):

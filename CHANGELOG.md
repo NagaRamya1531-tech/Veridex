@@ -1,5 +1,9 @@
 # Changelog
 
+## M50 · Contract reconciliation
+
+[Compare approved ceilings with Amendment A](docs/milestones/M50.md).
+
 ## M49 · Expanded evaluation corpus
 
 [Verify 250 documents and 100 separate layout pages](docs/milestones/M49.md).
