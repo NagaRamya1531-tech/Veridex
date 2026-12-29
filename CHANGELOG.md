@@ -1,5 +1,9 @@
 # Changelog
 
+## M61 · Architecture review
+
+[Separate hosted behavior from experiments](docs/milestones/M61.md).
+
 ## M60 · Recovery rehearsal
 
 [Recover the registry, originals, synthetic quota and index](docs/milestones/M60.md).

@@ -66,6 +66,7 @@ Each milestone requires explicit authorization before implementation.
 | M58 | Release verification | [Check the serving revision and cited answers](milestones/M58.md) |
 | M59 | Session monitoring | [Inspect latency, failures and withheld answers](milestones/M59.md) |
 | M60 | Recovery rehearsal | [Recover the registry, originals, synthetic quota and index](milestones/M60.md) |
+| M61 | Architecture review | [Separate hosted behavior from experiments](milestones/M61.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
