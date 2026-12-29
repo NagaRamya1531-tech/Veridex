@@ -1,5 +1,9 @@
 # Changelog
 
+## M57 · Concurrent registration benchmark
+
+[Measure registration of 1,000 unique synthetic files](docs/milestones/M57.md).
+
 ## M56 · Metadata isolation
 
 [Recheck access before returning workspace metadata](docs/milestones/M56.md).

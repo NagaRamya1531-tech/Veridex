@@ -277,3 +277,5 @@ jobs:
         run: make accessibility-M55
       - name: Verify M56 Metadata isolation
         run: make isolation-M56
+      - name: Verify M57 Concurrent registration benchmark
+        run: make scale-M57
