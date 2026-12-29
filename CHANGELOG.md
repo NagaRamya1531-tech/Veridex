@@ -1,5 +1,9 @@
 # Changelog
 
+## M63 · Evidence flow and case study
+
+[Trace a question through publication and release](docs/milestones/M63.md).
+
 ## M62 · Portfolio evidence
 
 [Connect the live walkthrough to measured results](docs/milestones/M62.md).

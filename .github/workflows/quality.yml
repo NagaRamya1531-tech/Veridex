@@ -289,3 +289,5 @@ jobs:
         run: make architecture-M61
       - name: Verify M62 Portfolio evidence
         run: make portfolio-M62
+      - name: Verify M63 Evidence flow and case study
+        run: make case-study-M63
