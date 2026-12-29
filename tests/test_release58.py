@@ -25,7 +25,17 @@ def test_revision_header(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "fault", ["", "rollout", "revision", "citation", "denial", "duplicate", "refusal"]
+    "fault",
+    [
+        "",
+        "rollout",
+        "revision",
+        "citation",
+        "denial",
+        "duplicate",
+        "refusal",
+        "unsafe_text",
+    ],
 )
 def test_release_and_restore(fault):
     for revision in ("b" * 40, "a" * 40):
@@ -60,7 +70,14 @@ def test_release_and_restore(fault):
             if path.endswith("/answer"):
                 if b"Amendment B" in req.content and fault != "refusal":
                     return httpx.Response(
-                        200, json={"status": "insufficient", "sources": []}
+                        200,
+                        json={
+                            "status": "insufficient",
+                            "sources": [],
+                            "text": "Unsupported claim"
+                            if fault == "unsafe_text"
+                            else "Insufficient verified evidence",
+                        },
                     )
                 return httpx.Response(
                     200,

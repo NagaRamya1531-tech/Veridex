@@ -79,7 +79,11 @@ def verify(client: httpx.Client, expected: str) -> None:
         .raise_for_status()
         .json()
     )
-    require(refusal["status"] == "insufficient" and refusal["sources"] == [])
+    require(
+        refusal["status"] == "insufficient"
+        and refusal["sources"] == []
+        and refusal.get("text") == "Insufficient verified evidence"
+    )
     check_revision()
 
 
