@@ -279,3 +279,5 @@ jobs:
         run: make isolation-M56
       - name: Verify M57 Concurrent registration benchmark
         run: make scale-M57
+      - name: Verify M58 Release verification
+        run: make readback-M58

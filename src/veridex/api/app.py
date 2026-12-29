@@ -527,7 +527,10 @@ def create_app(
         return config
 
     @app.get("/healthz")
-    def health() -> dict[str, str]:
+    def health(response: Response) -> dict[str, str]:
+        revision = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "")
+        if re.fullmatch("[0-9a-f]{40}", revision):
+            response.headers["X-Veridex-Revision"] = revision
         return {"status": "ok"}
 
     @app.get("/readyz")
