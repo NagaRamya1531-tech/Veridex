@@ -478,7 +478,7 @@ def test_canonical_pipeline(digital, tmp_path):
             (receipt.document_id,),
         ).fetchone() == (0,)
 
-        from veridex.approval53 import Decision, approve
+        from veridex.approval53 import Decision, advances, approve
 
         review = Decision(
             owner=actor,
@@ -646,6 +646,8 @@ def test_canonical_pipeline(digital, tmp_path):
             "SELECT id,sha256 FROM veridex.canonical_artifacts WHERE job_id=%s",
             (claim.job_id,),
         ).fetchone()
+        assert advances(admin, receipt.document_id, receipt.version_id)
+        assert not advances(admin, receipt.document_id, original_version)
         wrong_approval = admin.execute(
             """INSERT INTO veridex.canonical_approvals (artifact_id,artifact_sha256,actor_id)
             VALUES (%s,%s,%s) RETURNING id""",
@@ -687,6 +689,8 @@ def test_canonical_pipeline(digital, tmp_path):
             with app.connection() as db, Registry(app).transaction(db, user):
                 return archive.search(db, receipt.document_id, version, "Construction")
 
+        assert not advances(admin, receipt.document_id, original_version)
+        assert not advances(admin, receipt.document_id, receipt.version_id)
         historical = archived(actor, original_version)
         assert (
             historical.hits

@@ -139,6 +139,10 @@ test("published PDF, role boundaries, abstention and version history", async ({
   );
   await expect(page.getByText("Version 3", { exact: true })).toBeVisible();
   await expect(page.getByText("Version 1", { exact: true })).toBeVisible();
+  await pendingFilter.check();
+  await page.getByText("Review identifiers", { exact: true }).first().click();
+  await expect(page.locator(".version details[open] code")).toHaveCount(2);
+  await pendingFilter.uncheck();
   await button("Upload document").click();
   await page.getByLabel("Document title").fill("Browser fixture");
   await page

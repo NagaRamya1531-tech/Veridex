@@ -20,8 +20,33 @@ class Decision(BaseModel):
     artifact_sha256: str = Field(pattern="^[0-9a-f]{64}$")
 
 
+def advances(db: psycopg.Connection, document: UUID, version: UUID) -> bool:
+    return (
+        db.execute(
+            """SELECT 1 FROM veridex.document_versions candidate
+           WHERE candidate.id=%s AND candidate.document_id=%s AND NOT EXISTS (
+              SELECT 1 FROM veridex.current_canonical_publications c
+              JOIN veridex.canonical_publications p ON p.id=c.publication_id
+              JOIN veridex.canonical_artifacts a ON a.id=p.artifact_id
+              JOIN veridex.document_versions old ON old.id=a.version_id
+              WHERE c.document_id=candidate.document_id AND old.ordinal>=candidate.ordinal
+           )""",
+            (version, document),
+        ).fetchone()
+        is not None
+    )
+
+
 def approve(db: psycopg.Connection, review: Decision) -> bool:
     with db.transaction():
+        if db.execute("SHOW transaction_isolation").fetchone() != ("read committed",):
+            return False
+        db.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s::uuid::text,49315))",
+            (review.document,),
+        )
+        if not advances(db, review.document, review.version):
+            return False
         row = db.execute(
             """INSERT INTO veridex.canonical_approvals
             (artifact_id,artifact_sha256,actor_id,previous_publication)
