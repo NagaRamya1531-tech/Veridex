@@ -13,7 +13,9 @@ import psycopg
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["test", "evaluate", "browser", "operations"])
+    parser.add_argument(
+        "mode", choices=["test", "evaluate", "browser", "operations", "scale"]
+    )
     mode = parser.parse_args().mode
     for key in list(os.environ):
         if key.startswith(("PG", "PYTEST_")) or key == "PYTHONOPTIMIZE":
@@ -70,6 +72,9 @@ def run_checks(directory: str, mode: str) -> None:
         db.execute("GRANT veridex_app TO m2_api")
         db.execute("CREATE ROLE m3_worker LOGIN")
         db.execute("GRANT veridex_worker TO m3_worker")
+    if mode == "scale":
+        subprocess.run([sys.executable, "scripts/scale57.py", directory], check=True)
+        return
     if mode == "evaluate":
         subprocess.run([sys.executable, "scripts/evaluate_embeddings.py"], check=True)
         return

@@ -455,3 +455,10 @@ isolation-M56:
 	$(M07_RUN) pytest -q tests/test_workspace.py
 
 gate-M56: gate-M55 isolation-M56
+
+.PHONY: scale-M57 gate-M57
+scale-M57:
+	$(M07_RUN) mypy src scripts/scale57.py
+	$(M07_RUN) python scripts/m07_postgres.py scale
+
+gate-M57: gate-M56 scale-M57
