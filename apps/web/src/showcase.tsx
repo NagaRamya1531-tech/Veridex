@@ -1,3 +1,4 @@
+import { appendSample, type Sample } from "./monitor";
 import { Notebook, useNotebook } from "./notebook";
 import { subject, expand } from "./follow-up";
 import { useEffect, useRef, useState } from "react";
@@ -171,6 +172,11 @@ export function Showcase() {
   const [navOpen, setNavOpen] = useState(false);
   const [engineering, setEngineering] = useState(false);
   const [qualityMode, setQualityMode] = useState(false);
+  const [samples, setSamples] = useState<Sample[]>([]);
+  function recordTrace(trace: LiveTrace & { quota?: boolean }) {
+    setLiveTrace(trace);
+    setSamples((old) => appendSample(old, trace));
+  }
   const [liveTrace, setLiveTrace] = useState<LiveTrace>();
   const compact = useViewport(compactQuery);
   const mobile = useViewport("(max-width: 760px)");
@@ -309,12 +315,13 @@ export function Showcase() {
       setResult(reply);
       book.record(value.trim(), requestedMode, reply.status);
       setElapsed(duration);
-      setLiveTrace({
+      recordTrace({
         trace,
         http,
         elapsed: duration,
         mode: requestedMode,
         status: reply.status,
+        quota: reply.reason === "quota",
         method:
           reply.method ??
           (requestedMode === "query" ? "retrieval" : "extractive"),
@@ -322,7 +329,7 @@ export function Showcase() {
       });
     } catch (reason) {
       setError(message(reason));
-      setLiveTrace({
+      recordTrace({
         trace,
         http,
         elapsed: Math.round(performance.now() - started),
@@ -784,7 +791,15 @@ export function Showcase() {
           </header>
 
           {qualityMode && (
-            <Quality trace={liveTrace} back={() => setQualityMode(false)} />
+            <Quality
+              samples={samples}
+              reset={() => {
+                setSamples([]);
+                setLiveTrace(undefined);
+              }}
+              trace={liveTrace}
+              back={() => setQualityMode(false)}
+            />
           )}
           <main className="showcase-content" hidden={qualityMode}>
             <div className="showcase-work">

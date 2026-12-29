@@ -2,6 +2,7 @@
 
 import logging
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -110,6 +111,9 @@ def verify_login(dsn: str, expected: str) -> None:
 def child_environments(env: Mapping[str, str]) -> tuple[dict[str, str], dict[str, str]]:
     base = {k: env[k] for k in ("PATH", "LANG", "LC_ALL", "TZ", "HOME") if k in env}
     api = dict(base)
+    revision = env.get("RAILWAY_GIT_COMMIT_SHA", "")
+    if re.fullmatch("[0-9a-f]{40}", revision):
+        api["RAILWAY_GIT_COMMIT_SHA"] = revision
     api.update(
         {
             k: env[k]

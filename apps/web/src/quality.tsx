@@ -1,3 +1,4 @@
+import { Monitor, type Sample } from "./monitor";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -36,9 +37,13 @@ function EvidenceLink({ milestone }: { milestone: keyof typeof links }) {
 
 export function Quality({
   trace,
+  samples,
+  reset,
   back,
 }: {
   trace?: LiveTrace;
+  samples: Sample[];
+  reset: () => void;
   back: () => void;
 }) {
   const { openai, groq_frozen: groq, hosted, limits } = evidence;
@@ -60,6 +65,7 @@ export function Quality({
           showcase.
         </p>
       </div>
+      <Monitor samples={samples} reset={reset} />
       <section className="quality-live" aria-label="Latest request">
         <div className="quality-section-head">
           <div>

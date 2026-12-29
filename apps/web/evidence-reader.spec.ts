@@ -457,3 +457,73 @@ for (const width of [320, 1440]) {
     expect(violations).toEqual([]);
   });
 }
+
+import { appendSample, summary, type Sample } from "./src/monitor";
+test("monitoring separates failures, p95 and abstention without bodies", () => {
+  const row = {
+    elapsed: 5000,
+    mode: "answer" as const,
+    http: 200,
+    status: "answered",
+    method: "extractive",
+    question: "private",
+    trace: "x",
+  };
+  let values: Sample[] = [];
+  for (let i = 0; i < 60; i++)
+    values = appendSample(values, { ...row, elapsed: i + 1 });
+  expect(values).toHaveLength(50);
+  expect(values[0].elapsed).toBe(11);
+  expect(JSON.stringify(values)).not.toContain("private");
+  expect(values[0]).not.toHaveProperty("trace");
+  const quota = appendSample([], {
+    ...row,
+    method: "unavailable",
+    status: "insufficient",
+    quota: true,
+  });
+  expect(summary(quota)).toMatchObject({
+    quotas: 1,
+    limited: 0,
+    failures: 0,
+    unavailable: 1,
+    abstentions: 1,
+  });
+  expect(summary(values).p95).toBe(58);
+  expect(summary([{ ...row, http: null }]).p95).toBeNull();
+  expect(
+    summary([
+      row,
+      { ...row, http: 429 },
+      { ...row, status: "request_failed" },
+      { ...row, elapsed: 5001, status: "insufficient", method: "unavailable" },
+    ]),
+  ).toEqual({
+    p95: 5001,
+    slow: 1,
+    limited: 1,
+    quotas: 0,
+    abstentions: 1,
+    failures: 2,
+    unavailable: 1,
+  });
+});
+test("session metrics reset clears the latest trace", async ({ page }) => {
+  await install(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/showcase");
+  await ask(page, "CR-017");
+  await page.getByRole("button", { name: "Close preview" }).click();
+  await page.getByRole("button", { name: "Quality & traces" }).click();
+  const panel = page.getByRole("region", { name: "Session monitoring" });
+  await expect(panel).toContainText("Browser p95");
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  await panel.getByRole("button", { name: "Reset metrics" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(
+    page.getByText("Run a question or evidence search", { exact: false }),
+  ).toBeVisible();
+});

@@ -151,3 +151,15 @@ def test_cloud_index_rejected_outside_production_contract():
             )
         ):
             pass
+
+
+@pytest.mark.parametrize("revision", ["b" * 40, "bad", "b" * 41, "b" * 40 + "\n"])
+def test_supervisor_passes_only_valid_public_revision_to_api(revision):
+    api, worker = child_environments(
+        env() | {"RAILWAY_GIT_COMMIT_SHA": revision, "RAILWAY_UNRELATED": "ignored"}
+    )
+    assert api.get("RAILWAY_GIT_COMMIT_SHA") == (
+        revision if len(revision) == 40 else None
+    )
+    assert "RAILWAY_GIT_COMMIT_SHA" not in worker
+    assert "RAILWAY_UNRELATED" not in worker and "RAILWAY_UNRELATED" not in api
