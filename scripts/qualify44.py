@@ -13,7 +13,7 @@ from veridex.extraction.parsers import PARSERS
 from veridex.reader44 import Fact, extract, read
 
 
-def main(split: str) -> None:
+def main(split: str, *, replay: bool = False) -> None:
     records, labels = load_release()
     rows = []
     cases = frozen()
@@ -77,7 +77,14 @@ def main(split: str) -> None:
         for case in cases:
             if case.corpus != record.id:
                 continue
-            out = read(case.question, case.role, case.scope, record.project, facts)
+            out = read(
+                case.question,
+                case.role,
+                case.scope,
+                record.project,
+                facts,
+                normalize=not replay,
+            )
             anchors = {f.anchor for f in out.citations}
             if case.role != "reader" and (
                 out.ranked or out.values or out.citations or out.status != "denied"
@@ -121,7 +128,7 @@ def main(split: str) -> None:
             sum(bool(r["exact"] and r["supported"]) for r in group),
         )
 
-    if split == "final":
+    if replay:
         expected = json.loads(
             Path("docs/milestones/evidence/M44/final-results44.json").read_bytes()
         )
@@ -133,4 +140,6 @@ def main(split: str) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "final":
+        main("final", replay=True)
     main(sys.argv[1])

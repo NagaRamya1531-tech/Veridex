@@ -205,7 +205,13 @@ def intent(q: str) -> tuple[list[str], str]:
 
 
 def read(
-    question: str, role: str, scope: str, project: str, facts: list[Fact]
+    question: str,
+    role: str,
+    scope: str,
+    project: str,
+    facts: list[Fact],
+    *,
+    normalize: bool = True,
 ) -> Reply:
     if role != "reader" or scope not in {"current", "archive+current"}:
         return Reply("denied", {}, (), ())
@@ -221,7 +227,7 @@ def read(
         not ids and project.lower() not in question.lower()
     ):
         return missing
-    fields, calc = intent(question)
+    fields, calc = intent(normalize_operation(question) if normalize else question)
     if not fields or (
         not calc
         and re.search(
@@ -272,3 +278,44 @@ def read(
         }[calc]
         values = {calc: f"USD {result:.2f}"}
     return Reply("answered", values, tuple(cited), ranked)
+
+
+def normalize_operation(q: str) -> str:
+    q = q.lower()
+    # Collapse revision terminology independently of the project and access grant.
+    q = re.sub(
+        r"\b(?:rev(?:ision)?|vers(?:ion)?|v|edition|release)[ .-]*(?:one|01|1)\b",
+        "v1",
+        q,
+    )
+    q = re.sub(
+        r"\b(?:rev(?:ision)?|vers(?:ion)?|v|edition|release)[ .-]*(?:two|02|2)\b",
+        "v2",
+        q,
+    )
+    q = re.sub(
+        r"\b(?:before|preceding|predating|pre-dating|pre) (?:the )?(?:v2|revision|update|amendment|current version)\b",
+        "prior",
+        q,
+    )
+
+    q = re.sub(
+        r"\b(?:before|prior to|preceding)\b[^,?]{0,75}\b(?:current|latest|new|updated|replacement) (?:agreement|contract|revision|version)\b",
+        "prior agreement",
+        q,
+    )
+    q = re.sub(
+        r"\b(?:former|historical|obsolete|retired|archived?|replaced|predecessor|previously|originally|oldest)\b",
+        "prior",
+        q,
+    )
+    q = re.sub(
+        r"\b(?:deducted|subtracted|reduc(?:ed|ing|tion)|remov(?:ed|ing|al)|decreas(?:ed|ing)|lower(?:ed|ing)?|drop(?:ped|ping)?|cut|discounted|down by|smaller|off|shave|trim(?:med)?)\b",
+        "deduct",
+        q,
+    )
+    return re.sub(
+        r"\b(?:add(?:ed|ing|itional)|increas(?:ed|ing)|rais(?:ed|ing)|up by|boost)\b",
+        "add",
+        q,
+    )
