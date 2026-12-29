@@ -4,6 +4,7 @@
 
 **First 20 seconds.** Open [Project Horizon](https://workspace-showcase.up.railway.app/showcase).
 Explain the risk of approving a budget using an obsolete contract.
+Ask “Does the approved contract ceiling for CTR-044 match Amendment A?”
 Show the [two amounts behind a ceiling change](PORTFOLIO_CASE_STUDY.md)
 and explain why arithmetic needs both operands and their provenance.
 
@@ -13,7 +14,7 @@ the first claim, then open the email for the second. If the service
 is asleep or quota is exhausted, use the [recording](images/walkthrough.webm)
 and identify it as a prior run.
 
-**Last 30 seconds.** Ask for the approved amount for CR-999. Explain
+**Last 30 seconds.** Switch to **Ask a question**. Ask for the approved amount for CR-999. Explain
 why an unsupported identifier must lead to a refusal. Contrast that
 with INV-072, where records exist but disagree.
 

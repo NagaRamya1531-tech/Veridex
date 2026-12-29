@@ -295,3 +295,5 @@ jobs:
         run: make walkthrough-M64
       - name: Verify M65 Technical interview guide
         run: make interview-M65
+      - name: Verify M66 Specification audit and release
+        run: make release-assessment-M66

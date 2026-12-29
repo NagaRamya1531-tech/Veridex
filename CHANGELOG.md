@@ -1,5 +1,9 @@
 # Changelog
 
+## M66 · Specification audit and release
+
+[Map functional coverage and outstanding qualification limits](docs/milestones/M66.md).
+
 ## M65 · Technical interview guide
 
 [Connect design decisions to reproducible demonstrations](docs/milestones/M65.md).
