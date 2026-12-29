@@ -214,7 +214,19 @@ function Desk({
     workspace.corpora.find((c) => c.id === selected) ?? workspace.corpora[0];
   const docs = workspace.documents.filter((d) => d.corpus_id === corpus?.id);
   const [documentFilter, setDocumentFilter] = useState("");
-  const filteredDocs = docs.filter((document) =>
+  const [pendingOnly, setPendingOnly] = useState(false);
+  const pending = docs.filter(
+    (d) =>
+      d.owner &&
+      d.versions.some(
+        (v) =>
+          !v.active &&
+          !v.jobs.some(
+            (j) => j.stage === "publish_document" && j.status === "succeeded",
+          ),
+      ),
+  );
+  const filteredDocs = (pendingOnly ? pending : docs).filter((document) =>
     document.title
       .toLocaleLowerCase()
       .includes(documentFilter.trim().toLocaleLowerCase()),
@@ -299,6 +311,7 @@ function Desk({
               onChange={(e) => {
                 clear();
                 setQuestion("");
+                setPendingOnly(false);
                 setDocumentFilter("");
                 setSelected(e.target.value);
               }}
@@ -332,6 +345,7 @@ function Desk({
                 }}
                 openDocument={(title) => {
                   clear();
+                  setPendingOnly(false);
                   setDocumentFilter(title);
                   go(1);
                 }}
@@ -670,6 +684,16 @@ function Desk({
                     </div>
                   </form>
                 )}
+                {(pendingOnly || docs.some((d) => d.owner)) && (
+                  <label className="review-filter">
+                    <input
+                      type="checkbox"
+                      checked={pendingOnly}
+                      onChange={(e) => setPendingOnly(e.target.checked)}
+                    />{" "}
+                    My documents with unpublished versions ({pending.length})
+                  </label>
+                )}
                 {docs.length > 0 && (
                   <div className="document-filter">
                     <label htmlFor="document-filter-input">
@@ -740,6 +764,29 @@ function Desk({
                             : ""}
                           {v.status}
                         </span>
+                        {doc.owner &&
+                          !v.active &&
+                          !v.jobs.some(
+                            (j) =>
+                              j.stage === "publish_document" &&
+                              j.status === "succeeded",
+                          ) && (
+                            <details>
+                              <summary>Review identifiers</summary>
+                              <p>
+                                Document <code>{doc.id}</code>
+                              </p>
+                              <p>
+                                Version <code>{v.id}</code>
+                              </p>
+                              {session.hosted && (
+                                <p>
+                                  Only a separate operator can approve the
+                                  reviewed artifact.
+                                </p>
+                              )}
+                            </details>
+                          )}
                         {session.hosted &&
                           !v.active &&
                           v.status === "quarantined" && (

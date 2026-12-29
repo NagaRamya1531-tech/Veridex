@@ -102,7 +102,9 @@ test("Meridian current evidence, isolation, trials and approval", async ({
   await page
     .getByLabel("File", { exact: true })
     .setInputFiles(process.env.DEMO_FILE!);
-  await page.getByRole("checkbox").check();
+  await page
+    .getByRole("checkbox", { name: /I confirm this synthetic file/ })
+    .check();
   await button("Upload").click();
   await expect(page.getByRole("status")).toContainText("Upload received");
   const doc = page.locator(".doc").filter({ hasText: "Schedule review" });
