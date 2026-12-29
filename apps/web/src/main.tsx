@@ -238,10 +238,13 @@ function Desk({
     setError("");
     setNotice("");
   }
+  const [archiveEpoch, setArchiveEpoch] = useState(0);
   async function refresh() {
+    setArchiveEpoch((n) => n + 1);
     clear();
     const next = await request<Workspace>(token, "workspace");
     if (!next.corpora.some((c) => c.id === corpus?.id)) setQuestion("");
+    setArchiveEpoch((n) => n + 1);
     setWorkspace(next);
   }
   async function run(action: () => Promise<void>) {
@@ -773,6 +776,7 @@ function Desk({
                               j.status === "succeeded",
                           ) && (
                             <VersionSearch
+                              key={archiveEpoch}
                               token={token}
                               doc={doc.id}
                               version={v.id}

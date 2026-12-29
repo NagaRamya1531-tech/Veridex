@@ -96,7 +96,8 @@ test("published PDF, role boundaries, abstention and version history", async ({
     data: { term: "Construction" },
   });
   expect(denied.status()).toBe(404);
-  await archive.click();
+  await button("Refresh").click();
+  await expect(page.getByText("Historical publication · v1")).toHaveCount(0);
   await expect(page.locator("blockquote")).toHaveCount(0);
   await button("Retry").click();
   await expect(page.getByText("Retry requested.")).toBeVisible();

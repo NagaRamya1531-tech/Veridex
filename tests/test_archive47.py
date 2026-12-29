@@ -48,3 +48,19 @@ def test_recheck_before_release():
 def test_no_client_authority(body):
     with pytest.raises(ValidationError):
         archive.Lookup.model_validate(body)
+
+
+def test_unicode_offsets_in_original_text():
+    doc = fixture()
+    doc.version.elements[1].raw_text = "İ" * 180 + "MATCH"
+    raw = stable_bytes(doc)
+    db = Mock()
+    db.execute.return_value.fetchone.side_effect = [
+        ("read committed",),
+        (uuid4(), sha256(raw).hexdigest(), 1, False, doc.corpus_id, raw.decode()),
+    ] * 2
+    assert (
+        archive.search(db, doc.document_id, doc.version.id, "match")
+        .hits[0]
+        .excerpt.endswith("MATCH")
+    )

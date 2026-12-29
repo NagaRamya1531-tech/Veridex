@@ -1,5 +1,6 @@
 """Owner-only canonical revision lookup. Independent of the live search pointer."""
 
+import re
 from hashlib import sha256
 from typing import NamedTuple
 from uuid import UUID
@@ -84,6 +85,7 @@ def checked(s: Snapshot, doc: UUID, version: UUID) -> CanonicalDocument:
 def search(db: Connection, doc: UUID, version: UUID, term: str) -> Matches:
     s = snapshot(db, doc, version)
     artifact = checked(s, doc, version)
+    pattern = re.compile(re.escape(term), re.IGNORECASE)
     hits = []
     for e in artifact.version.elements:
         text = e.raw_text or e.text or ""
@@ -93,13 +95,12 @@ def search(db: Connection, doc: UUID, version: UUID, term: str) -> Matches:
                 for c in e.table.cells
                 if c.presence == "value"
             )
-        offset = text.lower().find(term.lower())
-        if offset >= 0:
+        if match := pattern.search(text):
             hits.append(
                 Hit(
                     element=e.id,
                     locator=location(e.evidence.anchor),
-                    excerpt=text[max(offset - 160, 0) : offset + len(term) + 240],
+                    excerpt=text[max(match.start() - 160, 0) : match.end() + 240],
                 )
             )
             if len(hits) > 10:
