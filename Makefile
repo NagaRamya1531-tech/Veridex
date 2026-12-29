@@ -494,3 +494,9 @@ portfolio-M62:
 	$(M07_RUN) python scripts/portfolio.py
 
 gate-M62: gate-M61 portfolio-M62
+
+.PHONY: case-study-M63 gate-M63
+case-study-M63:
+	$(M07_RUN) python scripts/portfolio.py
+
+gate-M63: gate-M62 case-study-M63

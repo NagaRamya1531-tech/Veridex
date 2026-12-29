@@ -68,6 +68,7 @@ Each milestone requires explicit authorization before implementation.
 | M60 | Recovery rehearsal | [Recover the registry, originals, synthetic quota and index](milestones/M60.md) |
 | M61 | Architecture review | [Separate hosted behavior from experiments](milestones/M61.md) |
 | M62 | Portfolio evidence | [Connect the live walkthrough to measured results](milestones/M62.md) |
+| M63 | Evidence flow and case study | [Trace a question through publication and release](milestones/M63.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
