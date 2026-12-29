@@ -1,5 +1,9 @@
 # Changelog
 
+## M46 · Page recovery
+
+[Retry failed PDF operations before rebuilding dependent chunks](docs/milestones/M46.md).
+
 ## M45 · Aligned PDF tables
 
 [Recover native shaded and scanned numeric grids](docs/milestones/M45.md).

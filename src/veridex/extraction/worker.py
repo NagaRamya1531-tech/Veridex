@@ -122,6 +122,24 @@ class ExtractionQueue(Queue):
             or not valid_elements(extraction)
         ):
             return "permanent_failure", None
+        if fmt == "pdf":
+            for item in extraction.elements:
+                if item.kind != "page" or not isinstance(item.locator, Page):
+                    continue
+                reason = item.metadata.get("retry_reason")
+                outcome = item.metadata.get("retry_outcome")
+                if reason in (
+                    "ocr_unavailable",
+                    "table_geometry_failed",
+                ) and outcome in ("failed", "recovered"):
+                    log(
+                        "extraction_page_retry",
+                        job_id=str(claim.job_id),
+                        trace_id=str(claim.trace),
+                        page=item.locator.page,
+                        reason=reason,
+                        outcome=outcome,
+                    )
         if extraction.completeness != "complete":
             return "partial_extraction", None
         envelope = json.dumps(
