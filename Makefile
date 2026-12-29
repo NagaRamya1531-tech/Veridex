@@ -416,3 +416,9 @@ compare-M50:
 	$(M07_RUN) pytest -q tests/test_compare50.py tests/test_financial42.py tests/test_showcase_answers.py
 
 gate-M50: gate-M49 compare-M50
+
+.PHONY: research-M51 gate-M51
+research-M51:
+	npm --prefix apps/web run typecheck
+
+gate-M51: gate-M50 research-M51
