@@ -399,7 +399,7 @@ def query(
                             "conflict",
                         }
                         or financial.requires_calculation(q.question)
-                        or showcase_answers.comparison_id(q.question)
+                        or showcase_answers.requires_reconciliation(q.question)
                     ):
                         outcome = showcase_groq.Outcome(result, "deterministic")
                     else:

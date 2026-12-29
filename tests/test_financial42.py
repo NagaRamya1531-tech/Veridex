@@ -86,6 +86,9 @@ def test_requires_reconciliation():
         "Have we spent more than half for PRJ-002 Q3 2026?",
         "Can we afford another $50 for Horizon Q3 2026?",
         "Does the approved contract ceiling for CTR-123 match Amendment A?",
+        "Does the approved contract ceiling for CTR-044 match Amendment B?",
+        "Is the CTR-044 ceiling consistent with Amendment A?",
+        "Compare the contract ceilings for CTR-044 and CTR-045",
     ],
 )
 def test_model_cannot_substitute_a_quote_for_math(loaded, source, encoder, question):

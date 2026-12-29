@@ -367,6 +367,20 @@ def comparison_id(question: str) -> str | None:
     return next(value.upper() for value in match.groups() if value) if match else None
 
 
+def requires_reconciliation(question: str) -> bool:
+    """Keep unsupported comparisons and unrecognized amendments out of quote selection."""
+    q = question.casefold()
+    if re.search(r"\bamendments?\b", q):
+        return True
+    return bool(
+        re.search(r"\b(?:contract|ceiling|agreement|ctr-\d+)\b", q)
+        and re.search(
+            r"\b(?:match\w*|compar\w*|reconcil\w*|agree(?:s|d|ing)?|consistent|inconsistent|differ\w*|conflict\w*|disagree(?:s|d|ing)?|discrepanc\w*|versus|vs|same|equal\w*)\b",
+            q,
+        )
+    )
+
+
 def _compare(identifier: str, items: tuple[Passage, ...]) -> generation.Answer:
     agreements = [
         fact
