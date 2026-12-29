@@ -7,30 +7,28 @@
 
 Built by Naga Ramya Gurrala as an independent engineering portfolio project. The public demo uses fictional Project Horizon records. No login or API key is required.
 
-![Veridex document workspace with guided investigations and a source inspector](docs/images/m36/workspace.png)
+![Groq selected a notice period and inspection date. The inspector shows the contract clause.](docs/images/groq.png)
 
-*Chromium capture from the isolated one-document browser test. The hosted showcase has a separate collection of 11 documents and 21 passages.*
+*Live Railway capture at [9866679](https://github.com/NagaRamya1531-tech/Veridex/commit/9866679). The public workspace contains 11 fictional documents and 21 passages.*
 
 ## Try it in a minute
 
-1. Open [Project Horizon](https://workspace-showcase.up.railway.app/showcase) and select **Verify a budget change**. Follow the citation for CR-017 to the USD 500,000 workbook entry. Compare the grid with **Exact source**.
-2. Ask **What is the invoice total for INV-072?** Inspect the conflicting records. Then ask **What is the approved amount for CR-999?** to see an unsupported request.
-3. Use **Search evidence** for ranked passages. Open **Quality & traces** to compare your request with frozen evaluation results.
+1. Open [Project Horizon](https://workspace-showcase.up.railway.app/showcase) and select **AI research**. Ask “What termination notice does the latest supplier agreement require, and when is the ventilation inspection scheduled?” Review the consent notice and choose **Ask AI**.
+2. Open each claim. Check the **30 calendar days** against the supplier agreement and **November 23, 2026** against the inspection email. The server reconstructs claims from source lines selected by Groq. It cannot guarantee the selected lines answer every question.
+3. In **Ask a question**, try “What is the invoice total for INV-072?” to inspect a conflict. Ask about the approved amount for CR-999 to see a refusal.
 
-Exact answers use field extraction and Decimal arithmetic. **AI research** requires separate consent to send a fictional question and reviewed evidence to Groq. Use synthetic data only. The Railway trial instance may sleep and shared model quotas can run out.
+Use fictional questions only. Groq receives eligible questions and evidence after consent. Shared free quotas can run out and the service may sleep. Exact answers use typed extraction and Decimal arithmetic without an external model.
 
 ## Engineering results
 
-| Question | Measured result | Evidence |
+| Engineering question | Measurement | Scope |
 |---|---|---|
-| Does retrieval find the facts? | BM25 reached 95.24% Recall@10 on 14 held-out questions. Only 2/14 exact answers passed. | [Original benchmark](docs/milestones/M12.md) |
-| Are the citations precise? | 28 generated assets passed 120 extraction checks across four project families, including scans and email attachments. | [Grouped corpus](docs/milestones/M31.md) |
-| Did reranking help? | All 12 configurations tied on eight direct development questions. BM25 packed 61.25 tokens on average with a 64-token budget. | [96 trials](docs/milestones/M32.md) |
-| Does the reader abstain? | 8/8 supported answers and 4/4 abstentions on two held-out projects using fixed field templates. | [Extractive evaluation](docs/milestones/M33.md) |
-| What happens when access changes? | 26 release controls passed. PostgreSQL tests also verified that revoking a grant removed job visibility. | [Authorization](docs/milestones/M34.md) |
-| How much concurrency helped? | 18.38 requests/s at four workers and 18.88 at eight. Allowed p95 rose from 291 to 561 ms. Zero failures across 120 local requests. | [Owner run](https://github.com/NagaRamya1531-tech/Veridex/pull/37) · [Method](docs/milestones/M35.md) |
-
-The two answer benchmarks use different questions and readers. The later result measures a narrow field grammar. It cannot establish an improvement on the original 14 questions. The load test used one publication, three points and no external inference. It measures local behavior only.
+| Did better ranking help? | Complete evidence on 83/88 lexical, 77/88 hybrid and 85/88 source-aware hybrid requests. BM25 remains the default. | [Development set](docs/milestones/M40.md) |
+| Can the reader generalize? | 14/16 exact, 15/16 fully supported and 4/4 refusals on fresh confirmation. Support of 93.75% missed the 95% target. | [Offline reader](docs/milestones/M44.md), separate from Groq |
+| What if access changes? | Tests revoked workspace, document and job access between reads. Release checks withheld protected metadata. | [PostgreSQL](docs/milestones/M56.md) |
+| What scaled? | 1,000 generated PDFs registered across two tenants, 11 idempotent replays and 20 cross-tenant denials. | [Quarantine only](docs/milestones/M57.md) |
+| Can the index be recovered? | 1.688 seconds from backup through verification for two originals, one publication and three points. | [Quiescent local rehearsal](docs/milestones/M60.md) |
+| What ran against the hosted service? | Revision check, anonymous access denial, two-source contract reconciliation and refusal. | [Release check](https://github.com/NagaRamya1531-tech/Veridex/actions/runs/52568892324) |
 
 <a id="interactive-portfolio-demo--m16-under-verification"></a>
 <a id="interactive-portfolio-demo--m16"></a>
@@ -60,6 +58,11 @@ make demo-stop
 The normal release login is separate and fails closed when identity is disabled. See the [release guide](docs/release.md) for the Docker rehearsal. Optional local Gemma inference requires the already-installed pinned model and local runner; it is not downloaded automatically.
 
 ## Architecture
+
+[Hosted topology and limits](docs/ARCHITECTURE.md) · [Independent AI assessment](docs/milestones/M61.md)
+
+Railway serves a public synthetic workspace and a separate authenticated path. Private requests use Supabase identity, PostgreSQL row-level security and deterministic answers. Public evidence search ranks references and loads excerpts on preview. The following diagrams cover local components and experiments.
+
 
 ### Document lifecycle
 
@@ -102,7 +105,7 @@ The local model can propose a supported clause; it cannot authorize evidence. Th
 | API and processing | Python 3.11, FastAPI, Pydantic, uv, Tesseract OCR |
 | Data and security | PostgreSQL, row-level security, local private storage, optional Supabase adapter |
 | Index and retrieval | Qdrant, BM25, LSA, reciprocal rank fusion, lexical reranking, tiktoken |
-| Generation and validation | Local Gemma 2B experiment, exact clause validation, Decimal financial calculations |
+| Generation and validation | Opt-in public Groq, local Gemma 2B experiment, exact clause validation, Decimal financial calculations |
 | Quality and deployment | pytest, Ruff, mypy, Docker Compose, GitHub Actions, dependency and secret scanning |
 
 [Full architecture and interview notes](docs/ARCHITECTURE.md) · [Authoritative specification](VERIDEX_SPEC.md)
@@ -165,7 +168,7 @@ make experiment-M33
 make experiment-M34
 ```
 
-Run `make prepare-M39` before pytest for the pinned public embedding files. Prepare the [verified tokenizer](docs/chunking.md), Python build dependencies and Tesseract first. Reports are written under `.veridex/`. For the full owner run, follow the [release prerequisites](docs/release.md) and use `make gate-M39`. It also needs the original raw files, private M19 accepted report, independent M31 review record, Chromium, PostgreSQL and Docker. GitHub Quality runs its own isolated checks. Focused reruns overlap the main suite.
+Run `make prepare-M39` before pytest for the pinned public embedding files. Prepare the [verified tokenizer](docs/chunking.md), Python build dependencies and Tesseract first. Reports are written under `.veridex/`. For the full owner run, follow the [release prerequisites](docs/release.md) and use `make gate-M62`. It also needs the original raw files, private M19 accepted report, independent M31 review record, Chromium, PostgreSQL and Docker. GitHub Quality runs its own isolated checks. Focused reruns overlap the main suite.
 
 BM25 remains the default. The [M39 hybrid option](docs/milestones/M39.md) combines BM25 and static embeddings. Groq requires consent. The [24-case OpenAI qualification](docs/milestones/M19.md) was a separate experiment. The owner gate replays its evidence without purchasing inference.
 

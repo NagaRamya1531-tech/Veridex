@@ -1,5 +1,9 @@
 # Changelog
 
+## M62 · Portfolio evidence
+
+[Connect the live walkthrough to measured results](docs/milestones/M62.md).
+
 ## M61 · Architecture review
 
 [Separate hosted behavior from experiments](docs/milestones/M61.md).
