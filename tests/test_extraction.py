@@ -641,6 +641,35 @@ def test_canonical_pipeline(digital, tmp_path):
 
         with worker.connection() as db:
             assert db.execute(commit_chunks, old_arguments).fetchone() == ("stale",)
+        from veridex.api import archive
+        from veridex.ingestion.contracts import Problem
+
+        def archived(user, version):
+            with app.connection() as db, Registry(app).transaction(db, user):
+                return archive.search(db, receipt.document_id, version, "Construction")
+
+        historical = archived(actor, original_version)
+        assert (
+            historical.hits
+            and not historical.current
+            and historical.hits[0].locator == "Page 1"
+        )
+        assert archived(actor, receipt.version_id).current
+        with pytest.raises(Problem):
+            archived(uuid4(), original_version)
+        with pytest.raises(Problem):
+            archived(actor, uuid4())
+        with admin.transaction(force_rollback=True):
+            admin.execute(
+                "UPDATE veridex.canonical_approvals SET revoked_at=now() WHERE id=(SELECT approval_id FROM veridex.canonical_publications WHERE id=%s)",
+                (previous,),
+            )
+            admin.execute("SET LOCAL ROLE veridex_app")
+            admin.execute("SELECT set_config('veridex.actor',%s,true)", (str(actor),))
+            with pytest.raises(Problem):
+                archive.search(
+                    admin, receipt.document_id, original_version, "Construction"
+                )
         current = admin.execute(
             "SELECT publication_id FROM veridex.current_canonical_publications WHERE document_id=%s",
             (receipt.document_id,),

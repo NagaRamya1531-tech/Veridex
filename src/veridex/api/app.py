@@ -49,7 +49,14 @@ from veridex.ingestion.files import CHUNK
 from veridex.ingestion.registry import Registry
 from veridex.ingestion.storage import LocalStore, SupabaseStore
 
-from . import browser_auth, cloud_query, public_showcase, showcase_groq, workspace
+from . import (
+    archive,
+    browser_auth,
+    cloud_query,
+    public_showcase,
+    showcase_groq,
+    workspace,
+)
 from .security import WindowLimiter
 from .settings import Settings
 
@@ -681,6 +688,25 @@ def create_app(
         except ClientDisconnect as exc:
             raise Problem(400, "client_disconnected") from exc
         return bytes(raw)
+
+    @app.post("/v1/documents/{doc}/versions/{version}/search")
+    async def version_search(
+        doc: UUID,
+        version: UUID,
+        request: Request,
+        actor: Annotated[UUID, Depends(identity)],
+    ) -> archive.Matches:
+        try:
+            lookup = archive.Lookup.model_validate_json(await query_body(request))
+        except ValidationError as exc:
+            raise Problem(422, "invalid_request") from exc
+        registry = current_services(request).registry
+
+        def execute() -> archive.Matches:
+            with registry.pool.connection() as db, registry.transaction(db, actor):
+                return archive.search(db, doc, version, lookup.term)
+
+        return await run_in_threadpool(execute)
 
     @app.post("/v1/query")
     async def ask(

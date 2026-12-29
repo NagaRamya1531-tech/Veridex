@@ -1,3 +1,4 @@
+import { VersionSearch } from "./archive";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -237,10 +238,13 @@ function Desk({
     setError("");
     setNotice("");
   }
+  const [archiveEpoch, setArchiveEpoch] = useState(0);
   async function refresh() {
+    setArchiveEpoch((n) => n + 1);
     clear();
     const next = await request<Workspace>(token, "workspace");
     if (!next.corpora.some((c) => c.id === corpus?.id)) setQuestion("");
+    setArchiveEpoch((n) => n + 1);
     setWorkspace(next);
   }
   async function run(action: () => Promise<void>) {
@@ -764,6 +768,20 @@ function Desk({
                                 </button>
                               )}
                             </span>
+                          )}
+                        {doc.owner &&
+                          v.jobs.some(
+                            (j) =>
+                              j.stage === "publish_document" &&
+                              j.status === "succeeded",
+                          ) && (
+                            <VersionSearch
+                              key={archiveEpoch}
+                              token={token}
+                              doc={doc.id}
+                              version={v.id}
+                              ordinal={v.ordinal}
+                            />
                           )}
                         {(page === 1 ? [] : v.jobs).map((j) => (
                           <span key={j.id}>

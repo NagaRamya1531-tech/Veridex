@@ -385,3 +385,11 @@ recovery-M46:
 	$(M07_RUN) pytest -q tests/test_recovery46.py tests/test_grid45.py
 
 gate-M46: gate-M45 recovery-M46
+
+.PHONY: archive-M47 gate-M47
+archive-M47:
+	apps/web/node_modules/.bin/prettier --check apps/web/src/archive.tsx apps/web/workspace.spec.ts
+	$(M07_RUN) mypy src
+	$(M07_RUN) pytest -q tests/test_archive47.py
+
+gate-M47: gate-M46 archive-M47
