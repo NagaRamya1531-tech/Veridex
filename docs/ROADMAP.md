@@ -50,6 +50,7 @@ Each milestone requires explicit authorization before implementation.
 | M42 | Financial scenarios | [Evaluate an additional expense or compare spending against the approved budget](milestones/M42.md) |
 | M43 | Contextual follow-ups | [Preview a scoped follow-up before sending a fresh question](milestones/M43.md) |
 | M44 | Offline answer qualification | [Compare first-pass accuracy with exposed regression results](milestones/M44.md) |
+| M45 | Aligned PDF tables | [Recover native shaded and scanned numeric grids](milestones/M45.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant

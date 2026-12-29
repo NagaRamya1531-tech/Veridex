@@ -370,3 +370,11 @@ ci-M44:
 	$(M07_RUN) python scripts/regression44.py --generated
 
 gate-M44: gate-M43 qualify-M44
+
+.PHONY: grids-M45 gate-M45
+grids-M45:
+	$(M07_RUN) mypy src scripts/grids45.py
+	$(M07_RUN) pytest -q tests/test_grid45.py
+
+gate-M45: gate-M44 grids-M45
+	$(M07_RUN) python scripts/grids45.py

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from veridex.ingestion.files import inspect_upload
 
-from .parsers import MAX_INPUT, MAX_OUTPUT, PARSERS
+from .parsers import MAX_INPUT, MAX_OUTPUT, PARSERS, pdf
 
 
 def main() -> int:
@@ -15,6 +15,7 @@ def main() -> int:
     parser.add_argument("format", choices=PARSERS)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--aligned", action="store_true")
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_OUTPUT, MAX_OUTPUT))
     if sys.platform.startswith("linux"):
@@ -28,7 +29,13 @@ def main() -> int:
                 inspect_upload(
                     stream, args.source.name, "application/octet-stream", MAX_INPUT
                 )
-        artifact = PARSERS[args.format](args.source)
+        if args.aligned and args.format != "pdf":
+            return 2
+        artifact = (
+            pdf(args.source, aligned=True)
+            if args.aligned
+            else PARSERS[args.format](args.source)
+        )
         payload = artifact.model_dump_json().encode()
         if len(payload) > MAX_OUTPUT:
             return 2

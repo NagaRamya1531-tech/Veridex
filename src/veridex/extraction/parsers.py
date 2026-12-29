@@ -28,6 +28,7 @@ from .contracts import (
     Slide,
     Word,
 )
+from .grid import Token, detect
 
 MAX_PAGES = 200
 MAX_OCR_PAGES = 24
@@ -102,7 +103,7 @@ def page_png(bitmap: Any) -> bytes:
     return buffer.getvalue()
 
 
-def pdf(path: Path) -> Extraction:
+def pdf(path: Path, *, aligned: bool = False) -> Extraction:
     reader = PdfReader(path, strict=False)
     if reader.is_encrypted or len(reader.pages) > MAX_PAGES:
         raise ValueError("unsupported PDF size or encryption")
@@ -117,6 +118,8 @@ def pdf(path: Path) -> Extraction:
             if isinstance(v, (str, int, float, bool))
         },
     )
+    if aligned:
+        result.toolchain["grid"] = "m45-aligned-v1"
     # Open each layout page lazily and release its caches immediately.
     ocr_pages = 0
     with importlib.import_module("pdfplumber").open(path) as layout:
@@ -169,6 +172,15 @@ def pdf(path: Path) -> Extraction:
                         parent=parent,
                     )
                 )
+                if aligned:
+                    result.elements.extend(
+                        detect(
+                            [Token(*w) for w in words],
+                            locator.model_copy(update={"dpi": dpi}),
+                            parent,
+                            ocr=True,
+                        )
+                    )
                 for word, box, confidence in words:
                     result.elements.append(
                         Element(
@@ -220,8 +232,39 @@ def pdf(path: Path) -> Extraction:
                         )
                         if is_heading:
                             current_parent = len(result.elements) - 1
-                    for table in layout_page.find_tables():
+                    tables = layout_page.find_tables()
+                    if aligned and not tables:
+                        tokens = [
+                            Token(w["text"], (w["x0"], w["top"], w["x1"], w["bottom"]))
+                            for w in layout_page.extract_words()
+                        ]
+                        result.elements.extend(
+                            detect(tokens, locator, parent, ocr=False)
+                        )
+                    for table in tables:
                         values = table.extract()
+                        if (
+                            aligned
+                            and len(values) >= 3
+                            and all(len(row) == 1 for row in values)
+                        ):
+                            band = [
+                                Token(
+                                    w["text"], (w["x0"], w["top"], w["x1"], w["bottom"])
+                                )
+                                for w in layout_page.crop(table.bbox).extract_words()
+                            ]
+                            inferred = detect(band, locator, parent, ocr=False)
+                            if (
+                                len(inferred) == 1
+                                and inferred[0].cells[-1].row == len(values)
+                                and " ".join(
+                                    str(c.value) for c in inferred[0].cells
+                                ).split()
+                                == " ".join(str(row[0]) for row in values).split()
+                            ):
+                                result.elements.extend(inferred)
+                                continue
                         cells = [
                             Cell(
                                 row=i,
