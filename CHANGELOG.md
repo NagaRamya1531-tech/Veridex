@@ -1,5 +1,9 @@
 # Changelog
 
+## M55 · Responsive accessibility
+
+[Measure keyboard access, contrast and reflow](docs/milestones/M55.md).
+
 ## M54 · Investigation history
 
 [Restore a saved question without replaying requests](docs/milestones/M54.md).

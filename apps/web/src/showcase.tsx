@@ -606,15 +606,17 @@ export function Showcase() {
                 aria-expanded={library}
                 onClick={() => setLibrary(!library)}
                 disabled={!overview}
-                aria-label={
-                  library
-                    ? "Hide documents"
-                    : "View " + (overview?.documents.length ?? 0) + " documents"
-                }
               >
-                <BookOpen aria-hidden="true" /> Document library
+                <BookOpen aria-hidden="true" /> Document library{" "}
                 <span className="showcase-nav-count">
                   {overview?.documents.length ?? "–"}
+                </span>
+                <span className="showcase-sr-only">
+                  {library
+                    ? "Hide documents"
+                    : "View " +
+                      (overview?.documents.length ?? 0) +
+                      " documents"}
                 </span>
                 <ChevronDown
                   className={library ? "is-rotated" : ""}

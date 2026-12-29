@@ -339,7 +339,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #788393;
+  color: #53647c;
   font-size: 0.82rem;
 }
 .showcase-breadcrumb svg {
@@ -913,7 +913,7 @@
 }
 .showcase-inspector-note {
   font-size: 0.69rem;
-  color: #758499;
+  color: #53647c;
   margin-top: 12px;
   line-height: 1.5;
 }
@@ -975,7 +975,7 @@
   height: 13px;
 }
 .showcase-footer {
-  color: #778499;
+  color: #53647c;
   font-size: 0.72rem;
   margin-top: 22px;
   line-height: 1.45;
@@ -1247,7 +1247,7 @@
     gap: 6px;
     align-items: center;
     font-size: 0.76rem;
-    color: #687a9a;
+    color: #53647c;
     margin-top: 12px;
   }
   .showcase-mobile-metrics svg {
