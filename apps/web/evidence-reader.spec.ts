@@ -341,6 +341,8 @@ for (const locator of ["v1 · Page 2", "v3 · Slide 4 · Shape 1", "workbook"]) 
       await input.fill("d3");
       await expect(panel.locator("code")).toHaveText("=1+2");
     } else {
+      await input.fill("2");
+      await expect(panel.getByRole("status")).toContainText("No matches");
       await input.fill("usd");
       await expect(panel.getByRole("status")).toContainText("Excerpt line 2");
       await panel.getByRole("button", { name: "Next" }).press("Enter");

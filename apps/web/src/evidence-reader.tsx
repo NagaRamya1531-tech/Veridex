@@ -132,9 +132,9 @@ function Inspector({ preview, cells }: { preview: Preview; cells?: Cell[] }) {
   const [index, setIndex] = useState(0);
   const kind = cells
     ? "cells"
-    : /\bSlide \d+/.test(preview.locator)
+    : /^v\d+(?: · Slide \d+(?: · Shape \d+)?)+$/.test(preview.locator)
       ? "slide lines"
-      : /\bPage \d+/.test(preview.locator)
+      : /^v\d+(?: · Page \d+)+$/.test(preview.locator)
         ? "page lines"
         : undefined;
   if (!kind || preview.locator.includes(" · Email ")) return null;
@@ -155,7 +155,8 @@ function Inspector({ preview, cells }: { preview: Preview; cells?: Cell[] }) {
   const term = filter.trim().toLowerCase();
   const hits = entries.filter(
     ({ label, value }) =>
-      label.toLowerCase().includes(term) || value.toLowerCase().includes(term),
+      (cells && label.toLowerCase().includes(term)) ||
+      value.toLowerCase().includes(term),
   );
   const current = hits[index];
   return (
