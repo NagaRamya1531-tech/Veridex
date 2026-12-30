@@ -297,3 +297,5 @@ jobs:
         run: make interview-M65
       - name: Verify M66 Specification audit and release
         run: make release-assessment-M66
+      - name: Verify M67 Public answer baseline
+        run: make baseline-M67

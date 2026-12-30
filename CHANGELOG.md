@@ -1,5 +1,9 @@
 # Changelog
 
+## M67 · Public answer baseline
+
+[Scope and checks](docs/milestones/M67.md).
+
 ## M66 · Specification audit and release
 
 [Map functional coverage and outstanding qualification limits](docs/milestones/M66.md).
