@@ -526,3 +526,9 @@ baseline-M67:
 
 gate-M67: gate-M66 baseline-M67
 	$(M07_RUN) python scripts/score67.py .veridex/baseline67.jsonl 7d9d3c0f37bd9231e56aaf2409bc65e8b070d428 | cmp - docs/milestones/evidence/M67.jsonl
+
+.PHONY: intent-M68 gate-M68
+intent-M68:
+	$(M07_RUN) pytest -q tests/test_intent68.py tests/test_showcase_groq.py tests/test_question38.py
+
+gate-M68: gate-M67 intent-M68

@@ -73,6 +73,7 @@ Each milestone requires explicit authorization before implementation.
 | M65 | Technical interview guide | [Connect design decisions to reproducible demonstrations](milestones/M65.md) |
 | M66 | Specification audit and release | [Map functional coverage and outstanding qualification limits](milestones/M66.md) |
 | M67 | Public answer baseline | [Scope and evidence](milestones/M67.md) |
+| M68 | Structured public intent | [Scope and evidence](milestones/M68.md) |
 
 
 Exercise one PDF-to-cited-answer vertical slice as soon as the relevant
