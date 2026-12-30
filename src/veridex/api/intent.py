@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 
-from .question import understand
+from .question import REFERENCE, understand
 
 FIELDS = {
     "supplier": r"who supplies|supplier name|who is the supplier|which (?:vendor|supplier)",
@@ -30,22 +30,28 @@ def interpret(text: str, evidence: tuple[str, ...]) -> Intent:
         for field, pattern in FIELDS.items()
         if re.search(rf"\b(?:{pattern})\b", q)
     )
-    proposed = (
-        tuple(re.findall(r"(?<![.\w+-])(\d{1,4}) (?:calendar )?days?\b", q))
-        if "notice" in fields
-        else ()
+    # A lone integer after removing complete record IDs. Never extract the
+    # trailing number of a range, fraction or grouped amount.
+    remainder = REFERENCE.sub("record", q)
+    duration = re.fullmatch(
+        r"(?:[^0-9]*[a-z] )?([0-9]{1,4}) (?:calendar )?days?\b[^0-9]*", remainder
     )
+    proposed = (duration[1],) if duration and "notice" in fields else ()
     explicit = understand(q).references
     hints = set(explicit)
-    if not explicit:
+    if not explicit and not re.search(
+        r"\b[a-z][a-z0-9]*\s*[-–—_]\s*\d|\b(?:ctr|prj)\s*\d", q
+    ):
         aliases = (
-            (r"\bsupplier agreement\b", r"^Contract (CTR-\d{2,6}) \|"),
+            (r"\bsupplier agreement\b", r"\b(CTR-\d{2,6})\b"),
             (r"\bproject horizon\b", r"\b(PRJ-\d{2,6})\b"),
         )
         for alias, identifier in aliases:
             if re.search(alias, q):
                 candidates = {
-                    ref for item in evidence for ref in re.findall(identifier, item)
+                    ref
+                    for item in evidence
+                    for ref in re.findall(identifier, item.upper())
                 }
                 if len(candidates) == 1:
                     hints.update(candidates)

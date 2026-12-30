@@ -34,3 +34,18 @@ def test_request_preserves_hard_constraints():
     assert sent["constraints"]["references"] == ["CTR-728"]
     assert sent["constraints"]["periods"] == ["2027-Q4"]
     assert sent["advisory_intent"]["fields"] == ["supplier", "notice"]
+
+
+def test_do_not_replace_unknown_records_or_truncate_premises():
+    for ref in ("CTR-9", "CTR-1234567", "ctr 1", "CTR–19"):
+        assert not interpret(
+            "What notice applies to supplier agreement " + ref + "?", (DOC,)
+        ).entity_hints
+    assert not interpret(
+        "supplier agreement", (DOC, "Heading\nContract CTR-777 | Approved")
+    ).entity_hints
+    for value in ("1,500", "1/2", "30–60", "30 to 60", "30 - 60", "-6"):
+        assert not interpret("require " + value + " days notice", ()).proposed_days
+    assert interpret(
+        "Does CTR-044 say 60 calendar days notice?", (DOC,)
+    ).proposed_days == ("60",)
