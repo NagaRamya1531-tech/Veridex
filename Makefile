@@ -518,3 +518,11 @@ release-assessment-M66:
 	$(M07_RUN) python scripts/portfolio.py
 
 gate-M66: gate-M65 release-assessment-M66
+
+.PHONY: baseline-M67 gate-M67
+baseline-M67:
+	$(M07_RUN) mypy src scripts/benchmark67.py scripts/score67.py scripts/check67.py
+	$(M07_RUN) python scripts/check67.py
+
+gate-M67: gate-M66 baseline-M67
+	$(M07_RUN) python scripts/score67.py .veridex/baseline67.jsonl 7d9d3c0f37bd9231e56aaf2409bc65e8b070d428 | cmp - docs/milestones/evidence/M67.jsonl
