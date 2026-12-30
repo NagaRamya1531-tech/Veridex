@@ -1,5 +1,9 @@
 # Changelog
 
+## M68 · Structured public intent
+
+[Scope and checks](docs/milestones/M68.md).
+
 ## M67 · Public answer baseline
 
 [Scope and checks](docs/milestones/M67.md).

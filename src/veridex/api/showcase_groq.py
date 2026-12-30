@@ -23,6 +23,7 @@ from tiktoken import Encoding
 
 from veridex import context, generation
 
+from .intent import interpret
 from .question import understand
 
 MODEL = "openai/gpt-oss-120b"
@@ -244,6 +245,9 @@ def make_body(
         {
             "question": question,
             "constraints": asdict(understand(question)),
+            "advisory_intent": asdict(
+                interpret(question, tuple(p.text for p in items))
+            ),
             "evidence": evidence,
         },
         ensure_ascii=False,
